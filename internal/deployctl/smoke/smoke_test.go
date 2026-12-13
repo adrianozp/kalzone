@@ -34,7 +34,7 @@ func TestCheckRetriesUntilRouteIsLive(t *testing.T) {
 	calls := 0
 	c := checker(t, func(w http.ResponseWriter, r *http.Request) {
 		calls++
-		if calls < 3 || r.URL.Path != "/ping" || r.Header.Get("X-Plateful-Color") != "green" || r.Header.Get("X-Plateful-Service") != "backend" {
+		if calls < 3 || r.URL.Path != "/ping" || r.Header.Get("X-Kalzone-Color") != "green" || r.Header.Get("X-Kalzone-Service") != "backend" {
 			w.WriteHeader(http.StatusNotFound)
 		}
 	})

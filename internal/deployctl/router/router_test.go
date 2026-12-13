@@ -56,7 +56,7 @@ func TestRenderSmokeRoutesBothColours(t *testing.T) {
 	for _, colour := range Colours {
 		name := "backend-" + colour
 		smoke := got.HTTP.Routers[name+"-smoke"]
-		wantRule := "Header(`X-Plateful-Service`, `backend`) && Header(`X-Plateful-Color`, `" + colour + "`)"
+		wantRule := "Header(`X-Kalzone-Service`, `backend`) && Header(`X-Kalzone-Color`, `" + colour + "`)"
 		if smoke.Service != name || smoke.Rule != wantRule || smoke.EntryPoints[0] != "internal" {
 			t.Fatalf("smoke router = %+v", smoke)
 		}

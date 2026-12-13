@@ -64,7 +64,7 @@ func addColour(cfg httpConfig, svc service.Service, colour string) {
 	}}
 	cfg.Routers[name+"-smoke"] = route{
 		EntryPoints: []string{smokeEntrypoint},
-		Rule:        fmt.Sprintf("Header(`X-Plateful-Service`, `%s`) && Header(`X-Plateful-Color`, `%s`)", svc.Name, colour),
+		Rule:        fmt.Sprintf("Header(`X-Kalzone-Service`, `%s`) && Header(`X-Kalzone-Color`, `%s`)", svc.Name, colour),
 		Service:     name,
 	}
 }

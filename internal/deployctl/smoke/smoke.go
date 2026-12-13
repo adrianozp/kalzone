@@ -36,8 +36,8 @@ func (c Checker) probe(ctx context.Context, svc service.Service, colour string) 
 	if err != nil {
 		return err
 	}
-	req.Header.Set("X-Plateful-Service", svc.Name)
-	req.Header.Set("X-Plateful-Color", colour)
+	req.Header.Set("X-Kalzone-Service", svc.Name)
+	req.Header.Set("X-Kalzone-Color", colour)
 	resp, err := c.Client.Do(req)
 	if err != nil {
 		return fmt.Errorf("smoke %s-%s: %w", svc.Name, colour, err)

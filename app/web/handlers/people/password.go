@@ -25,7 +25,7 @@ func (h PeopleHandler) ShowPassword(c *gin.Context) {
 }
 
 func (h PeopleHandler) passwordPage(c *gin.Context) bool {
-	if h.passwords && !requestctx.ActorFrom(c).Guest {
+	if h.passwords {
 		return true
 	}
 	web.ErrorPage(c, h.renderer, errNoPasswordPage)

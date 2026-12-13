@@ -18,7 +18,7 @@ func Test_Create_UsesTheServiceTeamAndDefaults(t *testing.T) {
 	c, err := f.usecase.Create(ctx, ana, draft())
 
 	require.NoError(t, err)
-	require.Equal(t, "t-plateful", c.TeamID)
+	require.Equal(t, "t-orders", c.TeamID)
 	require.Equal(t, "s-worker", c.ServiceID)
 	require.Equal(t, time.Minute, c.Timeout)
 	require.Nil(t, c.Payload)

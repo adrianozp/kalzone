@@ -51,7 +51,7 @@ func Test_Attach_NeedsRightsOnTheDatabase(t *testing.T) {
 func Test_Attach_OneDatabasePerServiceAndEnv(t *testing.T) {
 	f := newFixture(t)
 	f.created(t, shopDraft())
-	f.created(t, databases.Draft{Name: "billing", Environment: "dev", Team: "plateful"})
+	f.created(t, databases.Draft{Name: "billing", Environment: "dev", Team: "orders"})
 	f.attached(t, "dev", "shop", "shop")
 
 	_, err := f.open().Attach(ctx, ana, "dev", "billing", "shop")
@@ -115,7 +115,7 @@ func Test_Detach_NotAttachedIsNotFound(t *testing.T) {
 func Test_Detach_OtherDatabaseIsNotFoundNamingIt(t *testing.T) {
 	f := newFixture(t)
 	f.created(t, shopDraft())
-	f.created(t, databases.Draft{Name: "billing", Environment: "dev", Team: "plateful"})
+	f.created(t, databases.Draft{Name: "billing", Environment: "dev", Team: "orders"})
 	f.attached(t, "dev", "billing", "shop")
 
 	_, err := f.open().Detach(ctx, ana, "dev", "shop", "shop")

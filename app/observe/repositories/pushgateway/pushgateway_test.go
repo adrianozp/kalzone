@@ -38,14 +38,14 @@ func Test_PublishAttachments_PutsOneSeriesPerAttachment(t *testing.T) {
 	srv, got := recorder(t, http.StatusOK)
 
 	err := clientFor(srv).PublishAttachments(context.Background(), []entities.Service{{Slug: "api", Databases: []entities.Database{
-		{Environment: "prod", Schema: "plateful", User: "kz_plateful", MaxConnections: 30},
-		{Environment: "dev", Schema: "plateful_dev", User: "kz_plateful_dev", MaxConnections: 10},
+		{Environment: "prod", Schema: "orders", User: "kz_orders", MaxConnections: 30},
+		{Environment: "dev", Schema: "orders_dev", User: "kz_orders_dev", MaxConnections: 10},
 	}}, {Slug: "web"}})
 
 	require.NoError(t, err)
 	require.Equal(t, "PUT /metrics/job/kalzone_databases", got.request)
-	require.Contains(t, got.body, `kalzone_database_attachment{service="api",environment="prod",schema="plateful",mysql_user="kz_plateful"} 30`+"\n")
-	require.Contains(t, got.body, `kalzone_database_attachment{service="api",environment="dev",schema="plateful_dev",mysql_user="kz_plateful_dev"} 10`+"\n")
+	require.Contains(t, got.body, `kalzone_database_attachment{service="api",environment="prod",schema="orders",mysql_user="kz_orders"} 30`+"\n")
+	require.Contains(t, got.body, `kalzone_database_attachment{service="api",environment="dev",schema="orders_dev",mysql_user="kz_orders_dev"} 10`+"\n")
 	require.NotContains(t, got.body, `service="web"`)
 }
 

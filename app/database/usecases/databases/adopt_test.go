@@ -13,9 +13,9 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func platefulDraft() databases.AdoptDraft {
+func ordersDraft() databases.AdoptDraft {
 	return databases.AdoptDraft{
-		Schema: "plateful", Name: "plateful", Environment: "prod", Team: "plateful",
+		Schema: "orders", Name: "orders", Environment: "prod", Team: "orders",
 		MaxConnections: 30, Services: []string{"api", "worker", "importer"},
 	}
 }
@@ -23,7 +23,7 @@ func platefulDraft() databases.AdoptDraft {
 func adoptFixture(t *testing.T) fixture {
 	t.Helper()
 	f := newFixture(t)
-	f.provisioner.existing["plateful"] = true
+	f.provisioner.existing["orders"] = true
 	return f
 }
 
@@ -41,7 +41,7 @@ func maintainer() policy {
 func Test_Adopt_NeedsAnAdmin(t *testing.T) {
 	f := adoptFixture(t)
 
-	_, err := f.with(maintainer()).Adopt(ctx, ana, platefulDraft())
+	_, err := f.with(maintainer()).Adopt(ctx, ana, ordersDraft())
 
 	require.Equal(t, apperror.CodeForbidden, apperror.CodeOf(err))
 	require.Zero(t, f.provisioner.reads)
@@ -52,13 +52,13 @@ func Test_Adopt_NeedsAnAdmin(t *testing.T) {
 func Test_Adopt_RecordsAndAttaches(t *testing.T) {
 	f := adoptFixture(t)
 
-	db := f.adopt(t, platefulDraft())
+	db := f.adopt(t, ordersDraft())
 
 	require.True(t, db.Adopted)
-	require.Equal(t, "plateful", db.Schema)
-	require.Equal(t, "kz_plateful", db.Username)
+	require.Equal(t, "orders", db.Schema)
+	require.Equal(t, "kz_orders", db.Username)
 	require.Equal(t, 30, db.MaxConnections)
-	require.Equal(t, "t-plateful", db.TeamID)
+	require.Equal(t, "t-orders", db.TeamID)
 	require.Equal(t, db, f.store.databases[db.ID])
 	attachments, _ := f.store.Attachments(ctx, db.ID)
 	require.Len(t, attachments, 3)
@@ -73,8 +73,8 @@ func requireAdoptCall(t *testing.T, f fixture) string {
 	t.Helper()
 	require.Len(t, f.provisioner.adopted, 1)
 	got := f.provisioner.adopted[0]
-	require.Equal(t, "plateful", got.schema)
-	require.Equal(t, "kz_plateful", got.user)
+	require.Equal(t, "orders", got.schema)
+	require.Equal(t, "kz_orders", got.user)
 	require.Equal(t, 30, got.maxConnections)
 	require.Len(t, got.password, 64)
 	require.Empty(t, f.provisioner.created)
@@ -85,7 +85,7 @@ func requireAdoptedEvent(t *testing.T, f fixture, password string) {
 	t.Helper()
 	require.Equal(t, []string{"database.adopted"}, f.events.actions())
 	details := f.events.events[0].Details
-	require.Equal(t, "plateful", details["schema"])
+	require.Equal(t, "orders", details["schema"])
 	require.Equal(t, "api, worker, importer", details["services"])
 	require.Equal(t, 30, details["max_connections"])
 	for key, value := range details {
@@ -107,13 +107,13 @@ var adoptRefusals = []adoptRefusal{
 		f.provisioner.existing["platform"] = true
 	}, apperror.CodeInvalidInput, ""},
 	{"a schema another record uses", func(f fixture, _ *databases.AdoptDraft) {
-		f.store.databases["x"] = entities.Database{ID: "x", Name: "legacy", Environment: "dev", Schema: "plateful"}
+		f.store.databases["x"] = entities.Database{ID: "x", Name: "legacy", Environment: "dev", Schema: "orders"}
 	}, apperror.CodeConflict, ""},
 	{"a schema missing in MySQL", func(_ fixture, d *databases.AdoptDraft) { d.Schema = "nosuch" }, apperror.CodeNotFound, "check the schema name in MySQL"},
 	{"an invalid schema", func(_ fixture, d *databases.AdoptDraft) { d.Schema = "Plate-ful" }, apperror.CodeInvalidInput, ""},
 	{"an invalid name", func(_ fixture, d *databases.AdoptDraft) { d.Name = "Bad Name" }, apperror.CodeInvalidInput, ""},
 	{"a name taken in the environment", func(f fixture, _ *databases.AdoptDraft) {
-		f.store.databases["x"] = entities.Database{ID: "x", Name: "plateful", Environment: "prod", Schema: "elsewhere"}
+		f.store.databases["x"] = entities.Database{ID: "x", Name: "orders", Environment: "prod", Schema: "elsewhere"}
 	}, apperror.CodeConflict, ""},
 	{"an unknown service", func(_ fixture, d *databases.AdoptDraft) { d.Services = []string{"api", "ghost"} }, apperror.CodeNotFound, ""},
 	{"a service attached elsewhere", func(f fixture, _ *databases.AdoptDraft) {
@@ -129,7 +129,7 @@ func Test_Adopt_Refuses(t *testing.T) {
 	for _, c := range adoptRefusals {
 		t.Run(c.name, func(t *testing.T) {
 			f := adoptFixture(t)
-			d := platefulDraft()
+			d := ordersDraft()
 			c.prepare(f, &d)
 			before, attachments := len(f.store.databases), len(f.store.attachments)
 
@@ -152,7 +152,7 @@ func Test_Adopt_KeepsNoRecordWhenTheProvisionerRefuses(t *testing.T) {
 	refusal := apperror.Conflict("this schema has not been prepared for adoption")
 	f.provisioner.failAdopt = refusal
 
-	_, err := f.open().Adopt(ctx, ana, platefulDraft())
+	_, err := f.open().Adopt(ctx, ana, ordersDraft())
 
 	require.ErrorIs(t, err, refusal)
 	require.Empty(t, f.store.databases)
@@ -166,7 +166,7 @@ func Test_Adopt_ReportsARecordThatCannotBeRemovedAfterARefusal(t *testing.T) {
 	refusal := apperror.Conflict("this schema has not been prepared for adoption")
 	f.provisioner.failAdopt, f.store.failDelete = refusal, errBroken
 
-	_, err := f.open().Adopt(ctx, ana, platefulDraft())
+	_, err := f.open().Adopt(ctx, ana, ordersDraft())
 
 	require.ErrorIs(t, err, refusal)
 	require.ErrorIs(t, err, errBroken)
@@ -177,7 +177,7 @@ func Test_Adopt_TouchesNoUserWhenTheRecordIsNotStored(t *testing.T) {
 	f := adoptFixture(t)
 	f.store.failCreate = errBroken
 
-	_, err := f.open().Adopt(ctx, ana, platefulDraft())
+	_, err := f.open().Adopt(ctx, ana, ordersDraft())
 
 	require.ErrorIs(t, err, errBroken)
 	require.Zero(t, f.provisioner.writes)
@@ -189,7 +189,7 @@ func Test_Adopt_ForgetsARecordStoredDespiteAnError(t *testing.T) {
 	f := adoptFixture(t)
 	f.store.failCreate, f.store.savedAnyway = errBroken, true
 
-	_, err := f.open().Adopt(ctx, ana, platefulDraft())
+	_, err := f.open().Adopt(ctx, ana, ordersDraft())
 
 	require.ErrorIs(t, err, errBroken)
 	require.Zero(t, f.provisioner.writes)
@@ -198,7 +198,7 @@ func Test_Adopt_ForgetsARecordStoredDespiteAnError(t *testing.T) {
 
 func Test_Adopt_DefaultsMaxConnections(t *testing.T) {
 	f := adoptFixture(t)
-	d := platefulDraft()
+	d := ordersDraft()
 	d.MaxConnections = 0
 
 	db := f.adopt(t, d)
@@ -209,13 +209,13 @@ func Test_Adopt_DefaultsMaxConnections(t *testing.T) {
 
 func Test_Adopt_GivesTheAttachedServicesTheNewCredentials(t *testing.T) {
 	f := adoptFixture(t)
-	db := f.adopt(t, platefulDraft())
+	db := f.adopt(t, ordersDraft())
 
 	env, secrets, err := f.open().Access(ctx, "s-importer", "prod")
 
 	require.NoError(t, err)
-	require.Equal(t, "plateful", env["PLATFORM_DB_NAME"])
-	require.Equal(t, "kz_plateful", secrets["PLATFORM_DB_USER"])
+	require.Equal(t, "orders", env["PLATFORM_DB_NAME"])
+	require.Equal(t, "kz_orders", secrets["PLATFORM_DB_USER"])
 	require.Equal(t, f.provisioner.adopted[0].password, secrets["PLATFORM_DB_PASSWORD"])
 	require.NotContains(t, string(db.PasswordCiphertext), secrets["PLATFORM_DB_PASSWORD"])
 }
@@ -223,9 +223,9 @@ func Test_Adopt_GivesTheAttachedServicesTheNewCredentials(t *testing.T) {
 func Test_Adopt_LeavesThePasswordOfARivalThatStoredTheSchemaFirst(t *testing.T) {
 	f := adoptFixture(t)
 	f.store.failCreate = apperror.Conflict("duplicate schema")
-	f.store.rival = &entities.Database{ID: "rival", Name: "plateful", Environment: "prod", Schema: "plateful", Adopted: true}
+	f.store.rival = &entities.Database{ID: "rival", Name: "orders", Environment: "prod", Schema: "orders", Adopted: true}
 
-	_, err := f.open().Adopt(ctx, ana, platefulDraft())
+	_, err := f.open().Adopt(ctx, ana, ordersDraft())
 
 	require.Equal(t, apperror.CodeConflict, apperror.CodeOf(err))
 	require.Zero(t, f.provisioner.writes)
@@ -238,7 +238,7 @@ func Test_Adopt_AuditsTheServicesAttachedBeforeAFailure(t *testing.T) {
 	f := adoptFixture(t)
 	f.store.failAttachOn = "s-importer"
 
-	_, err := f.open().Adopt(ctx, ana, platefulDraft())
+	_, err := f.open().Adopt(ctx, ana, ordersDraft())
 
 	require.ErrorIs(t, err, errBroken)
 	require.Equal(t, []string{"database.adopted"}, f.events.actions())

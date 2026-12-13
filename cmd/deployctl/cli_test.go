@@ -15,10 +15,10 @@ import (
 
 func TestImageTag(t *testing.T) {
 	cases := map[string]string{
-		"adrianozdp/plateful-backend:abc123": "abc123",
-		"registry.local:5000/team/app:v1.2":  "v1.2",
-		"registry.local:5000/team/app":       "latest",
-		"plain":                              "latest",
+		"acme/orders-api:abc123":            "abc123",
+		"registry.local:5000/team/app:v1.2": "v1.2",
+		"registry.local:5000/team/app":      "latest",
+		"plain":                             "latest",
 	}
 	for image, want := range cases {
 		if got := imageTag(image); got != want {
@@ -134,7 +134,7 @@ func Test_NewRuntime_TakesTheStackNameFromTheEnv(t *testing.T) {
 	unset := newRuntime(options{root: "/r"}, map[string]string{})
 	require.Equal(t, "kalzone", unset.Project)
 	require.Equal(t, "kalzone", unset.Network)
-	named := newRuntime(options{root: "/r"}, map[string]string{"STACK_NAME": "plateful"})
-	require.Equal(t, "plateful", named.Project)
-	require.Equal(t, "plateful", named.Network)
+	named := newRuntime(options{root: "/r"}, map[string]string{"STACK_NAME": "orders"})
+	require.Equal(t, "orders", named.Project)
+	require.Equal(t, "orders", named.Network)
 }

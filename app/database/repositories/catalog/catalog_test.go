@@ -30,7 +30,7 @@ func (teams) FindByIDs(_ context.Context, ids []string) ([]team.Team, error) {
 	if ids[0] != "t1" {
 		return []team.Team{}, nil
 	}
-	return []team.Team{{ID: "t1", Slug: "plateful"}}, nil
+	return []team.Team{{ID: "t1", Slug: "orders"}}, nil
 }
 
 type protection struct{}
@@ -48,7 +48,7 @@ func Test_Lookup_MapsServicesAndTeams(t *testing.T) {
 	require.Equal(t, databases.ServiceRef{ID: "s1", Slug: "shop", OwnerTeamID: "t1"}, svc)
 	byID, _ := lookup().FindServiceByID(ctx, "s1")
 	require.Equal(t, svc, byID)
-	teamID, _ := lookup().FindTeam(ctx, "plateful")
+	teamID, _ := lookup().FindTeam(ctx, "orders")
 	require.Equal(t, "t1", teamID)
 	protected, _ := lookup().IsProtected(ctx, "prod")
 	require.True(t, protected)
@@ -57,7 +57,7 @@ func Test_Lookup_MapsServicesAndTeams(t *testing.T) {
 func Test_TeamSlug(t *testing.T) {
 	slug, err := lookup().TeamSlug(ctx, "t1")
 	require.NoError(t, err)
-	require.Equal(t, "plateful", slug)
+	require.Equal(t, "orders", slug)
 
 	_, err = lookup().TeamSlug(ctx, "gone")
 	require.Equal(t, apperror.CodeNotFound, apperror.CodeOf(err))

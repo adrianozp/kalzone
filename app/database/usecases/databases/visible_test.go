@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-var reviewsToken = actor.Actor{UserID: "u-ana", Teams: []string{"t-plateful", "t-reviews"}, Token: actor.Token{ID: "tk", TeamIDs: []string{"t-reviews"}}}
+var reviewsToken = actor.Actor{UserID: "u-ana", Teams: []string{"t-orders", "t-reviews"}, Token: actor.Token{ID: "tk", TeamIDs: []string{"t-reviews"}}}
 
 func Test_GetFor_HidesOtherTeams(t *testing.T) {
 	f := newFixture(t)
@@ -29,7 +29,7 @@ func Test_ListFor_FiltersByVisibilityAndTeam(t *testing.T) {
 
 	visible, err := f.open().ListFor(ctx, reviewsToken, "dev", "")
 	require.NoError(t, err)
-	byTeam, err := f.open().ListFor(ctx, ana, "", "plateful")
+	byTeam, err := f.open().ListFor(ctx, ana, "", "orders")
 	require.NoError(t, err)
 
 	require.Len(t, visible, 1)

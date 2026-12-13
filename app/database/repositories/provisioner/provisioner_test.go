@@ -378,7 +378,7 @@ func Test_Adopt_RefusesInvalidInput(t *testing.T) {
 		p.Adopt(ctx, "kzt_ad", "kz_kzt_ad", "", 7),
 		p.Adopt(ctx, "kzt_ad", "kz_kzt_ad", "pw", 0),
 		p.Adopt(ctx, "kzt_ad", "kz_kzt_ad", "pw", 31),
-		p.Adopt(ctx, "kzt_ad", "plateful", "pw", 7),
+		p.Adopt(ctx, "kzt_ad", "orders", "pw", 7),
 		p.Adopt(ctx, "mysql", "kz_mysql", "pw", 7),
 	} {
 		require.Equal(t, apperror.CodeInvalidInput, apperror.CodeOf(got))
@@ -402,7 +402,7 @@ func Test_Release_DropsOnlyTheUser(t *testing.T) {
 
 func Test_Release_RefusesANonPlatformUser(t *testing.T) {
 	p := newProvisioner(t)
-	for _, user := range []string{"plateful", "root", "kz_", "kz_mysql", "kz_a;drop", "KZ_A", ""} {
+	for _, user := range []string{"orders", "root", "kz_", "kz_mysql", "kz_a;drop", "KZ_A", ""} {
 		require.Equal(t, apperror.CodeInvalidInput, apperror.CodeOf(p.Release(context.Background(), user)), user)
 	}
 }

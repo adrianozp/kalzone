@@ -20,7 +20,7 @@ import (
 
 var ctx = context.Background()
 
-var ana = actor.Actor{UserID: "u-ana", Teams: []string{"t-plateful", "t-reviews"}, Login: "ana"}
+var ana = actor.Actor{UserID: "u-ana", Teams: []string{"t-orders", "t-reviews"}, Login: "ana"}
 
 var errBroken = errors.New("broken")
 
@@ -194,10 +194,10 @@ func (p *provisioner) Release(_ context.Context, user string) error {
 }
 
 var services = map[string]databases.ServiceRef{
-	"api":      {ID: "s-api", Slug: "api", OwnerTeamID: "t-plateful"},
-	"importer": {ID: "s-importer", Slug: "importer", OwnerTeamID: "t-plateful"},
-	"shop":     {ID: "s-shop", Slug: "shop", OwnerTeamID: "t-plateful"},
-	"worker":   {ID: "s-worker", Slug: "worker", OwnerTeamID: "t-plateful"},
+	"api":      {ID: "s-api", Slug: "api", OwnerTeamID: "t-orders"},
+	"importer": {ID: "s-importer", Slug: "importer", OwnerTeamID: "t-orders"},
+	"shop":     {ID: "s-shop", Slug: "shop", OwnerTeamID: "t-orders"},
+	"worker":   {ID: "s-worker", Slug: "worker", OwnerTeamID: "t-orders"},
 	"other":    {ID: "s-other", Slug: "other", OwnerTeamID: "t-reviews"},
 }
 
@@ -316,7 +316,7 @@ func (f fixture) as(gate authz.Gate) databases.DatabasesUsecase {
 }
 
 func shopDraft() databases.Draft {
-	return databases.Draft{Name: "shop", Environment: "dev", Team: "plateful"}
+	return databases.Draft{Name: "shop", Environment: "dev", Team: "orders"}
 }
 
 func (f fixture) created(t *testing.T, d databases.Draft) entities.Database {

@@ -16,10 +16,10 @@ import (
 )
 
 const (
-	repo   = "adrianozp/go-plateful"
+	repo   = "acme/orders-api"
 	digest = "sha256:2222222222222222222222222222222222222222222222222222222222222222"
 	commit = "0123456789abcdef0123456789abcdef01234567"
-	runURL = "https://github.com/adrianozp/go-plateful/actions/runs/9"
+	runURL = "https://github.com/acme/orders-api/actions/runs/9"
 )
 
 type release struct {

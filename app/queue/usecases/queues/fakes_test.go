@@ -16,7 +16,7 @@ import (
 
 var ctx = context.Background()
 
-var ana = actor.Actor{UserID: "u-ana", Teams: []string{"t-plateful", "t1", "t2"}, Login: "ana"}
+var ana = actor.Actor{UserID: "u-ana", Teams: []string{"t-orders", "t1", "t2"}, Login: "ana"}
 
 type store struct {
 	queues   map[string]entities.Queue
@@ -99,8 +99,8 @@ func (s *store) AddCommand(_ context.Context, c entities.Command) error {
 }
 
 var services = map[string]queues.ServiceRef{
-	"worker":   {ID: "s-worker", Slug: "worker", OwnerTeamID: "t-plateful", Port: 8081},
-	"importer": {ID: "s-importer", Slug: "importer", OwnerTeamID: "t-plateful", Port: 8082},
+	"worker":   {ID: "s-worker", Slug: "worker", OwnerTeamID: "t-orders", Port: 8081},
+	"importer": {ID: "s-importer", Slug: "importer", OwnerTeamID: "t-orders", Port: 8082},
 }
 
 type lookup struct{}

@@ -16,7 +16,7 @@ import (
 
 var ctx = context.Background()
 
-var ana = actor.Actor{UserID: "u-ana", Teams: []string{"t-plateful"}, Login: "ana"}
+var ana = actor.Actor{UserID: "u-ana", Teams: []string{"t-orders"}, Login: "ana"}
 
 type store struct {
 	crons    map[string]entities.Cron
@@ -102,8 +102,8 @@ func (s *store) Runs(_ context.Context, cronID string, limit int) ([]entities.Ru
 }
 
 var services = map[string]crons.ServiceRef{
-	"worker":  {ID: "s-worker", Slug: "worker", OwnerTeamID: "t-plateful"},
-	"leaving": {ID: "s-leaving", Slug: "leaving", OwnerTeamID: "t-plateful", Decommissioning: true},
+	"worker":  {ID: "s-worker", Slug: "worker", OwnerTeamID: "t-orders"},
+	"leaving": {ID: "s-leaving", Slug: "leaving", OwnerTeamID: "t-orders", Decommissioning: true},
 }
 
 type catalog struct{}

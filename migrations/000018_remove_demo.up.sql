@@ -1,0 +1,14 @@
+DELETE FROM deployment_events WHERE deployment_id IN (SELECT id FROM deployments WHERE service_id IN (SELECT id FROM services WHERE simulated));
+DELETE FROM release_changelogs WHERE release_id IN (SELECT id FROM releases WHERE service_id IN (SELECT id FROM services WHERE simulated));
+DELETE FROM deployments WHERE service_id IN (SELECT id FROM services WHERE simulated);
+DELETE FROM releases WHERE service_id IN (SELECT id FROM services WHERE simulated);
+DELETE FROM config_revisions WHERE service_id IN (SELECT id FROM services WHERE simulated);
+DELETE FROM secret_versions WHERE service_id IN (SELECT id FROM services WHERE simulated);
+DELETE FROM runtime_statuses WHERE service_id IN (SELECT id FROM services WHERE simulated);
+DELETE FROM change_requests WHERE service_id IN (SELECT id FROM services WHERE simulated) OR team_id IN (SELECT id FROM teams WHERE is_demo);
+DELETE FROM audit_events WHERE team_id IN (SELECT id FROM teams WHERE is_demo);
+DELETE FROM services WHERE simulated;
+DELETE FROM memberships WHERE team_id IN (SELECT id FROM teams WHERE is_demo);
+DELETE FROM teams WHERE is_demo AND NOT EXISTS (SELECT 1 FROM services s WHERE s.owner_team_id = teams.id);
+DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE kind <> 'person');
+DELETE FROM users WHERE kind <> 'person';

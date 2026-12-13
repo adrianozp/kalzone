@@ -16,7 +16,6 @@ import (
 
 var (
 	errDecommissioning = apperror.Conflict("this service is being deleted").WithHint("its builds are frozen until the teardown finishes")
-	errSimulated       = apperror.Conflict("demo services are simulated and never build").WithHint("build a service of your own team")
 	errCannotBuild     = apperror.Invalid("set the service's GitHub repository and image repository before building")
 	errDispatchFails   = apperror.New(apperror.CodeUpstream, "GitHub did not start the build")
 )
@@ -39,10 +38,7 @@ func (u ReleasesUsecase) Request(ctx context.Context, a actor.Actor, serviceSlug
 }
 
 func buildable(service entities.ServiceRef) error {
-	switch {
-	case service.Simulated:
-		return errSimulated
-	case service.Decommissioning:
+	if service.Decommissioning {
 		return errDecommissioning
 	}
 	return nil

@@ -89,8 +89,8 @@ func observeOrgs() fx.Option {
 		func(t teams.TeamsUsecase, m source.LocalTeamSource, u users.UsersUsecase) observeCatalog.Roster {
 			return observeCatalog.NewRoster(t, m, u)
 		},
-		func(g grafana.Client, r observeCatalog.Roster, u services.ServicesUsecase, d databases.DatabasesUsecase, t telemetry.TelemetryUsecase, cfg config.Config) orgs.OrgsUsecase {
-			return orgs.NewOrgsUsecase(g, r, observeCatalog.NewServices(u, d), t, cfg.Telemetry.InternalURL)
+		func(g grafana.Client, r observeCatalog.Roster, t telemetry.TelemetryUsecase, cfg config.Config) orgs.OrgsUsecase {
+			return orgs.NewOrgsUsecase(g, r, t, cfg.Telemetry.InternalURL)
 		},
 		func(u orgs.OrgsUsecase) dashboards.Orgs { return u },
 	)

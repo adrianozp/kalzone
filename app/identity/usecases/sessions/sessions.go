@@ -8,7 +8,6 @@ import (
 	"github.com/klzn-labs/kalzone/pkg/apperror"
 	"github.com/klzn-labs/kalzone/pkg/clock"
 	"github.com/klzn-labs/kalzone/pkg/config"
-	"github.com/klzn-labs/kalzone/pkg/demo"
 )
 
 type SessionStore interface {
@@ -27,10 +26,7 @@ type TeamScope interface {
 	VisibleTeamIDs(ctx context.Context, userID string) ([]string, error)
 }
 
-var (
-	errUnauthenticated = apperror.New(apperror.CodeUnauthenticated, "sign in first")
-	errNoDemo          = apperror.NotFound("the demo is not open on this platform").WithHint("sign in with GitHub instead")
-)
+var errUnauthenticated = apperror.New(apperror.CodeUnauthenticated, "sign in first")
 
 type SessionsUsecase struct {
 	sessions    SessionStore
@@ -38,14 +34,11 @@ type SessionsUsecase struct {
 	teams       TeamScope
 	ttl         time.Duration
 	renewWithin time.Duration
-	demoTTL     time.Duration
-	demo        bool
 }
 
 func NewSessionsUsecase(cfg config.Config, sessions SessionStore, users UserReader, teams TeamScope) SessionsUsecase {
 	return SessionsUsecase{
 		sessions: sessions, users: users, teams: teams, ttl: cfg.Session.TTL, renewWithin: cfg.Session.RenewWithin,
-		demoTTL: cfg.Demo.SessionTTL, demo: cfg.Demo.Enabled,
 	}
 }
 
@@ -81,7 +74,7 @@ func (u SessionsUsecase) live(ctx context.Context, token string, now time.Time) 
 }
 
 func (u SessionsUsecase) renewIfDue(ctx context.Context, session entities.Session, user entities.User, now time.Time) error {
-	if user.Guest() || session.ExpiresAt.Sub(now) > u.renewWithin {
+	if session.ExpiresAt.Sub(now) > u.renewWithin {
 		return nil
 	}
 	return u.sessions.Extend(ctx, session.TokenHash, now.Add(u.ttl))
@@ -92,20 +85,6 @@ func (u SessionsUsecase) SignOut(ctx context.Context, token string) error {
 		return nil
 	}
 	return u.sessions.Delete(ctx, entities.HashToken(token))
-}
-
-func (u SessionsUsecase) EnterDemo(ctx context.Context) (entities.IssuedSession, error) {
-	if !u.demo {
-		return entities.IssuedSession{}, errNoDemo
-	}
-	if _, err := u.users.FindByID(ctx, demo.GuestID); err != nil {
-		return entities.IssuedSession{}, errNoDemo
-	}
-	session, issued, err := entities.OpenSession(demo.GuestID, clock.Now().UTC(), u.demoTTL)
-	if err != nil {
-		return entities.IssuedSession{}, err
-	}
-	return issued, u.sessions.Create(ctx, session)
 }
 
 func (u SessionsUsecase) Sweep(ctx context.Context) (int, error) {

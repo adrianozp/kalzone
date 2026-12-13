@@ -134,5 +134,5 @@ func (u OrgsUsecase) prune(ctx context.Context, existing []entities.Org, plans [
 }
 
 func managed(name string) bool {
-	return strings.HasPrefix(name, entities.TeamOrgPrefix) || name == entities.DemoOrg
+	return strings.HasPrefix(name, entities.TeamOrgPrefix)
 }

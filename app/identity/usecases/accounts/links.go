@@ -67,7 +67,7 @@ func newPerson(in SetupInput) (entities.User, error) {
 	}
 	now := clock.Now().UTC()
 	return entities.User{
-		ID: uuid.NewUUID(), Kind: entities.KindPerson, Login: login, Name: login,
+		ID: uuid.NewUUID(), Login: login, Name: login,
 		CreatedAt: now, LastLoginAt: now, PasswordHash: hash,
 	}, nil
 }

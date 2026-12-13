@@ -111,7 +111,6 @@ func requireOwner(t *testing.T, f *fixture) {
 	owner := f.store.owner
 	require.True(t, owner.Admin)
 	require.Equal(t, "ana", owner.Login)
-	require.Equal(t, entities.KindPerson, owner.Kind)
 	require.True(t, entities.VerifyPassword(owner.PasswordHash, password))
 	require.Equal(t, entities.NewTeam{ID: f.store.team.ID, Slug: "default", Name: "Default", CreatedAt: now}, f.store.team)
 }

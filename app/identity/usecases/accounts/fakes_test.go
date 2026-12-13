@@ -313,10 +313,6 @@ func (r roles) RoleOf(_ context.Context, teamID, userID string) (string, error) 
 	return r[teamID+"/"+userID], nil
 }
 
-func (roles) IsDemo(context.Context, string) (bool, error) {
-	return false, nil
-}
-
 func (roles) IsProtected(context.Context, string) (bool, error) {
 	return false, nil
 }

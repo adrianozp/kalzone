@@ -3,7 +3,7 @@
 [![CI](https://github.com/klzn-labs/kalzone/actions/workflows/ci.yml/badge.svg)](https://github.com/klzn-labs/kalzone/actions/workflows/ci.yml)
 
 Kalzone is a small internal developer platform made for AI agents as much as for people.
-Teams register a service, and from then on Kalzone builds it, configures it, deploys it
+You register a service, and from then on Kalzone builds it, configures it, deploys it
 and watches it. An agent does all of that through a typed API and an MCP server, while a
 human still approves every change to production.
 
@@ -16,7 +16,7 @@ caller may be Claude Code, a CI job or a scheduled agent, and gives it what it n
 work safely on its own:
 
 - **Agent identity.** An access token belongs to a person and can do at most what that
-  person, its scopes and its teams allow. The audit log records every change as
+  person's roles and its scopes allow. The audit log records every change as
   "person via token".
 - **Human approval for prod.** An agent's change to a protected environment becomes a
   change request that a maintainer approves in the browser.
@@ -35,7 +35,7 @@ work safely on its own:
   latency and error rates, with automatic rollback. A host agent reports drift, and the
   platform reconciles it.
 - **Observability.** Every service gets OpenTelemetry export, logs in Loki and its own
-  Grafana dashboard, in a Grafana org per team.
+  Grafana dashboard.
 - **Managed resources.** MySQL databases, work queues on NATS JetStream with dead
   letters, and cron jobs.
 

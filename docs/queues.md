@@ -2,7 +2,7 @@
 
 ## Queues
 
-Teams create work queues from the API (`/api/v1/queues`): one consumer service per
+A service's devs and maintainers create work queues from the API (`/api/v1/queues`): one consumer service per
 queue and environment, a list of publisher services, and settings for rate limit,
 in-flight deliveries, attempts, backoff, delivery timeout, retention and message size.
 Each change is a numbered version in the audit log. A per-host gateway, `queued`,

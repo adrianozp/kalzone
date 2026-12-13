@@ -11,7 +11,7 @@
 - `GET /api/v1/logs/:service/:env` (`listLogs`) reads both colours' container logs
   from Loki, oldest first: `since` (default `15m`, at most `24h`), `limit` (1-1000,
   default 100, the newest lines in the window), `contains`, `colour`. It needs a
-  member of the owning team or an admin, and on a token both `read` and `logs`.
+  role on the service or an admin, and on a token both `read` and `logs`.
 - A failed deployment carries `failure`: `class` (`timeout`, `oom_killed`,
   `unhealthy`, `crashed`, `start_failed`, `smoke_failed`, `gate_failed`,
   `platform_error`), a `hint`, the failed candidate `container`, its `exit_code`,
@@ -21,19 +21,12 @@
 - Both reads are MCP tools too; `listLogs` shows only for tokens with `logs`.
 - Grafana's datasource uids are `PLATFORM_GRAFANA_PROMETHEUS_UID` (`prometheus`) and
   `PLATFORM_GRAFANA_LOKI_UID` (`loki`).
-- `/telemetry/:team/prometheus/*` and `/telemetry/:team/loki/*` are the datasources of
-  a team's Grafana org. They take `Authorization: Bearer <token>`, an HMAC of the team
-  slug under `PLATFORM_TELEMETRY_KEY`. Prometheus answers only reads, and every
-  selector gets a matcher for the team's deployments (`service` on Traefik series,
-  `name` on containers, `mysql_user` and `schema` on MySQL ones); a selector without
-  a known metric name matches nothing. Loki answers only reads, with `X-Scope-OrgID`
-  set to the team's tenants (`<service>-<env>`). `PLATFORM_TELEMETRY_ALL_TOKEN` opens
-  the `all` scope, which reads every Loki tenant plus `platform` and `fake`, and no
-  Prometheus.
-- Every team has a Grafana org `team-<slug>`. Its members are Viewers and platform
-  admins are Admins in every org; it holds the team's service dashboards and
-  `prometheus`/`loki` datasources pointing at the team's `/telemetry`. The main org
-  keeps every dashboard for admins. The dashboards worker
-  writes all of it at start, every 5 minutes, and on team, membership and admin
-  changes, and it deletes `team-*` orgs whose team is gone. A proxied non-admin sends
-  no role, so Grafana's `None` default keeps them out of the main org.
+- `/telemetry/all/loki/*` is the Loki datasource of Grafana's main org. It takes
+  `Authorization: Bearer <PLATFORM_TELEMETRY_ALL_TOKEN>`, answers only reads, and sets
+  `X-Scope-OrgID` to every tenant (`<service>-<env>`) plus `platform` and `fake`.
+- Grafana is for platform admins: they are Admins of the main org, which holds every
+  service, platform, database and queue dashboard, and everyone else gets `None`.
+  The dashboards worker writes all of it at start, every 5 minutes, and on service,
+  database, admin and removal changes, and it deletes any `team-*` org left from
+  before roles moved to services. A proxied non-admin sends no role, so Grafana's
+  `None` default keeps them out.

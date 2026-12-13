@@ -80,7 +80,6 @@ type data struct {
 	Services     int
 	Teams        int
 	IsAdmin      bool
-	Guest        bool
 	Newcomer     bool
 	Login        string
 }
@@ -105,7 +104,7 @@ func (h OverviewHandler) Show(c *gin.Context) {
 }
 
 func (h OverviewHandler) build(ctx context.Context, a actor.Actor) (data, error) {
-	d := data{IsAdmin: a.Admin, Guest: a.Guest, Login: a.Login}
+	d := data{IsAdmin: a.Admin, Login: a.Login}
 	for _, step := range []func(context.Context, actor.Actor, *data) error{h.addNewcomer, h.addRequests, h.addActivity, h.addLanes, h.addDeploys, h.addPlatform} {
 		if err := step(ctx, a, &d); err != nil {
 			return data{}, err
@@ -115,7 +114,7 @@ func (h OverviewHandler) build(ctx context.Context, a actor.Actor) (data, error)
 }
 
 func (h OverviewHandler) addNewcomer(ctx context.Context, a actor.Actor, d *data) error {
-	if a.Admin || a.Guest {
+	if a.Admin {
 		return nil
 	}
 	mine, err := h.views.MyTeams(ctx, a.UserID)

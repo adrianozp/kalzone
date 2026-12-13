@@ -77,16 +77,6 @@ func (s *Suite) githubID(login string) int64 {
 	return s.nextID
 }
 
-func (s *Suite) Guest(t *testing.T) *Client {
-	t.Helper()
-	c := s.Anonymous(t)
-	entered := c.Do(t, http.MethodPost, "/demo", nil)
-	require.Equal(t, http.StatusSeeOther, entered.Status, entered.Body)
-	require.Equal(t, "/", entered.Location)
-	c.LoadCSRF(t)
-	return c
-}
-
 func (c *Client) LoadCSRF(t *testing.T) {
 	t.Helper()
 	var me struct {

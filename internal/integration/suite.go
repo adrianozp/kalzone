@@ -2,7 +2,6 @@ package integration
 
 import (
 	"bytes"
-	"context"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
@@ -17,7 +16,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 	driver "github.com/go-sql-driver/mysql"
-	"github.com/klzn-labs/kalzone/app/demo/usecases/seed"
 	"github.com/klzn-labs/kalzone/app/identity/usecases/accounts"
 	"github.com/klzn-labs/kalzone/app/release/repositories/registry"
 	"github.com/klzn-labs/kalzone/cmd/controlplane/options"
@@ -46,7 +44,6 @@ const (
 	BuildWorkflow = "klzn-labs/kalzone-actions/.github/workflows/build.yml"
 	RegistryToken = "dckr_pat_test"
 	TelemetryKey  = "telemetry-key"
-	DemoMember    = "root"
 )
 
 type Suite struct {
@@ -62,7 +59,6 @@ type Suite struct {
 	Drain       *wait.Drain
 	Accounts    accounts.SetupUsecase
 	Logs        *Logs
-	demo        seed.SeedUsecase
 	db          *gorm.DB
 	contract    *contract
 	nextID      int64
@@ -92,10 +88,6 @@ func WithPasswordMode(cfg *config.Config) {
 	cfg.GitHub.ClientID, cfg.GitHub.ClientSecret = "", ""
 }
 
-func WithDemo(cfg *config.Config) {
-	cfg.Demo.Enabled, cfg.Demo.Member = true, DemoMember
-}
-
 func NewSuite(t *testing.T, tweaks ...Option) *Suite {
 	t.Helper()
 	return NewSuiteWith(t, fx.Options(), tweaks...)
@@ -112,7 +104,7 @@ func NewSuiteWith(t *testing.T, extra fx.Option, tweaks ...Option) *Suite {
 		fx.Decorate(func(config.Config) config.Config { return withOptions(testConfig(t, s), tweaks) }),
 		fx.Decorate(func(registry.Resolver) registry.Resolver { return registry.WithBaseURL(s.Registry.URL) }),
 		fx.Decorate(func(accounts.Logger) accounts.Logger { return log.New(s.Logs, "", 0) }),
-		fx.Populate(&s.Engine, &s.db, &s.Catalog, &s.Drain, &s.demo, &s.Accounts),
+		fx.Populate(&s.Engine, &s.db, &s.Catalog, &s.Drain, &s.Accounts),
 		extra,
 	)
 	app.RequireStart()
@@ -120,11 +112,6 @@ func NewSuiteWith(t *testing.T, extra fx.Option, tweaks ...Option) *Suite {
 	s.Server = httptest.NewServer(s.Engine)
 	t.Cleanup(func() { s.close(app) })
 	return s
-}
-
-func (s *Suite) PlantDemo(t *testing.T) {
-	t.Helper()
-	require.NoError(t, s.demo.Seed(context.Background()))
 }
 
 func (s *Suite) close(app *fxtest.App) {
@@ -161,7 +148,6 @@ func testConfig(t *testing.T, s *Suite) config.Config {
 	cfg.Metrics = config.Metrics{PushgatewayURL: s.Pushgateway.URL}
 	cfg.Telemetry = config.Telemetry{Key: TelemetryKey, InternalURL: "http://controlplane:8080", PrometheusURL: s.Telemetry.URL, LokiURL: s.Telemetry.URL + "/loki-root"}
 	cfg.Health = config.Health{ResponseMS: 300, CPUPercent: 70, DBCPUPercent: 70}
-	cfg.Demo = config.Demo{SessionTTL: 2 * time.Hour, PerIPHour: 5}
 	return cfg
 }
 

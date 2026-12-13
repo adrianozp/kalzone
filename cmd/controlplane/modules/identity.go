@@ -32,12 +32,12 @@ func Identity() fx.Option {
 			mysql.NewUserRepository, mysql.NewSessionRepository, mysql.NewTokenRepository, github.NewClient,
 			signin.NewSignInUsecase, sessions.NewSessionsUsecase, users.NewUsersUsecase, tokens.NewTokensUsecase,
 			identityTeams.NewLookup, auth.NewAuthHandler, usersHandler.NewUsersHandler, guard.NewGuards,
-			tokensHandler.NewTokensHandler, auth.NewDemoHandler,
+			tokensHandler.NewTokensHandler,
 		),
 		identityInjections(),
 		tokenInjections(),
 		Accounts(),
-		fx.Invoke(auth.RegisterAuthRoutes, auth.RegisterDemoRoutes, startSessionSweeper, me.RegisterMeRoutes, usersHandler.RegisterUsersRoutes, tokensHandler.RegisterTokensRoutes),
+		fx.Invoke(auth.RegisterAuthRoutes, startSessionSweeper, me.RegisterMeRoutes, usersHandler.RegisterUsersRoutes, tokensHandler.RegisterTokensRoutes),
 	)
 }
 
@@ -118,7 +118,6 @@ func identityInjections() fx.Option {
 		func(u signin.SignInUsecase) auth.SignIner { return u },
 		func(u sessions.SessionsUsecase) auth.SignOuter { return u },
 		func(u sessions.SessionsUsecase) guard.Authenticator { return u },
-		func(u sessions.SessionsUsecase) auth.DemoEnterer { return u },
 		func(u users.UsersUsecase) usersHandler.Users { return u },
 	)
 }

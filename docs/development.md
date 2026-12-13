@@ -6,9 +6,9 @@ API on the same usecases.
 ## What is in the core
 
 - GitHub sign-in (GitHub App user OAuth), server-side sessions, CSRF protection
-- Access tokens for agents and scripts: Bearer tokens owned by a person, limited by scopes and teams
+- Access tokens for agents and scripts: Bearer tokens owned by a person, limited by scopes and the person's roles
 - Approvals: an agent's change to a protected environment waits as a request until a human approves it
-- Teams with `member` and `maintainer` roles, platform admins
+- Roles per service and person (`viewer`, `dev`, `maintainer`), platform admins
 - Service catalog, fixed `dev` and `prod` environments (`prod` is protected)
 - Config per service and environment as immutable, numbered revisions
 - Secrets encrypted with AES-256-GCM, write-only, versioned with the config
@@ -18,9 +18,9 @@ API on the same usecases.
   environment; promote dev to prod, apply new config, roll back to any earlier
   success. An agent on the host claims deployments, rolls them out with deployctl
   and reports drift, which the platform turns into a reconcile deployment
-- Observability: Grafana behind the platform's sign-in at `/grafana`, one Grafana org
-  per team holding its members, its services' dashboards and datasources that read
-  only its own metrics and logs, and those panels embedded in each environment tab
+- Observability: Grafana behind the platform's sign-in at `/grafana` for platform
+  admins, one main org holding every dashboard, and those panels embedded in each
+  environment tab for admins
 - Releases: immutable, digest-pinned images. The platform triggers builds in GitHub
   Actions through a GitHub App, builds report back with a GitHub OIDC token, and
   third-party images are registered by tag
@@ -29,7 +29,7 @@ API on the same usecases.
 
 ```
 cmd/controlplane              entrypoint and fx composition root
-app/<domain>/entities         identity, team, catalog, envconfig, audit
+app/<domain>/entities         identity, access, catalog, envconfig, audit
 app/<domain>/usecases         business rules
 app/<domain>/repositories     MySQL adapters and adapters to other domains
 app/<domain>/handlers         JSON API under /api/v1
@@ -78,9 +78,9 @@ An instance signs people in one way, chosen at start:
   is empty. People sign in with a username and password. While nobody has an account,
   every start logs a one-time setup link (24 hours):
   `WARN setup: open <base>/join/<token> to create the owner`. The owner becomes an
-  admin, maintainer of the `default` team, and gets an `agent` token with the
-  `claude mcp add` command. Admins and team maintainers bring others in with invite
-  links (7 days) from the team page or the `createInvite` operation; admins make
+  admin and gets an `agent` token with the `claude mcp add` command. Admins and a
+  service's maintainers bring others in with invite links (7 days) that carry a role
+  on that service, from the service page or the `createInvite` operation; admins make
   password reset links (24 hours) and remove people on the People page. Each link
   works once.
 - **GitHub mode**, when both are set. People sign in with GitHub as before, and every
@@ -130,13 +130,10 @@ with exit status 1, and refuse in GitHub mode.
 | `PLATFORM_BUILD_TIMEOUT` | `60m` | builds still running after this are marked failed |
 | `PLATFORM_AGENT_TOKEN` | | shared secret agents authenticate with; agents are refused without it |
 | `PLATFORM_GRAFANA_URL` | | Grafana inside the network, e.g. `http://grafana:3000/grafana`; proxied at `/grafana` with single sign-on |
-| `PLATFORM_GRAFANA_ADMIN_USER` | | Grafana server admin the platform manages orgs, people, datasources and dashboards as |
+| `PLATFORM_GRAFANA_ADMIN_USER` | | Grafana server admin the platform manages people and dashboards as |
 | `PLATFORM_GRAFANA_ADMIN_PASSWORD` | | Its password |
-| `PLATFORM_TELEMETRY_KEY` | | Signs each team's telemetry token; without it `/telemetry` answers 503 |
-| `PLATFORM_TELEMETRY_ALL_TOKEN` | | Bearer token of the `all` scope, which Grafana's main org reads every Loki tenant with |
-| `PLATFORM_TELEMETRY_INTERNAL_URL` | `http://controlplane:8080` | Where Grafana reaches the control plane's `/telemetry` |
-| `PLATFORM_TELEMETRY_PROMETHEUS_URL` | `http://prometheus:9090` | Prometheus the team telemetry filter reads |
-| `PLATFORM_TELEMETRY_LOKI_URL` | `http://loki:3100` | Loki the team telemetry filter reads, with one tenant per service and environment |
+| `PLATFORM_TELEMETRY_ALL_TOKEN` | | Bearer token Grafana's main org reads every Loki tenant with; without it `/telemetry` answers 503 |
+| `PLATFORM_TELEMETRY_LOKI_URL` | `http://loki:3100` | Loki `/telemetry` reads, with one tenant per service and environment |
 | `PLATFORM_DEPLOY_TIMEOUT` | `30m` | deployments an agent stopped reporting on are failed after this |
 | `PLATFORM_QUEUES_TOKEN` | | shared secret the queue gateway authenticates with; the gateway API answers 503 without it |
 | `PLATFORM_QUEUES_GATEWAY_URL` | `http://queued:8080` | gateway address handed to services as `PLATFORM_QUEUE_URL` |

@@ -9,11 +9,11 @@ Agents call the API with a token instead of a browser session. Create one under
 curl -H "Authorization: Bearer $PLATFORM_TOKEN" https://platform.kalz.one/api/v1/whoami
 ```
 
-A token acts for the person who made it and can do at most what that person, its
-scopes and its teams all allow. Scopes: `read`, `logs` (log endpoints come later;
+A token acts for the person who made it and can do at most what that person's roles
+and its scopes allow. Scopes: `read`, `logs` (log endpoints come later;
 `read` does not include it), `services`, `services:admin`, `builds`, `config`,
-`secrets`, `deploy`, `protected`, `teams:admin`, `tokens:admin`. Teams are listed
-explicitly. Revoking a token frees its name; a token made by another token never
+`secrets`, `deploy`, `protected`, `tokens:admin`. Roles are per service: `viewer`,
+`dev` and `maintainer`; platform admins act on every service. Revoking a token frees its name; a token made by another token never
 outlives it. Tokens expire after 1 to 365 days (90 by default) and are shown
 once; only a hash is stored.
 
@@ -24,9 +24,9 @@ with a token shows in the audit log as "person via token".
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /api/v1/whoami` | owner, and for a token its scopes, team slugs, bypass and expiry (a browser session gets the owner only) |
-| `GET /api/v1/tokens` | your tokens with their team slugs (`?all=true` for admins in the browser) |
-| `POST /api/v1/tokens` | `{"name","scopes","teams","expires_in_days","bypass"}` → the token, once |
+| `GET /api/v1/whoami` | owner, and for a token its scopes, bypass and expiry (a browser session gets the owner only) |
+| `GET /api/v1/tokens` | your tokens (`?all=true` for admins in the browser) |
+| `POST /api/v1/tokens` | `{"name","scopes","expires_in_days","bypass"}` → the token, once |
 | `DELETE /api/v1/tokens/:id` | revoke |
 
 ## API for agents
@@ -70,7 +70,7 @@ from the handlers' declarations, so it is always the API that runs.
   `null` removes a field or a variable, and `spec: null` or `env: null` is a `400`.
   Secrets keep their own endpoints.
 - `GET /api/v1/config/search?key=LOG_LEVEL` lists where a variable or secret is set in
-  the current configs of the services the caller sees, narrowed by `env` and `team`;
+  the current configs of the services the caller sees, narrowed by `env`;
   the key is matched exactly and secrets are listed by name only.
 
 ## MCP for agents
@@ -90,7 +90,7 @@ claude mcp add --transport http kalzone https://platform.kalz.one/mcp \
   approvals, audit and error hints; an error comes back as a tool error with the
   error body.
 - `tools/list` shows only the tools the token's scopes allow.
-- Not tools: tokens, users, team administration, deleting or transferring a service,
+- Not tools: tokens, users, changing roles, deleting a service,
   deleting a queue, unsetting a secret, `getMe` and the document itself.
 - Tools that start a build or a deployment take `wait: true` to answer once the
   result is final (up to 120s); the `wait` tool waits on a release, a deployment or a
@@ -111,7 +111,7 @@ applications and queue create, update and delete answer `202`:
  "approve_url": "https://platform.kalz.one/requests/…", "poll": "/api/v1/requests/…", "expires_at": "…"}
 ```
 
-A maintainer of the service's team or an admin, the token's owner included, opens
+A maintainer of the service or an admin, the token's owner included, opens
 **Requests** in the browser, sees the change against what runs now, and approves or
 rejects it. Approval runs the change as the token, re-applied on the current state; it
 fails with `err_stale` for config and deploy changes only when the same config key
@@ -123,5 +123,5 @@ Queue pause, resume and dead-letter commands still answer `err_approval_required
 | Endpoint | Purpose |
 |---|---|
 | `GET /api/v1/requests/:id` | `status` (`pending`, `approved`, `executed`, `failed`, `rejected`, `cancelled`, `expired`), `result`, `reason`, `error` |
-| `GET /api/v1/requests?status=pending` | the token's teams' requests, newest first, paged |
+| `GET /api/v1/requests?status=pending` | requests on the services the owner has a role on, newest first, paged |
 | `POST /api/v1/requests/:id/cancel` | withdraw your own request |

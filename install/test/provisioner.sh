@@ -78,7 +78,7 @@ run_main() {
 
 list_protected_accounts() {
   export PROTECTED_ACCOUNTS="$WORK/protected-accounts"
-  printf '%s\n' platform exporter plateful lolgrid lolgrid_dev "a'b" "" ghost_missing >"$PROTECTED_ACCOUNTS"
+  printf '%s\n' platform exporter orders lolgrid lolgrid_dev "a'b" "" ghost_missing >"$PROTECTED_ACCOUNTS"
 }
 
 as_account() {
@@ -122,7 +122,7 @@ check_nobody_protected() {
 
 check_listed_accounts() {
   local user
-  for user in platform plateful exporter lolgrid lolgrid_dev "a\\'b"; do
+  for user in platform orders exporter lolgrid lolgrid_dev "a\\'b"; do
     root_sql "SHOW GRANTS FOR '$user'@'%'" | grep -q SYSTEM_USER || fail "$user should have SYSTEM_USER"
   done
   [[ "$(root_sql "SELECT COUNT(*) FROM mysql.user WHERE User = 'ghost_missing'")" == "0" ]] || fail "ghost_missing must not be created"
@@ -138,9 +138,9 @@ open_gap() {
 
 forge_in_gap() {
   expect_denied "SELECT 1"
-  root_sql "GRANT SELECT ON plateful.* TO 'kz_plateful'@'%' WITH GRANT OPTION; GRANT SELECT ON plateful.t TO 'kz_plateful'@'%'" || fail "forging table grants"
-  root_sql "GRANT SELECT (id) ON plateful.t TO 'kz_plateful'@'%'; CREATE PROCEDURE plateful.pr() SELECT 1; GRANT EXECUTE ON PROCEDURE plateful.pr TO 'kz_plateful'@'%'" || fail "forging column and routine grants"
-  docker exec "$NAME" mysql -ukz_plateful -pp -N -e "SELECT * FROM plateful.t" >/dev/null 2>&1 || fail "forged grant did not reach plateful"
+  root_sql "GRANT SELECT ON orders.* TO 'kz_orders'@'%' WITH GRANT OPTION; GRANT SELECT ON orders.t TO 'kz_orders'@'%'" || fail "forging table grants"
+  root_sql "GRANT SELECT (id) ON orders.t TO 'kz_orders'@'%'; CREATE PROCEDURE orders.pr() SELECT 1; GRANT EXECUTE ON PROCEDURE orders.pr TO 'kz_orders'@'%'" || fail "forging column and routine grants"
+  docker exec "$NAME" mysql -ukz_orders -pp -N -e "SELECT * FROM orders.t" >/dev/null 2>&1 || fail "forged grant did not reach orders"
 }
 
 hold_provisioner_session() {
@@ -170,9 +170,9 @@ seed_accounts() {
   root_sql "CREATE DATABASE platform; CREATE TABLE platform.users (id INT); INSERT INTO platform.users VALUES (1)"
   root_sql "CREATE USER 'platform'@'%' IDENTIFIED BY 'p'; GRANT ALL ON platform.* TO 'platform'@'%'"
   root_sql "CREATE USER 'a\\'b'@'%' IDENTIFIED BY 'p'"
-  root_sql "CREATE USER 'plateful'@'%' IDENTIFIED BY 'p'; CREATE USER 'exporter'@'%' IDENTIFIED BY 'p'"
+  root_sql "CREATE USER 'orders'@'%' IDENTIFIED BY 'p'; CREATE USER 'exporter'@'%' IDENTIFIED BY 'p'"
   root_sql "CREATE USER 'lolgrid'@'%' IDENTIFIED BY 'p'; CREATE USER 'lolgrid_dev'@'%' IDENTIFIED BY 'p'"
-  root_sql "CREATE DATABASE plateful; CREATE TABLE plateful.t (id INT); GRANT ALL ON plateful.* TO 'plateful'@'%'"
+  root_sql "CREATE DATABASE orders; CREATE TABLE orders.t (id INT); GRANT ALL ON orders.* TO 'orders'@'%'"
   root_sql "CREATE USER 'kalzone_provisioner'@'%' IDENTIFIED BY 'old'; GRANT ALL PRIVILEGES ON *.* TO 'kalzone_provisioner'@'%' WITH GRANT OPTION"
 }
 
@@ -186,23 +186,23 @@ provision_managed_schema() {
 }
 
 forge_managed_marker() {
-  expect_denied "RENAME USER 'plateful'@'%' TO 'kz_plateful'@'%'"
-  expect_ok "CREATE USER 'kz_plateful'@'%' IDENTIFIED BY 'p'"
-  expect_denied "GRANT ALL ON plateful.* TO 'kz_plateful'@'%'"
-  expect_denied "GRANT SELECT ON plateful.t TO 'kz_plateful'@'%'"
-  expect_ok "GRANT SELECT ON \`plat%\`.* TO 'kz_plateful'@'%'; GRANT SELECT ON \`platefu_\`.* TO 'kz_plateful'@'%'"
-  expect_denied "INSERT INTO mysql.db (Host, Db, User, Select_priv) VALUES ('%', 'plateful', 'kz_plateful', 'Y')"
-  expect_denied "UPDATE mysql.db SET Db = 'plateful' WHERE User = 'kz_plateful'"
+  expect_denied "RENAME USER 'orders'@'%' TO 'kz_orders'@'%'"
+  expect_ok "CREATE USER 'kz_orders'@'%' IDENTIFIED BY 'p'"
+  expect_denied "GRANT ALL ON orders.* TO 'kz_orders'@'%'"
+  expect_denied "GRANT SELECT ON orders.t TO 'kz_orders'@'%'"
+  expect_ok "GRANT SELECT ON \`ord%\`.* TO 'kz_orders'@'%'; GRANT SELECT ON \`order_\`.* TO 'kz_orders'@'%'"
+  expect_denied "INSERT INTO mysql.db (Host, Db, User, Select_priv) VALUES ('%', 'orders', 'kz_orders', 'Y')"
+  expect_denied "UPDATE mysql.db SET Db = 'orders' WHERE User = 'kz_orders'"
 }
 
 check_forged_marker() {
   local table
   for table in db tables_priv columns_priv procs_priv; do
-    [[ "$(root_sql "SELECT COUNT(*) FROM mysql.$table WHERE Db = 'plateful' AND User LIKE 'kz\\_%'")" == "0" ]] || fail "forged mysql.$table row for plateful"
+    [[ "$(root_sql "SELECT COUNT(*) FROM mysql.$table WHERE Db = 'orders' AND User LIKE 'kz\\_%'")" == "0" ]] || fail "forged mysql.$table row for orders"
   done
-  expect_denied "DROP DATABASE plateful"
-  if docker exec "$NAME" mysql -ukz_plateful -pp -N -e "SELECT * FROM plateful.t" >/dev/null 2>&1; then
-    fail "wildcard grant reached plateful"
+  expect_denied "DROP DATABASE orders"
+  if docker exec "$NAME" mysql -ukz_orders -pp -N -e "SELECT * FROM orders.t" >/dev/null 2>&1; then
+    fail "wildcard grant reached orders"
   fi
 }
 
@@ -221,19 +221,19 @@ check_released_schema_fenced() {
 }
 
 check_schema_fence() {
-  expect_denied "DROP DATABASE plateful"
+  expect_denied "DROP DATABASE orders"
   expect_denied "SELECT * FROM legendsgrid.t"
   expect_denied "SELECT * FROM app_x.t"
   expect_denied "SELECT * FROM appzx.t"
-  [[ "$(as_provisioner "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name IN ('plateful', 'legendsgrid')" | tail -1)" == "2" ]] || fail "fenced schemas must stay visible by name"
-  expect_denied "GRANT SELECT ON plateful.* TO 'kz_kzt_m'@'%'"
+  [[ "$(as_provisioner "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name IN ('orders', 'legendsgrid')" | tail -1)" == "2" ]] || fail "fenced schemas must stay visible by name"
+  expect_denied "GRANT SELECT ON orders.* TO 'kz_kzt_m'@'%'"
   expect_ok "CREATE TABLE kzt_m.t (id INT); INSERT INTO kzt_m.t VALUES (1)"
   check_owner_keeps_schema
   expect_ok "DROP DATABASE kzt_m; DROP USER 'kz_kzt_m'@'%'"
   local grants
   grants="$(root_sql "SHOW GRANTS FOR 'kalzone_provisioner'@'%'")"
   local schema
-  for schema in plateful legendsgrid sys; do
+  for schema in orders legendsgrid sys; do
     grep -q "ON \`$schema\`.\* FROM" <<<"$grants" || fail "$schema partial revoke missing"
   done
 }
@@ -250,11 +250,11 @@ check_grants() {
 check_account_protection() {
   expect_denied "ALTER USER 'a\\'b'@'%' IDENTIFIED BY 'x'"
   expect_denied "ALTER USER 'platform'@'%' IDENTIFIED BY 'x'"
-  expect_denied "DROP USER 'plateful'@'%'"
+  expect_denied "DROP USER 'orders'@'%'"
   expect_denied "RENAME USER 'exporter'@'%' TO 'e2'@'%'"
   expect_denied "ALTER USER 'lolgrid'@'%' IDENTIFIED BY 'x'"
   expect_denied "DROP USER 'lolgrid_dev'@'%'"
-  expect_denied "RENAME USER 'plateful'@'%' TO 'p2'@'%'"
+  expect_denied "RENAME USER 'orders'@'%' TO 'p2'@'%'"
   expect_denied "DROP USER 'platform'@'%'"
   expect_ok "CREATE USER 'kz_a'@'%' IDENTIFIED BY 'p'; ALTER USER 'kz_a'@'%' IDENTIFIED BY 'q'; DROP USER 'kz_a'@'%'"
 }

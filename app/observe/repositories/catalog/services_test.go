@@ -25,13 +25,13 @@ func (a attachments) AttachedTo(_ context.Context, serviceID string) ([]database
 
 func Test_Services_MapsAttachmentsPerService(t *testing.T) {
 	services := lister{{ID: "s1", Slug: "api", Name: "API"}, {ID: "s2", Slug: "web", Name: "Web"}}
-	attached := attachments{"s1": {{Environment: "prod", Schema: "plateful", Username: "kz_plateful", MaxConnections: 30}}}
+	attached := attachments{"s1": {{Environment: "prod", Schema: "orders", Username: "kz_orders", MaxConnections: 30}}}
 
 	got, err := catalog.NewServices(services, attached).Services(context.Background())
 
 	require.NoError(t, err)
 	require.Equal(t, []entities.Service{
-		{Slug: "api", Name: "API", Databases: []entities.Database{{Environment: "prod", Schema: "plateful", User: "kz_plateful", MaxConnections: 30}}},
+		{Slug: "api", Name: "API", Databases: []entities.Database{{Environment: "prod", Schema: "orders", User: "kz_orders", MaxConnections: 30}}},
 		{Slug: "web", Name: "Web", Databases: []entities.Database{}},
 	}, got)
 }

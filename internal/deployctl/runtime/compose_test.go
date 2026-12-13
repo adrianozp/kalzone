@@ -18,11 +18,11 @@ func TestReleaseEnvFeedsComposeFile(t *testing.T) {
 		Colour:      "green",
 		Image:       "img:abc",
 		Version:     "abc+cfg.1",
-		ConfigFile:  "/opt/plateful/config/backend.env",
-		SecretsFile: "/opt/plateful/secrets/backend.env",
+		ConfigFile:  "/opt/kalzone/config/backend.env",
+		SecretsFile: "/opt/kalzone/secrets/backend.env",
 	}
 	env := r.env()
-	for _, want := range []string{"SERVICE=backend", "COLOUR=green", "IMAGE=img:abc", "PORT=8080", "HEALTH_PATH=/ping", "MEM_LIMIT=256m", "CONFIG_FILE=/opt/plateful/config/backend.env", "SECRETS_FILE=/opt/plateful/secrets/backend.env", "VERSION=abc+cfg.1"} {
+	for _, want := range []string{"SERVICE=backend", "COLOUR=green", "IMAGE=img:abc", "PORT=8080", "HEALTH_PATH=/ping", "MEM_LIMIT=256m", "CONFIG_FILE=/opt/kalzone/config/backend.env", "SECRETS_FILE=/opt/kalzone/secrets/backend.env", "VERSION=abc+cfg.1"} {
 		if !slices.Contains(env, want) {
 			t.Fatalf("env %v missing %s", env, want)
 		}

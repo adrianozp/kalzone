@@ -46,7 +46,7 @@ func Test_Lookup_MapsServicesTeamsAndEnvironments(t *testing.T) {
 
 	svc, err := lookup().FindService(ctx, "worker")
 	byID, _ := lookup().FindServiceByID(ctx, "s1")
-	teamID, _ := lookup().FindTeam(ctx, "plateful")
+	teamID, _ := lookup().FindTeam(ctx, "orders")
 	slug, _ := lookup().SlugOf(ctx, "s1")
 
 	require.NoError(t, err)

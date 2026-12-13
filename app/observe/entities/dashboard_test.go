@@ -41,7 +41,7 @@ func Test_Dashboard_HasNoDatabaseRowWithoutAttachments(t *testing.T) {
 
 func Test_Dashboard_AddsTheDatabaseRowFilteredByServiceAndEnv(t *testing.T) {
 	body := dashboardJSON(t, entities.Service{Slug: "api", Name: "API", Databases: []entities.Database{
-		{Environment: "prod", Schema: "plateful", User: "kz_plateful", MaxConnections: 30},
+		{Environment: "prod", Schema: "orders", User: "kz_orders", MaxConnections: 30},
 	}})
 
 	require.Contains(t, body, `"type":"row"`)

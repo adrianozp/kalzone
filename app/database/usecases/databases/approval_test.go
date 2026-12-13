@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-var approved = actor.Actor{UserID: "u-ana", Teams: []string{"t-plateful", "t-reviews"}, Login: "ana", Approval: actor.Approval{RequestID: "c1", ApproverLogin: "bob"}}
+var approved = actor.Actor{UserID: "u-ana", Teams: []string{"t-orders", "t-reviews"}, Login: "ana", Approval: actor.Approval{RequestID: "c1", ApproverLogin: "bob"}}
 
 func prodDraft() databases.Draft {
 	d := shopDraft()
@@ -80,7 +80,7 @@ func Test_Preview_Create(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []approval.Line{
 		{Key: "database", After: "shop"}, {Key: "schema", After: "shop"},
-		{Key: "team", After: "plateful"}, {Key: "max_connections", After: "10"},
+		{Key: "team", After: "orders"}, {Key: "max_connections", After: "10"},
 	}, preview.Lines)
 }
 
@@ -99,15 +99,15 @@ func Test_Preview_AttachAndDelete(t *testing.T) {
 
 func Test_ApplyApproved_ReleasesAnAdoptedDatabase(t *testing.T) {
 	f := adoptFixture(t)
-	d := platefulDraft()
+	d := ordersDraft()
 	d.Services = nil
 	f.adopt(t, d)
-	o := databases.Proposal{Kind: approval.KindDatabaseDelete, Environment: "prod", Name: "plateful"}
+	o := databases.Proposal{Kind: approval.KindDatabaseDelete, Environment: "prod", Name: "orders"}
 
 	_, err := f.as(authz.Approved).ApplyApproved(ctx, approved, o)
 
 	require.NoError(t, err)
-	require.Equal(t, []string{"kz_plateful"}, f.provisioner.released)
+	require.Equal(t, []string{"kz_orders"}, f.provisioner.released)
 	require.Empty(t, f.provisioner.dropped)
 	require.Empty(t, f.store.databases)
 	require.Equal(t, "c1", f.events.events[1].Details["request_id"])
@@ -115,11 +115,11 @@ func Test_ApplyApproved_ReleasesAnAdoptedDatabase(t *testing.T) {
 
 func Test_Preview_ReleaseKeepsTheSchema(t *testing.T) {
 	f := adoptFixture(t)
-	f.adopt(t, platefulDraft())
+	f.adopt(t, ordersDraft())
 
-	preview, err := f.open().Preview(ctx, databases.Proposal{Kind: approval.KindDatabaseDelete, Environment: "prod", Name: "plateful"})
+	preview, err := f.open().Preview(ctx, databases.Proposal{Kind: approval.KindDatabaseDelete, Environment: "prod", Name: "orders"})
 
 	require.NoError(t, err)
-	require.Contains(t, preview.Lines, approval.Line{Key: "database", Before: "plateful", After: "released"})
-	require.Contains(t, preview.Lines, approval.Line{Key: "schema", Before: "plateful", After: "kept"})
+	require.Contains(t, preview.Lines, approval.Line{Key: "database", Before: "orders", After: "released"})
+	require.Contains(t, preview.Lines, approval.Line{Key: "schema", Before: "orders", After: "kept"})
 }

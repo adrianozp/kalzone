@@ -9,7 +9,7 @@ import (
 )
 
 func Test_ServiceValidate(t *testing.T) {
-	ok := entities.Service{Slug: "api", Name: "API", GitHubRepo: "adrianozp/go-plateful", ImageRepository: "docker.io/adrianozdp/plateful-api", BuildWorkflow: "platform-build.yml", AutoBuild: true, AutoDeployDev: true}
+	ok := entities.Service{Slug: "api", Name: "API", GitHubRepo: "acme/orders-api", ImageRepository: "docker.io/acme/orders-api", BuildWorkflow: "platform-build.yml", AutoBuild: true, AutoDeployDev: true}
 	require.NoError(t, ok.Validate())
 
 	wf := entities.DefaultBuildWorkflow

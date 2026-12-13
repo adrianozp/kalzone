@@ -34,7 +34,7 @@ func (p *publisher) PublishAttachments(_ context.Context, services []entities.Se
 
 func apiAndWeb() *catalog {
 	return &catalog{services: []entities.Service{
-		{Slug: "api", Databases: []entities.Database{{Environment: "prod", Schema: "plateful", User: "kz_plateful", MaxConnections: 30}}},
+		{Slug: "api", Databases: []entities.Database{{Environment: "prod", Schema: "orders", User: "kz_orders", MaxConnections: 30}}},
 		{Slug: "web"},
 	}}
 }
@@ -92,9 +92,9 @@ func Test_SyncsOn_ServiceAndDatabaseEvents(t *testing.T) {
 }
 
 func Test_WithSharing_NamesServicesOnTheSameSchema(t *testing.T) {
-	prod := entities.Database{Environment: "prod", Schema: "plateful"}
+	prod := entities.Database{Environment: "prod", Schema: "orders"}
 	services := dashboards.WithSharing([]entities.Service{
-		{Slug: "api", Databases: []entities.Database{prod, {Environment: "dev", Schema: "plateful_dev"}}},
+		{Slug: "api", Databases: []entities.Database{prod, {Environment: "dev", Schema: "orders_dev"}}},
 		{Slug: "worker", Databases: []entities.Database{prod}},
 		{Slug: "importer", Databases: []entities.Database{prod}},
 	})

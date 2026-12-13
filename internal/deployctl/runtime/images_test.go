@@ -7,12 +7,12 @@ import (
 
 func TestRepositoryMatchesWhatDockerImagesLists(t *testing.T) {
 	cases := map[string]string{
-		"docker.io/adrianozdp/plateful-backend@sha256:abc": "adrianozdp/plateful-backend",
-		"adrianozdp/hello-platform:r5-0123":                "adrianozdp/hello-platform",
-		"docker.io/library/nginx:1.27":                     "nginx",
-		"index.docker.io/grafana/grafana:11.2.0":           "grafana/grafana",
-		"registry.kalz.one:5000/team/api@sha256:def":       "registry.kalz.one:5000/team/api",
-		"registry.kalz.one:5000/team/api:v1":               "registry.kalz.one:5000/team/api",
+		"docker.io/acme/orders-api@sha256:abc":       "acme/orders-api",
+		"adrianozdp/hello-platform:r5-0123":          "adrianozdp/hello-platform",
+		"docker.io/library/nginx:1.27":               "nginx",
+		"index.docker.io/grafana/grafana:11.2.0":     "grafana/grafana",
+		"registry.kalz.one:5000/team/api@sha256:def": "registry.kalz.one:5000/team/api",
+		"registry.kalz.one:5000/team/api:v1":         "registry.kalz.one:5000/team/api",
 	}
 	for image, want := range cases {
 		if got := Repository(image); got != want {

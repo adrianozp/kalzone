@@ -65,11 +65,11 @@ func Test_Resolve_AcceptsEitherTokenField(t *testing.T) {
 
 func Test_Split(t *testing.T) {
 	cases := map[string][2]string{
-		"grafana":                       {"registry-1.docker.io", "library/grafana"},
-		"grafana/grafana":               {"registry-1.docker.io", "grafana/grafana"},
-		"docker.io/adrianozdp/plateful": {"registry-1.docker.io", "adrianozdp/plateful"},
-		"ghcr.io/adrianozp/platform":    {"ghcr.io", "adrianozp/platform"},
-		"localhost:5000/team/api":       {"localhost:5000", "team/api"},
+		"grafana":                    {"registry-1.docker.io", "library/grafana"},
+		"grafana/grafana":            {"registry-1.docker.io", "grafana/grafana"},
+		"docker.io/acme/orders":      {"registry-1.docker.io", "acme/orders"},
+		"ghcr.io/adrianozp/platform": {"ghcr.io", "adrianozp/platform"},
+		"localhost:5000/team/api":    {"localhost:5000", "team/api"},
 	}
 	for image, want := range cases {
 		host, name := split(image)

@@ -76,7 +76,7 @@ func schemaExists(t *testing.T, admin *sql.DB, schema string) bool {
 
 func createDatabase(t *testing.T, c *integration.Client, env string) integration.Response {
 	t.Helper()
-	return c.Do(t, http.MethodPost, "/api/v1/databases", map[string]any{"name": testDatabase, "environment": env, "team": "places"})
+	return c.Do(t, http.MethodPost, "/api/v1/databases", map[string]any{"name": testDatabase, "environment": env})
 }
 
 func attachShop(t *testing.T, c *integration.Client) databaseDTO {
@@ -102,9 +102,9 @@ func requireWorkingDSN(t *testing.T, dsn string) {
 
 func liveWithDatabase(t *testing.T, s *integration.Suite, p people, releaseID string) databaseDTO {
 	t.Helper()
-	created := createDatabase(t, p.bob, "dev")
+	created := createDatabase(t, p.root, "dev")
 	require.Equal(t, http.StatusCreated, created.Status, created.Body)
-	attached := attachShop(t, p.bob)
+	attached := attachShop(t, p.root)
 	deployPlaces(t, p.bob, releaseID)
 	requireWorkingDSN(t, runToSuccess(t, s).Secrets["PLATFORM_DB_DSN"])
 	return attached
@@ -122,12 +122,12 @@ func Test_DatabaseLifecycleInDev(t *testing.T) {
 	releaseID := builtRelease(t, s, p)
 	attached := liveWithDatabase(t, s, p, releaseID)
 
-	whileAttached := p.bob.Do(t, http.MethodDelete, databasePath, nil)
-	detached := detachShop(t, p.bob)
-	whileRunning := p.bob.Do(t, http.MethodDelete, databasePath, nil)
+	whileAttached := p.root.Do(t, http.MethodDelete, databasePath, nil)
+	detached := detachShop(t, p.root)
+	whileRunning := p.root.Do(t, http.MethodDelete, databasePath, nil)
 	deployPlaces(t, p.bob, releaseID)
 	redeployed := runToSuccess(t, s)
-	deleted := p.bob.Do(t, http.MethodDelete, databasePath, nil)
+	deleted := p.root.Do(t, http.MethodDelete, databasePath, nil)
 
 	require.Equal(t, []attachmentDTO{{Service: "places-api"}}, attached.Attachments)
 	require.Equal(t, http.StatusConflict, whileAttached.Status, whileAttached.Body)
@@ -146,9 +146,9 @@ func Test_DatabaseCreatedShowsItsConnectionFacts(t *testing.T) {
 		Items []databaseDTO `json:"items"`
 	}
 
-	p.bob.MustJSON(t, http.MethodPost, "/api/v1/databases", map[string]any{"name": testDatabase, "environment": "dev", "team": "places", "max_connections": 5}, http.StatusCreated, &created)
-	p.bob.MustJSON(t, http.MethodGet, databasePath, nil, http.StatusOK, &got)
-	p.bob.MustJSON(t, http.MethodGet, "/api/v1/databases?environment=dev&team=places", nil, http.StatusOK, &list)
+	p.root.MustJSON(t, http.MethodPost, "/api/v1/databases", map[string]any{"name": testDatabase, "environment": "dev", "max_connections": 5}, http.StatusCreated, &created)
+	p.root.MustJSON(t, http.MethodGet, databasePath, nil, http.StatusOK, &got)
+	p.root.MustJSON(t, http.MethodGet, "/api/v1/databases?environment=dev", nil, http.StatusOK, &list)
 
 	require.Equal(t, databaseDTO{
 		Name: testDatabase, Environment: "dev", Host: "127.0.0.1", Port: 3306, Schema: devSchema,
@@ -160,13 +160,13 @@ func Test_DatabaseCreatedShowsItsConnectionFacts(t *testing.T) {
 
 func Test_DatabaseInProdNeedsApproval(t *testing.T) {
 	s, p, admin := setupDatabases(t)
-	agent := prodAgent(t, s, p)
+	agent := platformAdmin(t, s, p, "read", "services", "protected")
 
-	pending := ask(t, agent, http.MethodPost, "/api/v1/databases", map[string]any{"name": testDatabase, "environment": "prod", "team": "places"})
+	pending := ask(t, agent, http.MethodPost, "/api/v1/databases", map[string]any{"name": testDatabase, "environment": "prod"})
 	before := schemaExists(t, admin, prodSchema)
 	approved := decide(t, p.root, pending, "approve", url.Values{})
 	var d databaseDTO
-	p.mia.MustJSON(t, http.MethodGet, "/api/v1/databases/prod/"+testDatabase, nil, http.StatusOK, &d)
+	p.root.MustJSON(t, http.MethodGet, "/api/v1/databases/prod/"+testDatabase, nil, http.StatusOK, &d)
 
 	require.False(t, before)
 	require.Equal(t, http.StatusNoContent, approved.Status, approved.Body)
@@ -192,13 +192,13 @@ func readsAsRoot(t *testing.T, c *integration.Client) []answered {
 func Test_DatabaseNeverReturnsThePassword(t *testing.T) {
 	s, p, _ := setupDatabases(t)
 	releaseID := builtRelease(t, s, p)
-	all := []answered{{http.StatusCreated, createDatabase(t, p.bob, "dev")}}
-	all = append(all, answered{http.StatusOK, p.bob.Do(t, http.MethodPost, databasePath+"/attachments", map[string]string{"service": "places-api"})})
+	all := []answered{{http.StatusCreated, createDatabase(t, p.root, "dev")}}
+	all = append(all, answered{http.StatusOK, p.root.Do(t, http.MethodPost, databasePath+"/attachments", map[string]string{"service": "places-api"})})
 	deployPlaces(t, p.bob, releaseID)
 	w := runToSuccess(t, s)
 	password := w.Secrets["PLATFORM_DB_PASSWORD"]
 	all = append(all, readsAsRoot(t, p.root)...)
-	all = append(all, answered{http.StatusOK, p.bob.Do(t, http.MethodDelete, databasePath+"/attachments/places-api", nil)})
+	all = append(all, answered{http.StatusOK, p.root.Do(t, http.MethodDelete, databasePath+"/attachments/places-api", nil)})
 
 	require.Len(t, password, 64)
 	require.Contains(t, w.Secrets["PLATFORM_DB_DSN"], password)
@@ -210,13 +210,13 @@ func Test_DatabaseNeverReturnsThePassword(t *testing.T) {
 
 func Test_ResourcesListDatabases(t *testing.T) {
 	_, p, _ := setupDatabases(t)
-	require.Equal(t, http.StatusCreated, createDatabase(t, p.bob, "dev").Status)
-	attachShop(t, p.bob)
+	require.Equal(t, http.StatusCreated, createDatabase(t, p.root, "dev").Status)
+	attachShop(t, p.root)
 	var attached, detached resourcePage
 
 	p.bob.MustJSON(t, http.MethodGet, "/api/v1/resources?kind=database", nil, http.StatusOK, &attached)
-	detachShop(t, p.bob)
-	p.bob.MustJSON(t, http.MethodGet, "/api/v1/resources?kind=database", nil, http.StatusOK, &detached)
+	detachShop(t, p.root)
+	p.root.MustJSON(t, http.MethodGet, "/api/v1/resources?kind=database", nil, http.StatusOK, &detached)
 
 	require.Equal(t, []resourceDTO{{Kind: "database", Name: testDatabase, Environment: "dev", Attached: []string{"places-api"}}}, attached.Items)
 	require.Equal(t, []resourceDTO{{Kind: "database", Name: testDatabase, Environment: "dev", Attached: []string{}}}, detached.Items)
@@ -264,7 +264,7 @@ func playRootStep(t *testing.T, admin *sql.DB) {
 }
 
 func adoptBody() map[string]any {
-	return map[string]any{"schema": oldSchema, "name": oldDatabase, "environment": "dev", "team": "places", "services": []string{"places-api"}}
+	return map[string]any{"schema": oldSchema, "name": oldDatabase, "environment": "dev", "services": []string{"places-api"}}
 }
 
 func platformAdmin(t *testing.T, s *integration.Suite, p people, scopes ...string) *integration.Client {
@@ -346,7 +346,7 @@ func Test_ReleaseDatabase_KeepsTheData(t *testing.T) {
 	playRootStep(t, admin)
 	releaseID := builtRelease(t, s, p)
 	require.Equal(t, http.StatusCreated, adoptOld(t, s, p).Status)
-	p.bob.MustJSON(t, http.MethodDelete, oldPath+"/attachments/places-api", nil, http.StatusOK, nil)
+	p.root.MustJSON(t, http.MethodDelete, oldPath+"/attachments/places-api", nil, http.StatusOK, nil)
 	deployPlaces(t, p.bob, releaseID)
 	runToSuccess(t, s)
 	var released struct {
@@ -354,7 +354,7 @@ func Test_ReleaseDatabase_KeepsTheData(t *testing.T) {
 		Message  string `json:"message"`
 	}
 
-	p.bob.MustJSON(t, http.MethodDelete, oldPath, nil, http.StatusOK, &released)
+	p.root.MustJSON(t, http.MethodDelete, oldPath, nil, http.StatusOK, &released)
 
 	require.True(t, released.Released)
 	require.Equal(t, "the platform's user and record are removed; the schema and its data stay in MySQL", released.Message)
@@ -370,7 +370,7 @@ func Test_ReleaseDatabase_InProdWaitsForApproval(t *testing.T) {
 	body["environment"], body["services"] = "prod", []string{}
 	platformAdmin(t, s, p, "read", "services:admin").MustJSON(t, http.MethodPost, "/api/v1/databases/adopt", body, http.StatusCreated, nil)
 
-	answer := prodAgent(t, s, p).Do(t, http.MethodDelete, "/api/v1/databases/prod/"+oldDatabase, nil)
+	answer := agentFor(t, s, p.root, tokenBody("root-agent", "read", "services", "protected")).Do(t, http.MethodDelete, "/api/v1/databases/prod/"+oldDatabase, nil)
 
 	require.Equal(t, http.StatusAccepted, answer.Status, answer.Body)
 	require.NotContains(t, answer.Body, `"released"`)

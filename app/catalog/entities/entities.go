@@ -14,7 +14,6 @@ type Service struct {
 	Slug            string
 	Name            string
 	Description     string
-	OwnerTeamID     string
 	GitHubRepo      string
 	ImageRepository string
 	AutoBuild       bool
@@ -57,8 +56,8 @@ type ServiceChanges struct {
 }
 
 type ServiceFilter struct {
-	OwnerTeamIDs []string
-	GitHubRepo   string
+	IDs        []string
+	GitHubRepo string
 }
 
 const DefaultBuildWorkflow = "platform-build.yml"
@@ -67,7 +66,6 @@ type NewService struct {
 	Slug            string
 	Name            string
 	Description     string
-	OwnerTeam       string
 	GitHubRepo      string
 	ImageRepository string
 }

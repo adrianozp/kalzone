@@ -13,7 +13,7 @@ import (
 var day = 24 * time.Hour
 
 func draft() entities.TokenDraft {
-	return entities.TokenDraft{Name: "claude-local", Scopes: []string{"read"}, Teams: []string{"places"}}
+	return entities.TokenDraft{Name: "claude-local", Scopes: []string{"read"}}
 }
 
 func Test_TokenDraft_Refusals(t *testing.T) {
@@ -23,7 +23,6 @@ func Test_TokenDraft_Refusals(t *testing.T) {
 		"spaces":          func(d *entities.TokenDraft) { d.Name = "my token" },
 		"no scopes":       func(d *entities.TokenDraft) { d.Scopes = nil },
 		"unknown scope":   func(d *entities.TokenDraft) { d.Scopes = []string{"root"} },
-		"no teams":        func(d *entities.TokenDraft) { d.Teams = nil },
 		"negative expiry": func(d *entities.TokenDraft) { d.ExpiresInDays = -1 },
 		"over a year":     func(d *entities.TokenDraft) { d.ExpiresInDays = 366 },
 	}

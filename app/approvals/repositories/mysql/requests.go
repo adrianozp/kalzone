@@ -42,8 +42,8 @@ func (r RequestRepository) List(ctx context.Context, f entities.Filter) ([]entit
 	if f.Status != "" {
 		tx = tx.Where("status = ?", f.Status)
 	}
-	if !f.AllTeams {
-		tx = tx.Where("team_id IN ?", f.TeamIDs)
+	if !f.AllServices {
+		tx = tx.Where("service_id IN ?", f.ServiceIDs)
 	}
 	if f.ServiceID != "" {
 		tx = tx.Where("service_id = ?", f.ServiceID)
@@ -61,12 +61,9 @@ func before(tx *gorm.DB, f entities.Filter) *gorm.DB {
 	return tx.Where("created_at < ? OR (created_at = ? AND id < ?)", *f.Before, *f.Before, f.BeforeID)
 }
 
-func (r RequestRepository) PendingFor(ctx context.Context, serviceID, resource, teamID, environment, subject string) ([]entities.Request, error) {
+func (r RequestRepository) PendingFor(ctx context.Context, serviceID, resource, environment, subject string) ([]entities.Request, error) {
 	tx := r.db.WithContext(ctx).Where("service_id = ? AND resource = ? AND environment = ? AND subject = ? AND status = ?",
 		serviceID, resource, environment, subject, entities.StatusPending)
-	if serviceID == "" {
-		tx = tx.Where("team_id = ?", teamID)
-	}
 	return find(tx.Order("created_at, id"))
 }
 

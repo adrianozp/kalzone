@@ -70,7 +70,7 @@ func (u RequestsUsecase) Get(ctx context.Context, a actor.Actor, id string) (ent
 	if err != nil {
 		return entities.Request{}, err
 	}
-	if !a.Sees(r.TeamID) {
+	if !a.Sees(r.ServiceID) {
 		return entities.Request{}, errNotVisible
 	}
 	return r, nil
@@ -83,7 +83,7 @@ func (u RequestsUsecase) RequestState(ctx context.Context, a actor.Actor, id str
 
 func (u RequestsUsecase) List(ctx context.Context, a actor.Actor, status entities.Status) ([]entities.Request, error) {
 	filter := entities.Filter{Status: status, Limit: listLimit}
-	filter.TeamIDs, filter.AllTeams = a.TeamScope()
+	filter.ServiceIDs, filter.AllServices = a.ServiceScope()
 	return u.store.List(ctx, filter)
 }
 
@@ -102,7 +102,7 @@ func filterOf(a actor.Actor, status string, p page.Request) (entities.Filter, er
 	}
 	before, beforeID, err := p.Time()
 	filter := entities.Filter{Status: entities.Status(status), Before: before, BeforeID: beforeID, Limit: p.Fetch()}
-	filter.TeamIDs, filter.AllTeams = a.TeamScope()
+	filter.ServiceIDs, filter.AllServices = a.ServiceScope()
 	return filter, err
 }
 
@@ -127,7 +127,7 @@ func (u RequestsUsecase) Awaiting(ctx context.Context, a actor.Actor) ([]entitie
 }
 
 func (u RequestsUsecase) MayDecide(ctx context.Context, a actor.Actor, r entities.Request) bool {
-	return u.authz.Can(ctx, a, authz.ApproveRequest, authz.Resource{TeamID: r.TeamID}) == nil
+	return u.authz.Can(ctx, a, authz.ApproveRequest, authz.Resource{ServiceID: r.ServiceID}) == nil
 }
 
 func (u RequestsUsecase) Preview(ctx context.Context, r entities.Request) (approval.Preview, error) {

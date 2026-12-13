@@ -11,26 +11,24 @@ import (
 type Action string
 
 const (
-	CreateService   Action = "service.create"
-	EditService     Action = "service.edit"
-	DeleteService   Action = "service.delete"
-	TransferService Action = "service.transfer"
-	EditConfig      Action = "config.edit"
-	EditSecrets     Action = "secrets.edit"
-	EditQueue       Action = "queue.edit"
-	EditDatabase    Action = "database.edit"
-	EditCron        Action = "cron.edit"
-	AdoptDatabase   Action = "database.adopt"
-	CreateRelease   Action = "release.create"
-	Deploy          Action = "deploy"
-	ManageMembers   Action = "team.members"
-	ManageInvites   Action = "team.invites"
-	ManagePeople    Action = "people.manage"
-	ManageTeams     Action = "teams.manage"
-	ManageAdmins    Action = "admins.manage"
-	ManageTokens    Action = "tokens.manage"
-	ApproveRequest  Action = "request.approve"
-	ReadLogs        Action = "logs.read"
+	CreateService  Action = "service.create"
+	EditService    Action = "service.edit"
+	DeleteService  Action = "service.delete"
+	EditConfig     Action = "config.edit"
+	EditSecrets    Action = "secrets.edit"
+	EditQueue      Action = "queue.edit"
+	EditDatabase   Action = "database.edit"
+	EditCron       Action = "cron.edit"
+	AdoptDatabase  Action = "database.adopt"
+	CreateRelease  Action = "release.create"
+	Deploy         Action = "deploy"
+	ManageAccess   Action = "service.access"
+	ManageInvites  Action = "invites.manage"
+	ManagePeople   Action = "people.manage"
+	ManageAdmins   Action = "admins.manage"
+	ManageTokens   Action = "tokens.manage"
+	ApproveRequest Action = "request.approve"
+	ReadLogs       Action = "logs.read"
 )
 
 type Gate string
@@ -46,18 +44,28 @@ type Role string
 
 const (
 	RoleNone       Role = ""
-	RoleMember     Role = "member"
+	RoleViewer     Role = "viewer"
+	RoleDev        Role = "dev"
 	RoleMaintainer Role = "maintainer"
 )
 
-type Resource struct {
-	TeamID            string
-	DestinationTeamID string
-	Environment       string
+var rank = map[Role]int{RoleViewer: 1, RoleDev: 2, RoleMaintainer: 3}
+
+func (r Role) Valid() bool {
+	return rank[r] > 0
 }
 
-type MembershipReader interface {
-	RoleOf(ctx context.Context, teamID, userID string) (string, error)
+func (r Role) AtLeast(required Role) bool {
+	return r.Valid() && rank[r] >= rank[required]
+}
+
+type Resource struct {
+	ServiceID   string
+	Environment string
+}
+
+type RoleReader interface {
+	RoleOf(ctx context.Context, serviceID, userID string) (string, error)
 }
 
 type ProtectionReader interface {
@@ -74,12 +82,12 @@ type Publisher interface {
 }
 
 type Policy struct {
-	memberships  MembershipReader
+	roles        RoleReader
 	environments ProtectionReader
 }
 
-func NewPolicy(memberships MembershipReader, environments ProtectionReader) Policy {
-	return Policy{memberships: memberships, environments: environments}
+func NewPolicy(roles RoleReader, environments ProtectionReader) Policy {
+	return Policy{roles: roles, environments: environments}
 }
 
 func (p Policy) Can(ctx context.Context, a actor.Actor, action Action, r Resource) error {
@@ -108,21 +116,23 @@ func Direct(g Gate, err error) (Gate, error) {
 }
 
 func (p Policy) ownerCan(ctx context.Context, a actor.Actor, action Action, r Resource) error {
-	if a.Admin || action == ManageTokens {
+	if a.Admin || action == ManageTokens || action == CreateService {
 		return nil
 	}
 	required, err := p.requiredRole(ctx, action, r)
 	if err != nil || required == RoleNone {
 		return firstOr(err, errForbidden)
 	}
-	return p.requireRole(ctx, a, r.TeamID, required)
+	return p.requireRole(ctx, a, r.ServiceID, required)
 }
 
 func (p Policy) requiredRole(ctx context.Context, action Action, r Resource) (Role, error) {
 	switch action {
-	case CreateService, EditService, CreateRelease, ReadLogs:
-		return RoleMember, nil
-	case DeleteService, TransferService, ManageMembers, ManageInvites, ApproveRequest:
+	case ReadLogs:
+		return RoleViewer, nil
+	case EditService, CreateRelease:
+		return RoleDev, nil
+	case DeleteService, ManageAccess, ManageInvites, ApproveRequest:
 		return RoleMaintainer, nil
 	case EditConfig, EditSecrets, EditQueue, EditDatabase, EditCron, Deploy:
 		return p.roleForEnvironment(ctx, r.Environment)
@@ -138,18 +148,18 @@ func (p Policy) roleForEnvironment(ctx context.Context, environment string) (Rol
 	if protected {
 		return RoleMaintainer, nil
 	}
-	return RoleMember, nil
+	return RoleDev, nil
 }
 
-func (p Policy) requireRole(ctx context.Context, a actor.Actor, teamID string, required Role) error {
-	if teamID == "" {
+func (p Policy) requireRole(ctx context.Context, a actor.Actor, serviceID string, required Role) error {
+	if serviceID == "" {
 		return errForbidden
 	}
-	role, err := p.memberships.RoleOf(ctx, teamID, a.UserID)
+	role, err := p.roles.RoleOf(ctx, serviceID, a.UserID)
 	if err != nil {
 		return err
 	}
-	if Role(role) == RoleMaintainer || (required == RoleMember && Role(role) == RoleMember) {
+	if Role(role).AtLeast(required) {
 		return nil
 	}
 	return errForbidden

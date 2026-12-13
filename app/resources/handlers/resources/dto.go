@@ -10,7 +10,6 @@ type ResourceDTO struct {
 	Kind        string    `json:"kind"`
 	Name        string    `json:"name"`
 	Environment string    `json:"environment"`
-	TeamID      string    `json:"team_id"`
 	Attached    []string  `json:"attached"`
 	CreatedAt   time.Time `json:"created_at"`
 }
@@ -21,7 +20,7 @@ func toDTO(r entities.Resource) ResourceDTO {
 		attached = []string{}
 	}
 	return ResourceDTO{
-		Kind: string(r.Kind), Name: r.Name, Environment: r.Environment, TeamID: r.TeamID,
+		Kind: string(r.Kind), Name: r.Name, Environment: r.Environment,
 		Attached: attached, CreatedAt: r.CreatedAt,
 	}
 }

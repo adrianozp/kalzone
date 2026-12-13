@@ -29,7 +29,6 @@ type Change struct {
 	ServiceID   string
 	ServiceSlug string
 	Resource    string
-	TeamID      string
 	Environment string
 	Summary     string
 	Proposal    any

@@ -17,7 +17,7 @@ func (u ConfigUsecase) visible(ctx context.Context, a actor.Actor, serviceSlug s
 	if err != nil {
 		return err
 	}
-	if !a.Sees(service.OwnerTeamID) {
+	if !a.Sees(service.ID) {
 		return errNotVisible
 	}
 	return nil

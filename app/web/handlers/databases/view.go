@@ -8,17 +8,14 @@ import (
 	"time"
 
 	"github.com/klzn-labs/kalzone/app/authz"
-	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
 	"github.com/klzn-labs/kalzone/app/database/entities"
 	"github.com/klzn-labs/kalzone/app/database/usecases/databases"
-	team "github.com/klzn-labs/kalzone/app/team/entities"
 	"github.com/klzn-labs/kalzone/app/web"
 	"github.com/klzn-labs/kalzone/pkg/actor"
 )
 
 type Row struct {
 	Database entities.Database
-	Team     string
 	Attached []string
 }
 
@@ -31,7 +28,6 @@ type Attachment struct {
 
 type detailView struct {
 	Database    entities.Database
-	Team        string
 	Address     string
 	Attachments []Attachment
 	Attachable  []string
@@ -41,16 +37,11 @@ type detailView struct {
 }
 
 type newView struct {
-	Teams          []team.Team
 	MaxConnections int
 }
 
 func (h DatabasesHandler) Rows(ctx context.Context, a actor.Actor, environment string) ([]Row, error) {
-	list, err := h.databases.ListFor(ctx, a, environment, "")
-	if err != nil {
-		return nil, err
-	}
-	names, err := h.teamNames(ctx, list)
+	list, err := h.databases.ListFor(ctx, a, environment)
 	if err != nil {
 		return nil, err
 	}
@@ -60,22 +51,9 @@ func (h DatabasesHandler) Rows(ctx context.Context, a actor.Actor, environment s
 		if err != nil {
 			return nil, err
 		}
-		rows = append(rows, Row{Database: db, Team: names[db.TeamID], Attached: slugsOf(views, activeOnly)})
+		rows = append(rows, Row{Database: db, Attached: slugsOf(views, activeOnly)})
 	}
 	return rows, nil
-}
-
-func (h DatabasesHandler) teamNames(ctx context.Context, list []entities.Database) (map[string]string, error) {
-	ids := make([]string, 0, len(list))
-	for _, db := range list {
-		ids = append(ids, db.TeamID)
-	}
-	teams, err := h.views.TeamsByID(ctx, ids)
-	names := make(map[string]string, len(teams))
-	for id, t := range teams {
-		names[id] = t.Name
-	}
-	return names, err
 }
 
 func (h DatabasesHandler) detail(ctx context.Context, a actor.Actor, environment, name string) (detailView, error) {
@@ -87,21 +65,16 @@ func (h DatabasesHandler) detail(ctx context.Context, a actor.Actor, environment
 	if err != nil {
 		return detailView{}, err
 	}
-	teams, err := h.views.TeamsByID(ctx, []string{db.TeamID})
-	if err != nil {
-		return detailView{}, err
-	}
-	owner := teams[db.TeamID]
-	attachable, err := h.attachable(ctx, db, views)
+	attachable, err := h.attachable(ctx, a, views)
 	return detailView{
-		Database: db, Team: owner.Name, Address: h.address(), Attachments: attachmentsOf(views),
+		Database: db, Address: h.address(), Attachments: attachmentsOf(views),
 		Attachable: attachable, Blocker: blocker(views), CanEdit: h.canEdit(ctx, a, db),
-		Charts: web.DatabaseCharts(h.grafana, owner.Slug, db.Schema, db.Username),
+		Charts: web.DatabaseCharts(h.grafana, a, db.Schema, db.Username),
 	}, err
 }
 
 func (h DatabasesHandler) canEdit(ctx context.Context, a actor.Actor, db entities.Database) bool {
-	return h.views.Can(ctx, a, authz.EditDatabase, authz.Resource{TeamID: db.TeamID, Environment: db.Environment})
+	return h.views.Can(ctx, a, authz.EditDatabase, authz.Resource{Environment: db.Environment})
 }
 
 func (h DatabasesHandler) address() string {
@@ -109,8 +82,8 @@ func (h DatabasesHandler) address() string {
 	return net.JoinHostPort(e.Host, strconv.Itoa(e.Port))
 }
 
-func (h DatabasesHandler) attachable(ctx context.Context, db entities.Database, views []databases.AttachmentView) ([]string, error) {
-	services, err := h.services.List(ctx, catalog.ServiceFilter{OwnerTeamIDs: []string{db.TeamID}})
+func (h DatabasesHandler) attachable(ctx context.Context, a actor.Actor, views []databases.AttachmentView) ([]string, error) {
+	services, err := h.services.ListFor(ctx, a)
 	if err != nil {
 		return nil, err
 	}

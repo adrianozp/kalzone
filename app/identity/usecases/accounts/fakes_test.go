@@ -71,19 +71,18 @@ type store struct {
 	links  *links
 	people int
 	owner  entities.User
-	team   entities.NewTeam
 }
 
 func (s *store) CountPeople(context.Context) (int, error) {
 	return s.people, nil
 }
 
-func (s *store) CompleteSetup(_ context.Context, linkID string, owner entities.User, team entities.NewTeam) error {
+func (s *store) CompleteSetup(_ context.Context, linkID string, owner entities.User) error {
 	for hash, link := range s.links.byHash {
 		if link.ID == linkID && link.Live(now) {
 			link.UsedAt = &now
 			s.links.byHash[hash] = link
-			s.owner, s.team, s.people = owner, team, s.people+1
+			s.owner, s.people = owner, s.people+1
 			return nil
 		}
 	}
@@ -182,10 +181,10 @@ func (l *links) RevokeUnusedFor(_ context.Context, kind entities.LinkKind, userI
 	return nil
 }
 
-func (l *links) ListInvites(_ context.Context, teamID string, at time.Time) ([]entities.AccountLink, error) {
+func (l *links) ListInvites(_ context.Context, serviceID string, at time.Time) ([]entities.AccountLink, error) {
 	result := []entities.AccountLink{}
 	for _, link := range l.all() {
-		if link.Kind == entities.LinkInvite && link.TeamID == teamID && link.Live(at) {
+		if link.Kind == entities.LinkInvite && link.ServiceID == serviceID && link.Live(at) {
 			result = append(result, link)
 		}
 	}
@@ -297,20 +296,20 @@ func (c *cleared) ClearFailures(login, ip string) {
 	c.calls = append(c.calls, login+"|"+ip)
 }
 
-type teams map[string]string
+type services map[string]string
 
-func (t teams) IDBySlug(_ context.Context, slug string) (string, error) {
+func (t services) IDBySlug(_ context.Context, slug string) (string, error) {
 	id, ok := t[slug]
 	if !ok {
-		return "", apperror.NotFound("team not found")
+		return "", apperror.NotFound("service not found")
 	}
 	return id, nil
 }
 
 type roles map[string]string
 
-func (r roles) RoleOf(_ context.Context, teamID, userID string) (string, error) {
-	return r[teamID+"/"+userID], nil
+func (r roles) RoleOf(_ context.Context, serviceID, userID string) (string, error) {
+	return r[serviceID+"/"+userID], nil
 }
 
 func (roles) IsProtected(context.Context, string) (bool, error) {
@@ -342,10 +341,10 @@ func newPeopleFixture(cfg config.Config) *peopleFixture {
 		links: l, users: u, store: &peopleStore{links: l, users: u, resets: map[string]string{}},
 		sessions: &sessions{}, cleared: &cleared{}, publisher: &publisher{},
 	}
-	r := roles{"t-places/u-maint": "maintainer", "t-places/u-member": "member"}
+	r := roles{"s-places/u-maint": "maintainer", "s-places/u-member": "dev"}
 	policy := authz.NewPolicy(r, r)
 	mode := accounts.NewMode(cfg)
-	f.invites = accounts.NewInvitesUsecase(cfg, mode, l, f.store, teams{"places": "t-places", "reviews": "t-reviews"}, policy, f.sessions, f.publisher)
+	f.invites = accounts.NewInvitesUsecase(cfg, mode, l, f.store, services{"places": "s-places", "reviews": "s-reviews"}, policy, f.sessions, f.publisher)
 	f.people = accounts.NewPeopleUsecase(cfg, mode, l, f.store, u, policy, f.cleared, f.publisher)
 	return f
 }

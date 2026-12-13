@@ -1,6 +1,6 @@
 {{define "content"}}
 {{$d := .Data}}{{$r := $d.Release}}{{$log := $d.Changelog}}{{$slug := $d.Service.Slug}}
-{{template "service-header" dict "Service" $d.Service "Team" $d.Team "Envs" $d.Envs "Tab" "releases"}}
+{{template "service-header" dict "Service" $d.Service "Envs" $d.Envs "Tab" "releases"}}
 
 <div class="page-header" style="margin-top:4px">
   <div>

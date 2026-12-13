@@ -15,11 +15,10 @@ import (
 )
 
 type Services interface {
-	ListFor(ctx context.Context, a actor.Actor, teamSlug string) ([]entities.Service, error)
+	ListFor(ctx context.Context, a actor.Actor) ([]entities.Service, error)
 	GetFor(ctx context.Context, a actor.Actor, slug string) (entities.Service, error)
 	Create(ctx context.Context, a actor.Actor, n entities.NewService) (entities.Service, error)
 	Update(ctx context.Context, a actor.Actor, slug string, c entities.ServiceChanges) (entities.Service, error)
-	Transfer(ctx context.Context, a actor.Actor, slug, teamSlug string) (entities.Service, error)
 }
 
 type Decommissioner interface {
@@ -37,7 +36,7 @@ func NewServicesHandler(services Services, decommission Decommissioner) Services
 
 func (h ServicesHandler) List(c *gin.Context) {
 	load := func() ([]entities.Service, error) {
-		return h.services.ListFor(c.Request.Context(), requestctx.ActorFrom(c), c.Query("team"))
+		return h.services.ListFor(c.Request.Context(), requestctx.ActorFrom(c))
 	}
 	apispec.RespondWindow(c, load, serviceKey, ToDTO)
 }
@@ -69,15 +68,6 @@ func (h ServicesHandler) Update(c *gin.Context) {
 	apispec.Respond(c, http.StatusOK, ToDTO(service), err)
 }
 
-func (h ServicesHandler) Transfer(c *gin.Context) {
-	var body transferDTO
-	if !httperror.BindStrict(c, &body) {
-		return
-	}
-	service, err := h.services.Transfer(c.Request.Context(), requestctx.ActorFrom(c), c.Param("service"), body.Team)
-	apispec.Respond(c, http.StatusOK, ToDTO(service), err)
-}
-
 func (h ServicesHandler) Delete(c *gin.Context) {
 	result, err := h.decommission.Start(c.Request.Context(), requestctx.ActorFrom(c), c.Param("service"))
 	apispec.Respond(c, http.StatusAccepted, toDecommissionDTO(result), err)
@@ -87,7 +77,7 @@ func RegisterServicesRoutes(api httpserver.API, h ServicesHandler) {
 	api.Handle(
 		apispec.Operation{ID: "listServices", Method: http.MethodGet, Path: "/services", Summary: "List the services you can see, by slug",
 			Scope: scope.Read, Params: listParams{}, Status: http.StatusOK, Response: apispec.Page[ServiceDTO]{}, Handler: h.List},
-		apispec.Operation{ID: "createService", Method: http.MethodPost, Path: "/services", Summary: "Register a service for a team",
+		apispec.Operation{ID: "createService", Method: http.MethodPost, Path: "/services", Summary: "Register a service; you become its maintainer",
 			Scope: scope.Services, Body: createDTO{}, Status: http.StatusCreated, Response: ServiceDTO{}, Handler: h.Create},
 		apispec.Operation{ID: "getService", Method: http.MethodGet, Path: "/services/:service", Summary: "Show a service",
 			Scope: scope.Read, Params: serviceParams{}, Status: http.StatusOK, Response: ServiceDTO{}, Handler: h.Get},
@@ -96,7 +86,5 @@ func RegisterServicesRoutes(api httpserver.API, h ServicesHandler) {
 		apispec.Operation{ID: "deleteService", Method: http.MethodDelete, Path: "/services/:service",
 			Summary: "Delete a service: freeze it, remove it from every environment, then drop it; call again to resume",
 			Scope:   scope.ServicesAdmin, Params: serviceParams{}, Status: http.StatusAccepted, Response: decommissionDTO{}, Handler: h.Delete},
-		apispec.Operation{ID: "transferService", Method: http.MethodPost, Path: "/services/:service/transfer", Summary: "Give a service to another team",
-			Scope: scope.ServicesAdmin, Params: serviceParams{}, Body: transferDTO{}, Status: http.StatusOK, Response: ServiceDTO{}, Handler: h.Transfer},
 	)
 }

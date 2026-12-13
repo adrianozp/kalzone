@@ -20,7 +20,7 @@ import (
 
 var ctx = context.Background()
 
-var ana = actor.Actor{UserID: "u-ana", Teams: []string{"t-orders", "t-reviews"}, Login: "ana"}
+var ana = actor.Actor{UserID: "u-ana", Login: "ana", Admin: true}
 
 var errBroken = errors.New("broken")
 
@@ -66,10 +66,10 @@ func (s *store) Get(_ context.Context, environment, name string) (entities.Datab
 	return entities.Database{}, apperror.NotFound("database not found")
 }
 
-func (s *store) List(_ context.Context, environment, teamID string) ([]entities.Database, error) {
+func (s *store) List(_ context.Context, environment string) ([]entities.Database, error) {
 	result := []entities.Database{}
 	for _, d := range s.databases {
-		if (environment == "" || d.Environment == environment) && (teamID == "" || d.TeamID == teamID) {
+		if environment == "" || d.Environment == environment {
 			result = append(result, d)
 		}
 	}
@@ -194,11 +194,11 @@ func (p *provisioner) Release(_ context.Context, user string) error {
 }
 
 var services = map[string]databases.ServiceRef{
-	"api":      {ID: "s-api", Slug: "api", OwnerTeamID: "t-orders"},
-	"importer": {ID: "s-importer", Slug: "importer", OwnerTeamID: "t-orders"},
-	"shop":     {ID: "s-shop", Slug: "shop", OwnerTeamID: "t-orders"},
-	"worker":   {ID: "s-worker", Slug: "worker", OwnerTeamID: "t-orders"},
-	"other":    {ID: "s-other", Slug: "other", OwnerTeamID: "t-reviews"},
+	"api":      {ID: "s-api", Slug: "api"},
+	"importer": {ID: "s-importer", Slug: "importer"},
+	"shop":     {ID: "s-shop", Slug: "shop"},
+	"worker":   {ID: "s-worker", Slug: "worker"},
+	"other":    {ID: "s-other", Slug: "other"},
 }
 
 type catalog struct{}
@@ -218,14 +218,6 @@ func (catalog) FindServiceByID(_ context.Context, id string) (databases.ServiceR
 		}
 	}
 	return databases.ServiceRef{}, apperror.NotFound("service not found")
-}
-
-func (catalog) FindTeam(_ context.Context, slug string) (string, error) {
-	return "t-" + slug, nil
-}
-
-func (catalog) TeamSlug(_ context.Context, id string) (string, error) {
-	return id[2:], nil
 }
 
 func (catalog) IsProtected(_ context.Context, environment string) (bool, error) {
@@ -250,7 +242,7 @@ type policy struct {
 }
 
 func (p policy) Gate(_ context.Context, _ actor.Actor, action authz.Action, r authz.Resource) (authz.Gate, error) {
-	if team, ok := p.denied[action]; ok && (team == "" || team == r.TeamID) {
+	if serviceID, ok := p.denied[action]; ok && (serviceID == "" || serviceID == r.ServiceID) {
 		return "", apperror.Forbidden("no")
 	}
 	if p.gate == "" {
@@ -316,7 +308,7 @@ func (f fixture) as(gate authz.Gate) databases.DatabasesUsecase {
 }
 
 func shopDraft() databases.Draft {
-	return databases.Draft{Name: "shop", Environment: "dev", Team: "orders"}
+	return databases.Draft{Name: "shop", Environment: "dev"}
 }
 
 func (f fixture) created(t *testing.T, d databases.Draft) entities.Database {

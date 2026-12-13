@@ -96,47 +96,10 @@ func (users) FindByID(_ context.Context, id string) (entities.User, error) {
 	return user, nil
 }
 
-type teams map[string]string
+type services struct{}
 
-func (t teams) IDBySlug(_ context.Context, slug string) (string, error) {
-	id, ok := t[slug]
-	if !ok {
-		return "", apperror.NotFound("team not found")
-	}
-	return id, nil
-}
-
-func (t teams) VisibleTeamIDs(_ context.Context, _ string) ([]string, error) {
-	return []string{t["places"]}, nil
-}
-
-func (t teams) SlugsByIDs(_ context.Context, ids []string) ([]string, error) {
-	result := []string{}
-	for slug, id := range t {
-		if contains(ids, id) {
-			result = append(result, slug)
-		}
-	}
-	return result, nil
-}
-
-func (t teams) SlugByID(_ context.Context, ids []string) (map[string]string, error) {
-	result := map[string]string{}
-	for slug, id := range t {
-		if contains(ids, id) {
-			result[id] = slug
-		}
-	}
-	return result, nil
-}
-
-func contains(ids []string, id string) bool {
-	for _, candidate := range ids {
-		if candidate == id {
-			return true
-		}
-	}
-	return false
+func (services) ServiceIDsOf(_ context.Context, _ string) ([]string, error) {
+	return []string{"s1"}, nil
 }
 
 type allow struct{}
@@ -164,18 +127,17 @@ func newFixture() fixture {
 	clock.WithTime(now)
 	s := &store{byID: map[string]entities.AccessToken{}}
 	r := &recorder{}
-	known := teams{"places": "t1", "reviews": "t2"}
-	u := tokens.NewTokensUsecase(s, users{}, known, known, allow{}, r)
+	u := tokens.NewTokensUsecase(s, users{}, services{}, allow{}, r)
 	return fixture{usecase: u, store: s, events: r}
 }
 
-func agentOf(owner actor.Actor, scopes []scope.Scope, teamIDs []string, days int) actor.Actor {
-	owner.Token = actor.Token{ID: "parent", Name: "parent", Scopes: scopes, TeamIDs: teamIDs, ExpiresAt: now.Add(time.Duration(days) * 24 * time.Hour)}
+func agentOf(owner actor.Actor, scopes []scope.Scope, days int) actor.Actor {
+	owner.Token = actor.Token{ID: "parent", Name: "parent", Scopes: scopes, ExpiresAt: now.Add(time.Duration(days) * 24 * time.Hour)}
 	return owner
 }
 
 func draftOf(scopes ...string) entities.TokenDraft {
-	return entities.TokenDraft{Name: "claude-local", Scopes: scopes, Teams: []string{"places"}}
+	return entities.TokenDraft{Name: "claude-local", Scopes: scopes}
 }
 
 func lasting(days int, d entities.TokenDraft) entities.TokenDraft {

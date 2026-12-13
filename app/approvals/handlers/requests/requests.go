@@ -84,7 +84,7 @@ func (h RequestsHandler) toDTO(r entities.Request) requestDTO {
 
 func RegisterRequestsRoutes(api httpserver.API, h RequestsHandler) {
 	api.Handle(
-		apispec.Operation{ID: "listRequests", Method: http.MethodGet, Path: "/requests", Summary: "List change requests of your teams, newest first",
+		apispec.Operation{ID: "listRequests", Method: http.MethodGet, Path: "/requests", Summary: "List change requests of your services, newest first",
 			Scope: scope.Read, Params: listParams{}, Status: http.StatusOK, Response: apispec.Page[requestDTO]{}, Handler: h.List},
 		apispec.Operation{ID: "getRequest", Method: http.MethodGet, Path: "/requests/:id", Summary: "Show a change request and its outcome",
 			Scope: scope.Read, Waits: true, Params: requestParams{}, Status: http.StatusOK, Response: requestDTO{}, Handler: h.Get},

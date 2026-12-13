@@ -9,7 +9,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 	identity "github.com/klzn-labs/kalzone/app/identity/entities"
-	team "github.com/klzn-labs/kalzone/app/team/entities"
 	"github.com/klzn-labs/kalzone/app/web"
 	"github.com/klzn-labs/kalzone/internal/httpserver"
 	"github.com/klzn-labs/kalzone/internal/requestctx"
@@ -25,14 +24,9 @@ type Tokens interface {
 	Revoke(ctx context.Context, a actor.Actor, id string) error
 }
 
-type AllTeams interface {
-	List(ctx context.Context) ([]team.Team, error)
-}
-
 type Row struct {
 	Token    identity.AccessToken
 	Owner    string
-	Teams    []string
 	Status   string
 	LastUsed time.Time
 }
@@ -40,7 +34,6 @@ type Row struct {
 type data struct {
 	Mine       []Row
 	Everyone   []Row
-	Teams      []team.Team
 	Scopes     []scope.Scope
 	IsAdmin    bool
 	Issued     string
@@ -51,11 +44,10 @@ type TokensHandler struct {
 	renderer *web.Renderer
 	views    web.Views
 	tokens   Tokens
-	teams    AllTeams
 }
 
-func NewTokensHandler(renderer *web.Renderer, views web.Views, tokens Tokens, teams AllTeams) TokensHandler {
-	return TokensHandler{renderer: renderer, views: views, tokens: tokens, teams: teams}
+func NewTokensHandler(renderer *web.Renderer, views web.Views, tokens Tokens) TokensHandler {
+	return TokensHandler{renderer: renderer, views: views, tokens: tokens}
 }
 
 func (h TokensHandler) Show(c *gin.Context) {
@@ -83,7 +75,7 @@ func (h TokensHandler) Revoke(c *gin.Context) {
 func draftFrom(c *gin.Context) identity.TokenDraft {
 	days, _ := strconv.Atoi(c.PostForm("expires_in_days"))
 	return identity.TokenDraft{
-		Name: strings.TrimSpace(c.PostForm("name")), Scopes: c.PostFormArray("scopes"), Teams: c.PostFormArray("teams"),
+		Name: strings.TrimSpace(c.PostForm("name")), Scopes: c.PostFormArray("scopes"),
 		Bypass: c.PostForm("bypass") == "on", ExpiresInDays: days,
 	}
 }
@@ -104,9 +96,6 @@ func (h TokensHandler) build(ctx context.Context, a actor.Actor) (data, error) {
 		return data{}, err
 	}
 	d := data{Scopes: scope.All, IsAdmin: a.Admin}
-	if d.Teams, err = h.teamChoices(ctx, a); err != nil {
-		return data{}, err
-	}
 	if d.Mine, err = h.rows(ctx, mine); err != nil || !a.Admin {
 		return d, err
 	}
@@ -118,40 +107,21 @@ func (h TokensHandler) build(ctx context.Context, a actor.Actor) (data, error) {
 	return d, err
 }
 
-func (h TokensHandler) teamChoices(ctx context.Context, a actor.Actor) ([]team.Team, error) {
-	if a.Admin {
-		return h.teams.List(ctx)
-	}
-	mine, err := h.views.MyTeams(ctx, a.UserID)
-	if err != nil {
-		return nil, err
-	}
-	teams := make([]team.Team, 0, len(mine))
-	for _, m := range mine {
-		teams = append(teams, m.Team)
-	}
-	return teams, nil
-}
-
 func (h TokensHandler) rows(ctx context.Context, list []identity.AccessToken) ([]Row, error) {
 	owners, err := h.views.UsersByID(ctx, ownerIDs(list))
-	if err != nil {
-		return nil, err
-	}
-	teams, err := h.views.TeamsByID(ctx, teamIDs(list))
 	if err != nil {
 		return nil, err
 	}
 	now := clock.Now()
 	result := make([]Row, 0, len(list))
 	for _, t := range list {
-		result = append(result, rowOf(t, owners[t.OwnerID].Login, teams, now))
+		result = append(result, rowOf(t, owners[t.OwnerID].Login, now))
 	}
 	return result, nil
 }
 
-func rowOf(t identity.AccessToken, owner string, teams map[string]team.Team, now time.Time) Row {
-	row := Row{Token: t, Owner: owner, Teams: slugsOf(teams, t.TeamIDs), Status: statusOf(t, now)}
+func rowOf(t identity.AccessToken, owner string, now time.Time) Row {
+	row := Row{Token: t, Owner: owner, Status: statusOf(t, now)}
 	if t.LastUsedAt != nil {
 		row.LastUsed = *t.LastUsedAt
 	}
@@ -164,22 +134,6 @@ func ownerIDs(list []identity.AccessToken) []string {
 		ids = append(ids, t.OwnerID)
 	}
 	return ids
-}
-
-func teamIDs(list []identity.AccessToken) []string {
-	ids := []string{}
-	for _, t := range list {
-		ids = append(ids, t.TeamIDs...)
-	}
-	return ids
-}
-
-func slugsOf(teams map[string]team.Team, ids []string) []string {
-	slugs := make([]string, 0, len(ids))
-	for _, id := range ids {
-		slugs = append(slugs, teams[id].Slug)
-	}
-	return slugs
 }
 
 func statusOf(t identity.AccessToken, now time.Time) string {

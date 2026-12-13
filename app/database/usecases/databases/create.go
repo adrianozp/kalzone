@@ -23,7 +23,6 @@ const (
 type Draft struct {
 	Name           string `json:"name"`
 	Environment    string `json:"environment"`
-	Team           string `json:"team"`
 	MaxConnections int    `json:"max_connections"`
 }
 
@@ -48,7 +47,7 @@ func (u DatabasesUsecase) Create(ctx context.Context, a actor.Actor, d Draft) (e
 		return entities.Database{}, err
 	}
 	if gate == authz.NeedsApproval {
-		return entities.Database{}, u.propose(ctx, a, db, Proposal{Kind: approval.KindDatabaseCreate, Draft: &d})
+		return entities.Database{}, u.propose(ctx, a, db, ServiceRef{}, Proposal{Kind: approval.KindDatabaseCreate, Draft: &d})
 	}
 	return u.create(ctx, a, gate, db)
 }
@@ -64,10 +63,6 @@ func (u DatabasesUsecase) planned(ctx context.Context, d Draft) (entities.Databa
 	if err := validate(d); err != nil {
 		return entities.Database{}, err
 	}
-	teamID, err := u.catalog.FindTeam(ctx, d.Team)
-	if err != nil {
-		return entities.Database{}, err
-	}
 	schema, err := u.schemaOf(ctx, d)
 	if err != nil {
 		return entities.Database{}, err
@@ -75,7 +70,7 @@ func (u DatabasesUsecase) planned(ctx context.Context, d Draft) (entities.Databa
 	user, err := entities.UsernameFor(schema)
 	now := clock.Now().UTC()
 	return entities.Database{
-		ID: uuid.NewUUID(), Name: d.Name, Environment: d.Environment, TeamID: teamID, Schema: schema,
+		ID: uuid.NewUUID(), Name: d.Name, Environment: d.Environment, Schema: schema,
 		Username: user, MaxConnections: d.MaxConnections, CreatedAt: now, UpdatedAt: now,
 	}, err
 }
@@ -99,7 +94,7 @@ func (u DatabasesUsecase) checkFree(ctx context.Context, db entities.Database) e
 	if entities.Reserved(db.Schema) {
 		return errReserved
 	}
-	all, err := u.store.List(ctx, "", "")
+	all, err := u.store.List(ctx, "")
 	if err != nil {
 		return err
 	}

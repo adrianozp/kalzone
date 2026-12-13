@@ -19,7 +19,7 @@ func Options() fx.Option {
 		Infrastructure(),
 		modules.Authz(),
 		modules.Identity(),
-		modules.Team(),
+		modules.Access(),
 		modules.Catalog(),
 		modules.EnvConfig(),
 		modules.Audit(),

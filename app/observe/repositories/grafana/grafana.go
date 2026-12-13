@@ -62,22 +62,6 @@ func (c Client) DeleteDashboard(ctx context.Context, org int, uid string) error 
 	return expect(status, err, http.StatusOK)
 }
 
-func (c Client) DashboardUIDs(ctx context.Context, org int) ([]string, error) {
-	var found []struct {
-		UID string `json:"uid"`
-	}
-	path := "/api/search?type=dash-db&limit=5000&folderUIDs=" + entities.FolderUID
-	status, err := c.call(ctx, org, http.MethodGet, path, nil, &found)
-	if err := expect(status, err, http.StatusOK); err != nil {
-		return nil, err
-	}
-	uids := make([]string, 0, len(found))
-	for _, d := range found {
-		uids = append(uids, d.UID)
-	}
-	return uids, nil
-}
-
 func expect(status int, err error, want int) error {
 	if err != nil || status == want {
 		return err

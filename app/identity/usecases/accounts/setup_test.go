@@ -87,7 +87,7 @@ func Test_ModeFollowsGitHubCredentials(t *testing.T) {
 	require.Equal(t, apperror.CodeGitHubMode, apperror.CodeOf(err))
 	var appErr *apperror.AppError
 	require.ErrorAs(t, err, &appErr)
-	require.Equal(t, "this Kalzone signs people in with GitHub; add them to the team after they sign in", appErr.Hint)
+	require.Equal(t, "this Kalzone signs people in with GitHub; give them a role on a service after they sign in", appErr.Hint)
 }
 
 func Test_CompleteCreatesAnAdminOwnerAndAgentToken(t *testing.T) {
@@ -112,21 +112,19 @@ func requireOwner(t *testing.T, f *fixture) {
 	require.True(t, owner.Admin)
 	require.Equal(t, "ana", owner.Login)
 	require.True(t, entities.VerifyPassword(owner.PasswordHash, password))
-	require.Equal(t, entities.NewTeam{ID: f.store.team.ID, Slug: "default", Name: "Default", CreatedAt: now}, f.store.team)
 }
 
 func requireAgentToken(t *testing.T, f *fixture) {
 	t.Helper()
 	require.Equal(t, f.store.owner.ID, f.tokens.actor.UserID)
 	require.True(t, f.tokens.actor.SessionAdmin())
-	require.Equal(t, []string{f.store.team.ID}, f.tokens.actor.Teams)
+	require.Empty(t, f.tokens.actor.Services)
 	draft := f.tokens.draft
 	require.Equal(t, "agent", draft.Name)
 	require.Len(t, draft.Scopes, len(scope.All))
 	for _, s := range scope.All {
 		require.Contains(t, draft.Scopes, string(s))
 	}
-	require.Equal(t, []string{"default"}, draft.Teams)
 	require.Equal(t, 90, draft.ExpiresInDays)
 	require.True(t, draft.Bypass)
 }

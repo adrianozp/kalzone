@@ -24,7 +24,6 @@ type service struct {
 	Slug            string
 	Name            string
 	Description     string
-	OwnerTeamID     string
 	GitHubRepo      string `gorm:"column:github_repo"`
 	ImageRepository string
 	AutoBuild       bool
@@ -42,7 +41,7 @@ func (service) TableName() string { return "services" }
 
 func (s service) toEntity() entities.Service {
 	return entities.Service{
-		ID: s.ID, Slug: s.Slug, Name: s.Name, Description: s.Description, OwnerTeamID: s.OwnerTeamID,
+		ID: s.ID, Slug: s.Slug, Name: s.Name, Description: s.Description,
 		GitHubRepo: s.GitHubRepo, ImageRepository: s.ImageRepository, AutoBuild: s.AutoBuild, AutoDeployDev: s.AutoDeployDev,
 		BuildWorkflow: s.BuildWorkflow, Status: entities.Status(s.Status),
 		Limits:    entities.Limits{ResponseMS: s.LimitResponseMS, CPUPercent: s.LimitCPU, DBCPUPercent: s.LimitDBCPU},
@@ -52,7 +51,7 @@ func (s service) toEntity() entities.Service {
 
 func fromService(s entities.Service) service {
 	return service{
-		ID: s.ID, Slug: s.Slug, Name: s.Name, Description: s.Description, OwnerTeamID: s.OwnerTeamID,
+		ID: s.ID, Slug: s.Slug, Name: s.Name, Description: s.Description,
 		GitHubRepo: s.GitHubRepo, ImageRepository: s.ImageRepository, AutoBuild: s.AutoBuild, AutoDeployDev: s.AutoDeployDev,
 		BuildWorkflow: s.BuildWorkflow, Status: string(statusOrActive(s.Status)),
 		LimitResponseMS: s.Limits.ResponseMS, LimitCPU: s.Limits.CPUPercent, LimitDBCPU: s.Limits.DBCPUPercent,

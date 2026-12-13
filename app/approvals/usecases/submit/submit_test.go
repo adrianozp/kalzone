@@ -36,10 +36,10 @@ func (s *store) Create(_ context.Context, r entities.Request) error {
 	return nil
 }
 
-func (s *store) PendingFor(_ context.Context, serviceID, resource, teamID, environment, subject string) ([]entities.Request, error) {
+func (s *store) PendingFor(_ context.Context, serviceID, resource, environment, subject string) ([]entities.Request, error) {
 	found := []entities.Request{}
 	for _, r := range s.byID {
-		if r.ServiceID == serviceID && r.Resource == resource && r.TeamID == teamID && r.Environment == environment && r.Subject == subject && r.Pending() {
+		if r.ServiceID == serviceID && r.Resource == resource && r.Environment == environment && r.Subject == subject && r.Pending() {
 			found = append(found, r)
 		}
 	}
@@ -80,7 +80,7 @@ func newFixture() fixture {
 
 func change(subject string) approval.Change {
 	return approval.Change{
-		Kind: approval.KindDeploy, Subject: subject, ServiceID: "s1", ServiceSlug: "api", TeamID: "t1",
+		Kind: approval.KindDeploy, Subject: subject, ServiceID: "s1", ServiceSlug: "api",
 		Environment: "prod", Summary: "deploy release #2 to prod", Proposal: map[string]string{"release_id": "r2"},
 	}
 }
@@ -181,7 +181,7 @@ func Test_Submit_ClipsALongSummary(t *testing.T) {
 
 func databaseChange(subject string) approval.Change {
 	return approval.Change{
-		Kind: approval.KindDatabaseCreate, Subject: subject, Resource: "database shop", TeamID: "t1",
+		Kind: approval.KindDatabaseCreate, Subject: subject, Resource: "database shop",
 		Environment: "prod", Summary: "create database shop", Proposal: map[string]string{"name": "shop"},
 	}
 }
@@ -193,9 +193,6 @@ func Test_Submit_SupersedesByResourceSubject(t *testing.T) {
 	otherResource := databaseChange("database.shop")
 	otherResource.Resource = "database other"
 	sibling, _ := f.usecase.Submit(ctx, bob, otherResource)
-	otherTeam := databaseChange("database.shop")
-	otherTeam.TeamID = "t2"
-	foreign, _ := f.usecase.Submit(ctx, bob, otherTeam)
 	clock.WithTime(now.Add(time.Minute))
 
 	second, err := f.usecase.Submit(ctx, bob, databaseChange("database.shop"))
@@ -204,7 +201,6 @@ func Test_Submit_SupersedesByResourceSubject(t *testing.T) {
 	require.Equal(t, entities.StatusCancelled, f.store.byID[first.ID].Status)
 	require.Equal(t, entities.StatusPending, f.store.byID[other.ID].Status)
 	require.Equal(t, entities.StatusPending, f.store.byID[sibling.ID].Status)
-	require.Equal(t, entities.StatusPending, f.store.byID[foreign.ID].Status)
 	require.Equal(t, entities.StatusPending, f.store.byID[second.ID].Status)
 	require.Equal(t, "database shop", f.store.byID[second.ID].Resource)
 }

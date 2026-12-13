@@ -97,6 +97,6 @@ func (u ReleasesUsecase) publish(ctx context.Context, a actor.Actor, action stri
 	}
 	u.publisher.Publish(ctx, events.Event{
 		ActorID: a.UserID, ActorLogin: a.Login, TokenID: a.Token.ID, TokenName: a.Token.Name, Action: action, TargetKind: events.TargetRelease,
-		TargetID: service.ID, TargetName: service.Slug, TeamID: service.OwnerTeamID, Details: details,
+		TargetID: service.ID, TargetName: service.Slug, ServiceID: service.ID, Details: details,
 	})
 }

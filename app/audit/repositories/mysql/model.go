@@ -18,7 +18,7 @@ type auditEvent struct {
 	TargetKind  string
 	TargetID    string
 	TargetName  string
-	TeamID      string
+	ServiceID   string
 	Environment string
 	Details     []byte
 }
@@ -30,7 +30,7 @@ func fromEvent(e entities.Event) (auditEvent, error) {
 	return auditEvent{
 		ID: e.ID, At: e.At, ActorID: e.ActorID, ActorLogin: e.ActorLogin, TokenID: e.TokenID, TokenName: e.TokenName, Action: e.Action,
 		TargetKind: e.TargetKind, TargetID: e.TargetID, TargetName: e.TargetName,
-		TeamID: e.TeamID, Environment: e.Environment, Details: details,
+		ServiceID: e.ServiceID, Environment: e.Environment, Details: details,
 	}, err
 }
 
@@ -38,7 +38,7 @@ func (m auditEvent) toEntity() (entities.Event, error) {
 	e := entities.Event{
 		ID: m.ID, At: m.At, ActorID: m.ActorID, ActorLogin: m.ActorLogin, TokenID: m.TokenID, TokenName: m.TokenName, Action: m.Action,
 		TargetKind: m.TargetKind, TargetID: m.TargetID, TargetName: m.TargetName,
-		TeamID: m.TeamID, Environment: m.Environment,
+		ServiceID: m.ServiceID, Environment: m.Environment,
 	}
 	return e, json.Unmarshal(m.Details, &e.Details)
 }

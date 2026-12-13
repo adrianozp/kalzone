@@ -13,16 +13,16 @@ const attachedShopSeries = `service="places-api",environment="dev",schema="kzt_s
 
 func Test_AttachedDatabaseShowsOnTheServiceDashboard(t *testing.T) {
 	s, p, _ := setupDatabases(t)
-	created := createDatabase(t, p.bob, "dev")
+	created := createDatabase(t, p.root, "dev")
 	require.Equal(t, http.StatusCreated, created.Status, created.Body)
 
-	attachShop(t, p.bob)
+	attachShop(t, p.root)
 	require.Eventually(t, func() bool {
 		return strings.Contains(s.Pushgateway.Body("kalzone_databases"), attachedShopSeries)
 	}, 5*time.Second, 50*time.Millisecond)
 	require.Contains(t, s.Grafana.DashboardJSON("platform-places-api"), `"title":"Database"`)
 
-	detachShop(t, p.bob)
+	detachShop(t, p.root)
 	require.Eventually(t, func() bool {
 		return !strings.Contains(s.Pushgateway.Body("kalzone_databases"), "places-api")
 	}, 5*time.Second, 50*time.Millisecond)
@@ -31,9 +31,9 @@ func Test_AttachedDatabaseShowsOnTheServiceDashboard(t *testing.T) {
 
 func Test_DeletedServiceLeavesNoDatabaseSeriesOrDashboard(t *testing.T) {
 	s, p, _ := setupDatabases(t)
-	created := createDatabase(t, p.bob, "dev")
+	created := createDatabase(t, p.root, "dev")
 	require.Equal(t, http.StatusCreated, created.Status, created.Body)
-	attachShop(t, p.bob)
+	attachShop(t, p.root)
 	require.Eventually(t, func() bool {
 		return strings.Contains(s.Pushgateway.Body("kalzone_databases"), attachedShopSeries)
 	}, 5*time.Second, 50*time.Millisecond)

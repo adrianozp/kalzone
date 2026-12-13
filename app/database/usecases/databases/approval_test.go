@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-var approved = actor.Actor{UserID: "u-ana", Teams: []string{"t-orders", "t-reviews"}, Login: "ana", Approval: actor.Approval{RequestID: "c1", ApproverLogin: "bob"}}
+var approved = actor.Actor{UserID: "u-ana", Login: "ana", Admin: true, Approval: actor.Approval{RequestID: "c1", ApproverLogin: "bob"}}
 
 func prodDraft() databases.Draft {
 	d := shopDraft()
@@ -80,7 +80,7 @@ func Test_Preview_Create(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []approval.Line{
 		{Key: "database", After: "shop"}, {Key: "schema", After: "shop"},
-		{Key: "team", After: "orders"}, {Key: "max_connections", After: "10"},
+		{Key: "max_connections", After: "10"},
 	}, preview.Lines)
 }
 

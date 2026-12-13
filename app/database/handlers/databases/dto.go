@@ -24,7 +24,6 @@ type DatabaseDTO struct {
 	ID             string          `json:"id"`
 	Name           string          `json:"name"`
 	Environment    string          `json:"environment"`
-	TeamID         string          `json:"team_id"`
 	Host           string          `json:"host"`
 	Port           int             `json:"port"`
 	Schema         string          `json:"schema"`
@@ -40,7 +39,6 @@ type DatabaseDTO struct {
 type createDTO struct {
 	Name           string `json:"name" binding:"required"`
 	Environment    string `json:"environment" binding:"required"`
-	Team           string `json:"team" binding:"required"`
 	MaxConnections int    `json:"max_connections,omitempty" description:"most connections the database user may hold at once, 1 to 30; 10 when left out"`
 }
 
@@ -48,7 +46,6 @@ type adoptDTO struct {
 	Schema         string   `json:"schema" binding:"required" description:"the existing MySQL schema, already prepared by the root step adopt-schema.sh"`
 	Name           string   `json:"name" binding:"required"`
 	Environment    string   `json:"environment" binding:"required"`
-	Team           string   `json:"team" binding:"required"`
 	MaxConnections int      `json:"max_connections,omitempty" description:"most connections the database user may hold at once, 1 to 30; 10 when left out"`
 	Services       []string `json:"services,omitempty" description:"services to attach in this environment; each gets the credentials on its next deploy"`
 }
@@ -70,7 +67,7 @@ type described struct {
 func toDTO(d described, endpoint databases.Endpoint) DatabaseDTO {
 	db := d.database
 	return DatabaseDTO{
-		ID: db.ID, Name: db.Name, Environment: db.Environment, TeamID: db.TeamID, Host: endpoint.Host, Port: endpoint.Port,
+		ID: db.ID, Name: db.Name, Environment: db.Environment, Host: endpoint.Host, Port: endpoint.Port,
 		Schema: db.Schema, Username: db.Username, MaxConnections: db.MaxConnections, Adopted: db.Adopted,
 		Attachments: toAttachments(d.attachments), CreatedAt: db.CreatedAt, UpdatedAt: db.UpdatedAt,
 	}

@@ -30,7 +30,7 @@ const (
 	anaNewPassword   = "ana-second-password"
 	wrongPassword    = "not-the-right-password"
 	linkGone         = "This link is no longer valid."
-	githubModeHint   = "this Kalzone signs people in with GitHub; add them to the team after they sign in"
+	githubModeHint   = "this Kalzone signs people in with GitHub; give them a role on a service after they sign in"
 )
 
 var (
@@ -72,6 +72,7 @@ func ownedBy(t *testing.T, s *integration.Suite, link string) owned {
 	owner.LoadCSRF(t)
 	found := agentSecret.FindStringSubmatch(done.Body)
 	require.Len(t, found, 2, done.Body)
+	owner.MustJSON(t, http.MethodPost, "/api/v1/services", map[string]string{"slug": "shop", "name": "Shop"}, http.StatusCreated, nil)
 	return owned{s: s, owner: owner, agent: found[1], link: link, done: done}
 }
 
@@ -96,7 +97,7 @@ func linkIn(t *testing.T, body string) string {
 func createInvite(t *testing.T, admin *integration.Client, role string) createdInvite {
 	t.Helper()
 	var created createdInvite
-	admin.MustJSON(t, http.MethodPost, "/api/v1/teams/default/invites", map[string]string{"role": role}, http.StatusCreated, &created)
+	admin.MustJSON(t, http.MethodPost, "/api/v1/services/shop/invites", map[string]string{"role": role}, http.StatusCreated, &created)
 	return created
 }
 
@@ -118,7 +119,7 @@ func roleOf(t *testing.T, c *integration.Client, login string) string {
 			Role  string `json:"role"`
 		} `json:"items"`
 	}
-	c.MustJSON(t, http.MethodGet, "/api/v1/teams/default/members", nil, http.StatusOK, &members)
+	c.MustJSON(t, http.MethodGet, "/api/v1/services/shop/members", nil, http.StatusOK, &members)
 	for _, m := range members.Items {
 		if m.Login == login {
 			return m.Role
@@ -174,7 +175,7 @@ func backdated(t *testing.T, by time.Duration, issue func() string) string {
 	return issue()
 }
 
-func Test_SetupCreatesOwnerTeamAndWorkingToken(t *testing.T) {
+func Test_SetupCreatesTheAdminOwnerAndAWorkingToken(t *testing.T) {
 	o := setUpOwner(t)
 	var agent whoami
 	var self struct {
@@ -189,10 +190,8 @@ func Test_SetupCreatesOwnerTeamAndWorkingToken(t *testing.T) {
 	require.Contains(t, o.done.Body, "claude mcp add --transport http kalzone http://platform.test/mcp --header")
 	require.Equal(t, ownerLogin, agent.Owner.Login)
 	require.Equal(t, "agent", agent.Token.Name)
-	require.Equal(t, []string{"default"}, agent.Token.Teams)
 	require.True(t, agent.Token.Bypass)
 	require.True(t, self.Admin)
-	require.Equal(t, "maintainer", roleOf(t, o.owner, ownerLogin))
 	requireTools(t, tools, "getWhoami", "createInvite", "listInvites", "revokeInvite")
 }
 
@@ -269,11 +268,11 @@ func newSetupLink(t *testing.T, s *integration.Suite) string {
 
 func deadInvitePages(t *testing.T, o owned) map[string]integration.Response {
 	t.Helper()
-	used := createInvite(t, o.owner, "member")
+	used := createInvite(t, o.owner, "dev")
 	join(t, o.s, used.URL, "ana", anaPassword)
-	revoked := createInvite(t, o.owner, "member")
-	o.owner.MustJSON(t, http.MethodDelete, "/api/v1/teams/default/invites/"+revoked.ID, nil, http.StatusNoContent, nil)
-	expired := backdated(t, 8*24*time.Hour, func() string { return createInvite(t, o.owner, "member").URL })
+	revoked := createInvite(t, o.owner, "dev")
+	o.owner.MustJSON(t, http.MethodDelete, "/api/v1/services/shop/invites/"+revoked.ID, nil, http.StatusNoContent, nil)
+	expired := backdated(t, 8*24*time.Hour, func() string { return createInvite(t, o.owner, "dev").URL })
 	return map[string]integration.Response{
 		"used invite": visit(t, o.s, used.URL), "revoked invite": visit(t, o.s, revoked.URL), "expired invite": visit(t, o.s, expired),
 	}
@@ -293,13 +292,13 @@ func deadResetPages(t *testing.T, o owned) map[string]integration.Response {
 
 func Test_ConcurrentUsesOfOneLinkCreateOneUser(t *testing.T) {
 	o := setUpOwner(t)
-	link := joinPath(t, createInvite(t, o.owner, "member").URL)
+	link := joinPath(t, createInvite(t, o.owner, "dev").URL)
 
 	statuses := race(t, o.s, link, 2)
 
 	require.ElementsMatch(t, []int{http.StatusSeeOther, http.StatusNotFound}, statuses)
 	joined := []string{roleOf(t, o.owner, "racer-0"), roleOf(t, o.owner, "racer-1")}
-	require.ElementsMatch(t, []string{"member", ""}, joined)
+	require.ElementsMatch(t, []string{"dev", ""}, joined)
 }
 
 func race(t *testing.T, s *integration.Suite, path string, n int) []int {
@@ -325,7 +324,7 @@ func race(t *testing.T, s *integration.Suite, path string, n int) []int {
 
 func Test_SignInFailuresLookTheSame(t *testing.T) {
 	o := setUpOwner(t)
-	join(t, o.s, createInvite(t, o.owner, "member").URL, "ana", anaPassword)
+	join(t, o.s, createInvite(t, o.owner, "dev").URL, "ana", anaPassword)
 	removePerson(t, o.owner, "ana")
 
 	answers := map[string]integration.Response{
@@ -362,7 +361,7 @@ func Test_EleventhFailureIsThrottled(t *testing.T) {
 
 func Test_CrossSiteSignInIsRefused(t *testing.T) {
 	o := setUpOwner(t)
-	link := joinPath(t, createInvite(t, o.owner, "member").URL)
+	link := joinPath(t, createInvite(t, o.owner, "dev").URL)
 	c := o.s.Anonymous(t)
 
 	foreign := c.FormWith(t, "/login", credentials(ownerLogin, ownerPassword), map[string]string{"Origin": "https://evil.example"})
@@ -377,38 +376,38 @@ func Test_CrossSiteSignInIsRefused(t *testing.T) {
 	require.Empty(t, roleOf(t, o.owner, "ana"))
 }
 
-func Test_InviteJoinsTeamWithItsRole(t *testing.T) {
+func Test_InviteGivesItsRoleOnTheService(t *testing.T) {
 	o := setUpOwner(t)
-	member := createInvite(t, o.owner, "member")
-	page := o.owner.Form(t, "/teams/default/invites", url.Values{"_csrf": {o.owner.CSRFToken}, "role": {"maintainer"}})
+	dev := createInvite(t, o.owner, "dev")
+	page := o.owner.Form(t, "/services/shop/invites", url.Values{"_csrf": {o.owner.CSRFToken}, "role": {"maintainer"}})
 	maintainer := linkIn(t, page.Body)
 
-	join(t, o.s, member.URL, "ana", anaPassword)
+	join(t, o.s, dev.URL, "ana", anaPassword)
 	join(t, o.s, maintainer, "bea", anaPassword)
-	later := o.owner.Do(t, http.MethodGet, "/teams/default", nil)
+	later := o.owner.Do(t, http.MethodGet, "/services/shop", nil)
 
 	require.Equal(t, http.StatusOK, page.Status, page.Body)
 	require.Equal(t, "no-store", page.CacheControl)
-	require.Equal(t, "member", roleOf(t, o.owner, "ana"))
+	require.Equal(t, "dev", roleOf(t, o.owner, "ana"))
 	require.Equal(t, "maintainer", roleOf(t, o.owner, "bea"))
 	require.NotContains(t, later.Body, joinPath(t, maintainer))
 }
 
 func Test_InviteRoleCannotBeEdited(t *testing.T) {
 	o := setUpOwner(t)
-	link := createInvite(t, o.owner, "member").URL
+	link := createInvite(t, o.owner, "dev").URL
 	form := credentials("ana", anaPassword)
 	form.Set("role", "maintainer")
 
 	joined := o.s.Anonymous(t).Form(t, joinPath(t, link), form)
 
 	require.Equal(t, http.StatusSeeOther, joined.Status, joined.Body)
-	require.Equal(t, "member", roleOf(t, o.owner, "ana"))
+	require.Equal(t, "dev", roleOf(t, o.owner, "ana"))
 }
 
 func Test_InviteAsksASignedInPersonToSignOut(t *testing.T) {
 	o := setUpOwner(t)
-	link := createInvite(t, o.owner, "member").URL
+	link := createInvite(t, o.owner, "dev").URL
 
 	page := o.owner.Do(t, http.MethodGet, joinPath(t, link), nil)
 	refused := o.owner.Form(t, joinPath(t, link), credentials("ana", anaPassword))
@@ -418,13 +417,13 @@ func Test_InviteAsksASignedInPersonToSignOut(t *testing.T) {
 	require.Contains(t, page.Body, "Sign out to accept this invite")
 	require.NotEqual(t, http.StatusSeeOther, refused.Status)
 	require.Contains(t, refused.Body, "Sign out to accept this invite")
-	require.Equal(t, "member", roleOf(t, o.owner, "ana"))
+	require.Equal(t, "dev", roleOf(t, o.owner, "ana"))
 }
 
 func Test_RemovedPersonIsSignedOutEverywhere(t *testing.T) {
 	o := setUpOwner(t)
-	ana := join(t, o.s, createInvite(t, o.owner, "member").URL, "ana", anaPassword)
-	token := issue(t, ana, map[string]any{"name": "laptop", "scopes": []string{"read"}, "teams": []string{"default"}}).Token
+	ana := join(t, o.s, createInvite(t, o.owner, "dev").URL, "ana", anaPassword)
+	token := issue(t, ana, map[string]any{"name": "laptop", "scopes": []string{"read"}}).Token
 	requireSignedIn(t, o.s.WithToken(t, token), ana)
 
 	removePerson(t, o.owner, "ana")
@@ -442,7 +441,7 @@ func Test_RemovedPersonIsSignedOutEverywhere(t *testing.T) {
 
 func Test_LocalLoginInAdminsListIsNotAdmin(t *testing.T) {
 	o := setUpOwner(t)
-	joined := join(t, o.s, createInvite(t, o.owner, "member").URL, "root", anaPassword)
+	joined := join(t, o.s, createInvite(t, o.owner, "dev").URL, "root", anaPassword)
 	again := o.s.SignInWithPassword(t, "root", anaPassword)
 
 	for _, c := range []*integration.Client{joined, again} {
@@ -500,9 +499,7 @@ func Test_GitHubModeRefusesInvitesAndResets(t *testing.T) {
 	s := integration.NewSuite(t)
 	root := s.SignIn(t, "root")
 	s.SignIn(t, "bob")
-	root.MustJSON(t, http.MethodPost, "/api/v1/teams", map[string]string{"slug": "places", "name": "Places"}, http.StatusCreated, nil)
-
-	invite := root.Do(t, http.MethodPost, "/api/v1/teams/places/invites", map[string]string{"role": "member"})
+	invite := root.Do(t, http.MethodPost, "/api/v1/services/places-api/invites", map[string]string{"role": "dev"})
 	reset := root.Form(t, "/people/bob/reset", url.Values{"_csrf": {root.CSRFToken}})
 	_, setupErr := s.Accounts.NewSetupLink(context.Background())
 
@@ -546,7 +543,7 @@ func Test_NoSecretsInLogsOrAudit(t *testing.T) {
 func everyAccountFlow(t *testing.T) (owned, []string, []string) {
 	t.Helper()
 	o := setUpOwner(t)
-	invite := createInvite(t, o.owner, "member").URL
+	invite := createInvite(t, o.owner, "dev").URL
 	join(t, o.s, invite, "ana", anaPassword)
 	reset := issueReset(t, o.owner, "ana")
 	useReset(t, o.s, reset, anaNewPassword)
@@ -555,7 +552,7 @@ func everyAccountFlow(t *testing.T) (owned, []string, []string) {
 	changed := o.owner.Form(t, "/account/password", passwordChange(o.owner, ownerPassword, ownerNewPassword))
 	require.Equal(t, http.StatusNoContent, changed.Status, changed.Body)
 	o.s.SignInWithPassword(t, ownerLogin, ownerNewPassword)
-	pages := []string{o.owner.Do(t, http.MethodGet, "/people", nil).Body, o.owner.Do(t, http.MethodGet, "/teams/default", nil).Body}
+	pages := []string{o.owner.Do(t, http.MethodGet, "/people", nil).Body, o.owner.Do(t, http.MethodGet, "/services/shop", nil).Body}
 	return o, []string{tokenOf(t, invite), tokenOf(t, reset)}, pages
 }
 
@@ -615,7 +612,7 @@ func Test_ASignInRacingARemovalLeavesNoLiveSession(t *testing.T) {
 	held := newHeldVerifier()
 	s := held.suite(t)
 	o := ownedBy(t, s, s.SetupLink(t))
-	join(t, s, createInvite(t, o.owner, "member").URL, "ana", anaPassword)
+	join(t, s, createInvite(t, o.owner, "dev").URL, "ana", anaPassword)
 	ana := s.Anonymous(t)
 	signedIn := make(chan integration.Response, 1)
 	go func() {
@@ -634,7 +631,7 @@ func Test_ASignInRacingARemovalLeavesNoLiveSession(t *testing.T) {
 
 func Test_AResetEndsOtherSessionsAndLiftsTheThrottle(t *testing.T) {
 	o := setUpOwner(t)
-	ana := join(t, o.s, createInvite(t, o.owner, "member").URL, "ana", anaPassword)
+	ana := join(t, o.s, createInvite(t, o.owner, "dev").URL, "ana", anaPassword)
 	for range 10 {
 		attempt(t, o.s, "ana", wrongPassword, "10.5.0.1")
 	}

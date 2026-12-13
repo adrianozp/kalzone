@@ -9,7 +9,6 @@ type LogLine struct {
 }
 
 type LogSource struct {
-	ID          string
-	Slug        string
-	OwnerTeamID string
+	ID   string
+	Slug string
 }

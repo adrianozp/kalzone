@@ -18,7 +18,7 @@ var at = time.Date(2026, 10, 23, 12, 0, 0, 0, time.UTC)
 
 func cron(id, env, name string) entities.Cron {
 	return entities.Cron{
-		ID: id, Name: name, Environment: env, TeamID: "team", ServiceID: "svc", Schedule: "*/5 * * * *",
+		ID: id, Name: name, Environment: env, ServiceID: "svc", Schedule: "*/5 * * * *",
 		Path: "/hooks/" + name, Payload: []byte(`{"full":true}`), Timeout: 90 * time.Second, CreatedAt: at, UpdatedAt: at,
 	}
 }
@@ -79,21 +79,19 @@ func Test_SaveAndSetPaused_ChangeTheRow(t *testing.T) {
 	require.Equal(t, c, got)
 }
 
-func Test_List_FiltersByEnvironmentAndTeam(t *testing.T) {
+func Test_List_FiltersByEnvironment(t *testing.T) {
 	repo := mysql.NewCronRepository(testdb.Open(t))
 	other := cron("c2", "prod", "billing")
-	other.TeamID = "other"
 	require.NoError(t, repo.Create(ctx, cron("c1", "dev", "nightly")))
 	require.NoError(t, repo.Create(ctx, other))
 
 	all, err := repo.All(ctx)
 	require.NoError(t, err)
-	byEnv, _ := repo.List(ctx, "prod", "")
-	byTeam, _ := repo.List(ctx, "", "team")
+	byEnv, _ := repo.List(ctx, "prod")
 
 	require.Len(t, all, 2)
 	require.Len(t, byEnv, 1)
-	require.Equal(t, "c1", byTeam[0].ID)
+	require.Equal(t, "c2", byEnv[0].ID)
 }
 
 func Test_ForService_ListsOnlyThatServicesCrons(t *testing.T) {

@@ -28,7 +28,7 @@ func (u ConfigUsecase) propose(ctx context.Context, a actor.Actor, e edit, kind 
 	keys := entities.ChangedKeys(changes)
 	pending, err := u.requests.Submit(ctx, a, approval.Change{
 		Kind: kind, Subject: subjectOf(kind, keys), ServiceID: e.service.ID, ServiceSlug: e.service.Slug,
-		TeamID: e.service.OwnerTeamID, Environment: e.environment, Summary: verbs[kind] + " " + strings.Join(keys, ", "),
+		Environment: e.environment, Summary: verbs[kind] + " " + strings.Join(keys, ", "),
 		Proposal: Proposal{Kind: kind, Service: e.service.Slug, Environment: e.environment, Base: e.current.Number, Change: cs},
 	})
 	if err != nil {

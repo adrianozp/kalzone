@@ -12,7 +12,7 @@ import (
 const databaseUse = "PLATFORM_DB_* on deploy"
 
 type Queues interface {
-	List(ctx context.Context, environment, teamSlug string) ([]queueEntities.Queue, error)
+	List(ctx context.Context, environment string) ([]queueEntities.Queue, error)
 }
 
 type Databases interface {
@@ -33,7 +33,7 @@ func (h ServiceHandler) resources(ctx context.Context, service catalog.Service) 
 	if err != nil {
 		return nil, err
 	}
-	all, err := h.queues.List(ctx, "", "")
+	all, err := h.queues.List(ctx, "")
 	if err != nil {
 		return nil, err
 	}

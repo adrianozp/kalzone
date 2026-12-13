@@ -1,6 +1,8 @@
 package modules
 
 import (
+	accessRoles "github.com/klzn-labs/kalzone/app/access/repositories/mysql"
+	"github.com/klzn-labs/kalzone/app/access/usecases/members"
 	"github.com/klzn-labs/kalzone/app/approvals/usecases/requests"
 	auditLookups "github.com/klzn-labs/kalzone/app/audit/repositories/lookups"
 	"github.com/klzn-labs/kalzone/app/audit/usecases/query"
@@ -26,9 +28,6 @@ import (
 	"github.com/klzn-labs/kalzone/app/release/usecases/changelogs"
 	"github.com/klzn-labs/kalzone/app/release/usecases/releases"
 	"github.com/klzn-labs/kalzone/app/resources/usecases/resources"
-	"github.com/klzn-labs/kalzone/app/team/usecases/members"
-	"github.com/klzn-labs/kalzone/app/team/usecases/source"
-	"github.com/klzn-labs/kalzone/app/team/usecases/teams"
 	"github.com/klzn-labs/kalzone/app/web"
 	agentsPage "github.com/klzn-labs/kalzone/app/web/handlers/agents"
 	auditPage "github.com/klzn-labs/kalzone/app/web/handlers/audit"
@@ -45,8 +44,6 @@ import (
 	resourcesPage "github.com/klzn-labs/kalzone/app/web/handlers/resources"
 	servicePage "github.com/klzn-labs/kalzone/app/web/handlers/service"
 	servicesPage "github.com/klzn-labs/kalzone/app/web/handlers/services"
-	teamPage "github.com/klzn-labs/kalzone/app/web/handlers/team"
-	teamsPage "github.com/klzn-labs/kalzone/app/web/handlers/teams"
 	tokensPage "github.com/klzn-labs/kalzone/app/web/handlers/tokens"
 	"go.uber.org/fx"
 )
@@ -54,10 +51,10 @@ import (
 func Web() fx.Option {
 	return fx.Options(
 		fx.Provide(
-			web.NewRenderer, web.NewViews, web.NewStatuses, statusSources,
+			web.NewRenderer, web.NewViews, viewSources, web.NewStatuses, statusSources,
 			login.NewLoginHandler, overviewPage.NewOverviewHandler, servicesPage.NewServicesHandler,
-			servicePage.NewServiceHandler, environmentPage.NewEnvironmentHandler, teamsPage.NewTeamsHandler,
-			teamPage.NewTeamHandler, auditPage.NewAuditHandler, peoplePage.NewPeopleHandler,
+			servicePage.NewServiceHandler, environmentPage.NewEnvironmentHandler,
+			auditPage.NewAuditHandler, peoplePage.NewPeopleHandler,
 			releasesPage.NewReleasesHandler, agentsPage.NewAgentsHandler, platformPage.NewPlatformHandler, queuesPage.NewQueuesHandler, databasesPage.NewDatabasesHandler, cronsPage.NewCronsHandler, resourcesPage.NewResourcesHandler,
 			tokensPage.NewTokensHandler, requestsPage.NewRequestsHandler,
 		),
@@ -69,21 +66,21 @@ func Web() fx.Option {
 
 func viewInjections() fx.Option {
 	return fx.Provide(
-		func(u teams.TeamsUsecase) web.TeamFinder { return u },
-		func(s source.LocalTeamSource) web.MembershipSource { return s },
-		func(u configs.ConfigUsecase) web.ConfigReader { return u },
-		func(u deployments.DeploymentsUsecase) web.LiveReader { return u },
 		func(u agents.AgentsUsecase) agentsPage.Agents { return u },
 		func(u platform.PlatformUsecase) platformPage.Platform { return u },
 		func(u platform.PlatformUsecase) servicesPage.Platform { return u },
-		func(u environments.EnvironmentsUsecase) web.EnvironmentLister { return u },
-		func(u users.UsersUsecase) web.UserFinder { return u },
-		func(p authz.Policy) web.Authorizer { return p },
 	)
 }
 
+func viewSources(
+	g accessRoles.RoleRepository, s services.ServicesUsecase, c configs.ConfigUsecase, l deployments.DeploymentsUsecase,
+	e environments.EnvironmentsUsecase, u users.UsersUsecase, p authz.Policy,
+) web.ViewSources {
+	return web.ViewSources{Grants: g, Services: s, Configs: c, Live: l, Environments: e, Users: u, Authz: p}
+}
+
 func pageInjections() fx.Option {
-	return fx.Options(overviewInjections(), catalogPageInjections(), resourcePageInjections(), teamPageInjections(), auditPageInjections(), tokenPageInjections())
+	return fx.Options(overviewInjections(), catalogPageInjections(), resourcePageInjections(), peoplePageInjections(), auditPageInjections(), tokenPageInjections())
 }
 
 func resourcePageInjections() fx.Option {
@@ -93,7 +90,6 @@ func resourcePageInjections() fx.Option {
 		func(h queuesPage.QueuesHandler) resourcesPage.QueueSection { return h },
 		func(u databases.DatabasesUsecase) databasesPage.Databases { return u },
 		func(u services.ServicesUsecase) databasesPage.Services { return u },
-		func(u teams.TeamsUsecase) databasesPage.Teams { return u },
 		func(h databasesPage.DatabasesHandler) resourcesPage.DatabaseSection { return h },
 		func(u crons.CronsUsecase) cronsPage.Crons { return u },
 		func(l cronCatalog.Lookup) cronsPage.ServiceNames { return l },
@@ -107,21 +103,20 @@ func overviewInjections() fx.Option {
 	return fx.Provide(overviewDeps)
 }
 
-func overviewDeps(s services.ServicesUsecase, t teams.TeamsUsecase, q query.QueryUsecase, r requests.RequestsUsecase, d deployments.DeploymentsUsecase, a agents.AgentsUsecase) overviewPage.Deps {
-	return overviewPage.Deps{Services: s, Teams: t, Events: q, Requests: r, Deployments: d, Agents: a}
+func overviewDeps(s services.ServicesUsecase, q query.QueryUsecase, r requests.RequestsUsecase, d deployments.DeploymentsUsecase, a agents.AgentsUsecase) overviewPage.Deps {
+	return overviewPage.Deps{Services: s, Events: q, Requests: r, Deployments: d, Agents: a}
 }
 
 func catalogPageInjections() fx.Option {
 	return fx.Provide(
 		func(u services.ServicesUsecase) servicesPage.Services { return u },
-		func(u teams.TeamsUsecase) servicesPage.Teams { return u },
 		serviceDeps,
 		func(u services.ServicesUsecase) environmentPage.Services { return u },
 		func(u configs.ConfigUsecase) environmentPage.Configs { return u },
 		func(u deployments.DeploymentsUsecase) environmentPage.Deployments { return u },
 		func(u releases.ReleasesUsecase) environmentPage.Releases { return u },
 		func(u orgs.OrgsUsecase) environmentPage.Grafana { return u },
-		func(u orgs.OrgsUsecase) web.GrafanaOrgs { return u },
+		func(u orgs.OrgsUsecase) web.Grafana { return u },
 		func(c grafana.Client) platformPage.Grafana { return c },
 		func(u services.ServicesUsecase) releasesPage.Services { return u },
 		func(u releases.ReleasesUsecase) releasesPage.Releases { return u },
@@ -129,18 +124,10 @@ func catalogPageInjections() fx.Option {
 	)
 }
 
-func teamPageInjections() fx.Option {
+func peoplePageInjections() fx.Option {
 	return fx.Provide(
-		func(u teams.TeamsUsecase) teamsPage.Teams { return u },
-		func(u members.MembersUsecase) teamsPage.Members { return u },
-		func(u services.ServicesUsecase) teamsPage.Services { return u },
-		func(u teams.TeamsUsecase) teamPage.Teams { return u },
-		func(u members.MembersUsecase) teamPage.Members { return u },
-		func(u services.ServicesUsecase) teamPage.Services { return u },
 		func(u users.UsersUsecase) peoplePage.Users { return u },
-		func(u users.UsersUsecase) teamPage.Users { return u },
 		func(u accounts.PeopleUsecase) peoplePage.People { return u },
-		func(u accounts.InvitesUsecase) teamPage.Invites { return u },
 	)
 }
 
@@ -148,7 +135,6 @@ func auditPageInjections() fx.Option {
 	return fx.Provide(
 		func(u query.QueryUsecase) auditPage.Events { return u },
 		func(r auditLookups.Resolver) auditPage.FilterResolver { return r },
-		func(u teams.TeamsUsecase) auditPage.Teams { return u },
 		func(u services.ServicesUsecase) auditPage.Services { return u },
 	)
 }
@@ -156,7 +142,6 @@ func auditPageInjections() fx.Option {
 func tokenPageInjections() fx.Option {
 	return fx.Provide(
 		func(u tokens.TokensUsecase) tokensPage.Tokens { return u },
-		func(u teams.TeamsUsecase) tokensPage.AllTeams { return u },
 		func(u requests.RequestsUsecase) requestsPage.Requests { return u },
 	)
 }
@@ -165,14 +150,32 @@ func pageRoutes() fx.Option {
 	return fx.Invoke(
 		web.RegisterStaticRoutes, login.RegisterLoginRoutes, overviewPage.RegisterOverviewRoutes,
 		servicesPage.RegisterServicesRoutes, servicePage.RegisterServiceRoutes, environmentPage.RegisterEnvironmentRoutes,
-		teamsPage.RegisterTeamsRoutes, teamPage.RegisterTeamRoutes, auditPage.RegisterAuditRoutes, peoplePage.RegisterPeopleRoutes,
+		auditPage.RegisterAuditRoutes, peoplePage.RegisterPeopleRoutes,
 		releasesPage.RegisterReleasesRoutes, agentsPage.RegisterAgentsRoutes, platformPage.RegisterPlatformRoutes, queuesPage.RegisterQueuesRoutes, databasesPage.RegisterDatabasesRoutes, cronsPage.RegisterCronsRoutes, resourcesPage.RegisterResourcesRoutes,
 		tokensPage.RegisterTokensRoutes, requestsPage.RegisterRequestsRoutes,
 	)
 }
 
-func serviceDeps(s services.ServicesUsecase, d decommission.DecommissionUsecase, t teams.TeamsUsecase, c configs.ConfigUsecase, q query.QueryUsecase, qu queues.QueuesUsecase, db databases.DatabasesUsecase, st web.Statuses) servicePage.Deps {
-	return servicePage.Deps{Services: s, Decommission: d, Teams: t, Configs: c, Events: q, Queues: qu, Databases: db, Statuses: st}
+type serviceSources struct {
+	fx.In
+	Services     services.ServicesUsecase
+	Decommission decommission.DecommissionUsecase
+	Members      members.MembersUsecase
+	Users        users.UsersUsecase
+	Invites      accounts.InvitesUsecase
+	Mode         accounts.Mode
+	Configs      configs.ConfigUsecase
+	Events       query.QueryUsecase
+	Queues       queues.QueuesUsecase
+	Databases    databases.DatabasesUsecase
+	Statuses     web.Statuses
+}
+
+func serviceDeps(s serviceSources) servicePage.Deps {
+	return servicePage.Deps{
+		Services: s.Services, Decommission: s.Decommission, Members: s.Members, Users: s.Users, Invites: s.Invites,
+		Passwords: !s.Mode.GitHub, Configs: s.Configs, Events: s.Events, Queues: s.Queues, Databases: s.Databases, Statuses: s.Statuses,
+	}
 }
 
 func statusSources(r releases.ReleasesUsecase, d deployments.DeploymentsUsecase, c configs.ConfigUsecase, db databases.DatabasesUsecase, h health.HealthUsecase, q requests.RequestsUsecase) web.StatusSources {

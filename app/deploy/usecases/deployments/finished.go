@@ -40,6 +40,6 @@ func (u DeploymentsUsecase) seesService(ctx context.Context, a actor.Actor, serv
 	if err != nil {
 		return false, err
 	}
-	known[serviceID] = a.Sees(service.OwnerTeamID)
+	known[serviceID] = a.Sees(service.ID)
 	return known[serviceID], nil
 }

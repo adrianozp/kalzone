@@ -31,7 +31,7 @@ func (u ReleasesUsecase) Request(ctx context.Context, a actor.Actor, serviceSlug
 	if err != nil {
 		return entities.Release{}, err
 	}
-	if err := u.authz.Can(ctx, a, authz.CreateRelease, authz.Resource{TeamID: service.OwnerTeamID}); err != nil {
+	if err := u.authz.Can(ctx, a, authz.CreateRelease, authz.Resource{ServiceID: service.ID}); err != nil {
 		return entities.Release{}, err
 	}
 	return u.build(ctx, a, service, ref, entities.TriggerManual)

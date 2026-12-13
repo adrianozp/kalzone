@@ -16,7 +16,7 @@ import (
 
 var ctx = context.Background()
 
-var ana = actor.Actor{UserID: "u-ana", Teams: []string{"t-orders", "t1", "t2"}, Login: "ana"}
+var ana = actor.Actor{UserID: "u-ana", Services: []string{"s-worker", "s-importer", "s1", "s2"}, Login: "ana"}
 
 type store struct {
 	queues   map[string]entities.Queue
@@ -65,7 +65,7 @@ func (s *store) Get(_ context.Context, env, name string) (entities.Queue, error)
 	return q, nil
 }
 
-func (s *store) List(context.Context, string, string) ([]entities.Queue, error) {
+func (s *store) List(context.Context, string) ([]entities.Queue, error) {
 	result := []entities.Queue{}
 	for _, q := range s.queues {
 		result = append(result, q)
@@ -99,8 +99,8 @@ func (s *store) AddCommand(_ context.Context, c entities.Command) error {
 }
 
 var services = map[string]queues.ServiceRef{
-	"worker":   {ID: "s-worker", Slug: "worker", OwnerTeamID: "t-orders", Port: 8081},
-	"importer": {ID: "s-importer", Slug: "importer", OwnerTeamID: "t-orders", Port: 8082},
+	"worker":   {ID: "s-worker", Slug: "worker", Port: 8081},
+	"importer": {ID: "s-importer", Slug: "importer", Port: 8082},
 }
 
 type lookup struct{}
@@ -127,10 +127,6 @@ func (lookup) EnvironmentExists(_ context.Context, slug string) error {
 		return nil
 	}
 	return apperror.NotFound("environment not found")
-}
-
-func (lookup) FindTeam(_ context.Context, slug string) (string, error) {
-	return "t-" + slug, nil
 }
 
 type stats map[string]entities.Stats
@@ -184,12 +180,12 @@ func newFixture(t *testing.T, deny bool) fixture {
 func fixtureWith(t *testing.T, p policy) fixture {
 	t.Helper()
 	f := fixture{store: &store{queues: map[string]entities.Queue{}}, stats: stats{}, events: &recorder{}, requests: &requests{}}
-	f.usecase = queues.NewQueuesUsecase(f.store, lookup{}, lookup{}, lookup{}, f.stats, p, f.events, f.requests)
+	f.usecase = queues.NewQueuesUsecase(f.store, lookup{}, lookup{}, f.stats, p, f.events, f.requests)
 	return f
 }
 
 func (f fixture) as(gate authz.Gate) queues.QueuesUsecase {
-	return queues.NewQueuesUsecase(f.store, lookup{}, lookup{}, lookup{}, f.stats, policy{gate: gate}, f.events, f.requests)
+	return queues.NewQueuesUsecase(f.store, lookup{}, lookup{}, f.stats, policy{gate: gate}, f.events, f.requests)
 }
 
 func draft() queues.Draft {

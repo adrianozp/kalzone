@@ -6,7 +6,6 @@ type Database struct {
 	ID                 string
 	Name               string
 	Environment        string
-	TeamID             string
 	Schema             string
 	Username           string
 	PasswordCiphertext []byte

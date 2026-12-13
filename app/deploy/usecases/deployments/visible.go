@@ -76,7 +76,7 @@ func (u DeploymentsUsecase) visible(ctx context.Context, a actor.Actor, id strin
 	if err != nil {
 		return entities.Deployment{}, err
 	}
-	if !a.Sees(service.OwnerTeamID) {
+	if !a.Sees(service.ID) {
 		return entities.Deployment{}, errNotVisible
 	}
 	return d, nil
@@ -90,7 +90,7 @@ func (u DeploymentsUsecase) visibleService(ctx context.Context, a actor.Actor, s
 		return entities.ServiceRef{}, errEnvironmentRequired
 	}
 	service, err := u.services.FindService(ctx, serviceSlug)
-	if err == nil && !a.Sees(service.OwnerTeamID) {
+	if err == nil && !a.Sees(service.ID) {
 		return entities.ServiceRef{}, errServiceNotVisible
 	}
 	return service, err

@@ -2,7 +2,6 @@ package services
 
 import (
 	"context"
-	"slices"
 
 	"github.com/klzn-labs/kalzone/app/catalog/entities"
 	"github.com/klzn-labs/kalzone/pkg/actor"
@@ -16,23 +15,20 @@ func (u ServicesUsecase) GetFor(ctx context.Context, a actor.Actor, slug string)
 	if err != nil {
 		return entities.Service{}, err
 	}
-	if !a.Sees(s.OwnerTeamID) {
+	if !a.Sees(s.ID) {
 		return entities.Service{}, errNotVisible
 	}
 	return s, nil
 }
 
-func (u ServicesUsecase) ListFor(ctx context.Context, a actor.Actor, teamSlug string) ([]entities.Service, error) {
-	list, err := u.listBy(ctx, teamSlug)
-	if err != nil {
-		return nil, err
-	}
-	return slices.DeleteFunc(list, func(s entities.Service) bool { return !a.Sees(s.OwnerTeamID) }), nil
+func (u ServicesUsecase) ListFor(ctx context.Context, a actor.Actor) ([]entities.Service, error) {
+	return u.store.List(ctx, VisibleTo(a))
 }
 
-func (u ServicesUsecase) listBy(ctx context.Context, teamSlug string) ([]entities.Service, error) {
-	if teamSlug == "" {
-		return u.store.List(ctx, entities.ServiceFilter{})
+func VisibleTo(a actor.Actor) entities.ServiceFilter {
+	ids, all := a.ServiceScope()
+	if all {
+		return entities.ServiceFilter{}
 	}
-	return u.ListOwnedBy(ctx, teamSlug)
+	return entities.ServiceFilter{IDs: append([]string{}, ids...)}
 }

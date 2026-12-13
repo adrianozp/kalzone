@@ -175,3 +175,11 @@ func (g *Grafana) SetMember(org int, login, role string) {
 	}
 	g.members[org][login] = role
 }
+
+func (g *Grafana) AddOrg(name string) int {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	id := len(g.dashboards) + 1
+	g.orgs[name], g.members[id], g.dashboards[id] = id, map[string]string{AdminUser: "Admin"}, map[string]string{}
+	return id
+}

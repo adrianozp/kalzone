@@ -24,29 +24,37 @@ func (u DatabasesUsecase) GetFor(ctx context.Context, a actor.Actor, environment
 	if err != nil {
 		return entities.Database{}, err
 	}
-	if !a.Sees(db.TeamID) {
+	seen, err := u.sees(ctx, a, db)
+	if err == nil && !seen {
 		return entities.Database{}, errNotVisible
 	}
-	return db, nil
+	return db, err
 }
 
-func (u DatabasesUsecase) ListFor(ctx context.Context, a actor.Actor, environment, teamSlug string) ([]entities.Database, error) {
-	list, err := u.list(ctx, environment, teamSlug)
+func (u DatabasesUsecase) ListFor(ctx context.Context, a actor.Actor, environment string) ([]entities.Database, error) {
+	list, err := u.store.List(ctx, environment)
 	if err != nil {
 		return nil, err
 	}
-	return slices.DeleteFunc(list, func(db entities.Database) bool { return !a.Sees(db.TeamID) }), nil
+	visible := []entities.Database{}
+	for _, db := range list {
+		seen, err := u.sees(ctx, a, db)
+		if err != nil {
+			return nil, err
+		}
+		if seen {
+			visible = append(visible, db)
+		}
+	}
+	return visible, nil
 }
 
-func (u DatabasesUsecase) list(ctx context.Context, environment, teamSlug string) ([]entities.Database, error) {
-	if teamSlug == "" {
-		return u.store.List(ctx, environment, "")
+func (u DatabasesUsecase) sees(ctx context.Context, a actor.Actor, db entities.Database) (bool, error) {
+	if a.Unscoped() {
+		return true, nil
 	}
-	teamID, err := u.catalog.FindTeam(ctx, teamSlug)
-	if err != nil {
-		return nil, err
-	}
-	return u.store.List(ctx, environment, teamID)
+	attachments, err := u.store.Attachments(ctx, db.ID)
+	return slices.ContainsFunc(attachments, func(at entities.Attachment) bool { return at.Active() && a.Sees(at.ServiceID) }), err
 }
 
 func (u DatabasesUsecase) AttachmentsFor(ctx context.Context, a actor.Actor, environment, name string) ([]AttachmentView, error) {
@@ -79,5 +87,5 @@ func (u DatabasesUsecase) viewOf(ctx context.Context, at entities.Attachment) (A
 }
 
 func (u DatabasesUsecase) All(ctx context.Context) ([]entities.Database, error) {
-	return u.store.List(ctx, "", "")
+	return u.store.List(ctx, "")
 }

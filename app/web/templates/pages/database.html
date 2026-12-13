@@ -7,7 +7,7 @@
       {{template "env-badge" $db.Environment}}
       <span class="badge badge-ok">MySQL</span>
       {{if $db.Adopted}}<span class="badge">Adopted</span>{{end}}
-      <span class="muted small">Team {{$d.Team}} · created <span title="{{date $db.CreatedAt}}">{{ago $db.CreatedAt}}</span></span>
+      <span class="muted small">created <span title="{{date $db.CreatedAt}}">{{ago $db.CreatedAt}}</span></span>
     </div>
   </div>
 </div>

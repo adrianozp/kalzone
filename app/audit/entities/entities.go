@@ -13,18 +13,18 @@ type Event struct {
 	TargetKind  string
 	TargetID    string
 	TargetName  string
-	TeamID      string
+	ServiceID   string
 	Environment string
 	Details     map[string]any
 }
 
 type Filter struct {
-	TeamID      string
+	ServiceID   string
 	TargetID    string
 	ActorID     string
 	TokenID     string
-	TeamIDs     []string
-	AllTeams    bool
+	ServiceIDs  []string
+	AllServices bool
 	ViewerID    string
 	Environment string
 	Before      *time.Time
@@ -33,7 +33,6 @@ type Filter struct {
 }
 
 type Query struct {
-	Team        string
 	Service     string
 	Actor       string
 	Token       string

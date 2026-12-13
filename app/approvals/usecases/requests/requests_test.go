@@ -149,9 +149,9 @@ func Test_Cancel_OnlyByThePersonWhoAsked(t *testing.T) {
 	require.Equal(t, "cancelled by bob", r.Reason)
 }
 
-func Test_Get_HidesOtherTeamsFromATokenAndAwaitingListsWhatTheViewerDecides(t *testing.T) {
+func Test_Get_HidesOtherServicesAndAwaitingListsWhatTheViewerDecides(t *testing.T) {
 	f := newFixture()
-	agent := actor.Actor{UserID: "u-bob", Token: actor.Token{ID: "k2", TeamIDs: []string{"t2"}}}
+	agent := actor.Actor{UserID: "u-bob", Services: []string{"s2"}, Token: actor.Token{ID: "k2"}}
 
 	_, hidden := f.usecase().Get(ctx, agent, "c1")
 	forMia, _ := f.usecase().Awaiting(ctx, mia)
@@ -164,7 +164,7 @@ func Test_Get_HidesOtherTeamsFromATokenAndAwaitingListsWhatTheViewerDecides(t *t
 
 func Test_List_AnOutsiderSeesNoRequests(t *testing.T) {
 	f := newFixture()
-	outsider := actor.Actor{UserID: "u-zed", Teams: []string{"t9"}}
+	outsider := actor.Actor{UserID: "u-zed", Services: []string{"s9"}}
 
 	listed, err := f.usecase().List(ctx, outsider, "")
 	_, hidden := f.usecase().Get(ctx, outsider, "c1")
@@ -174,11 +174,11 @@ func Test_List_AnOutsiderSeesNoRequests(t *testing.T) {
 	require.ErrorIs(t, hidden, apperror.NotFound(""))
 }
 
-func Test_List_ATokenWithoutTeamsSeesNothing(t *testing.T) {
+func Test_List_SomeoneWithoutServicesSeesNothing(t *testing.T) {
 	f := newFixture()
-	teamless := actor.Actor{UserID: "u-bob", Token: actor.Token{ID: "k3"}}
+	roleless := actor.Actor{UserID: "u-bob", Token: actor.Token{ID: "k3"}}
 
-	listed, err := f.usecase().List(ctx, teamless, "")
+	listed, err := f.usecase().List(ctx, roleless, "")
 
 	require.NoError(t, err)
 	require.Empty(t, listed)

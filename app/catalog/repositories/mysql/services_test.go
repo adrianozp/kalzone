@@ -14,8 +14,8 @@ import (
 
 var ctx = context.Background()
 
-func service(id, slug, team string) entities.Service {
-	return entities.Service{ID: id, Slug: slug, Name: slug, OwnerTeamID: team, CreatedAt: time.Now().UTC()}
+func service(id, slug string) entities.Service {
+	return entities.Service{ID: id, Slug: slug, Name: slug, CreatedAt: time.Now().UTC()}
 }
 
 func slugs(services []entities.Service) []string {
@@ -28,16 +28,16 @@ func slugs(services []entities.Service) []string {
 
 func Test_SoftDeletedServicesAreHiddenAndFreeTheirSlug(t *testing.T) {
 	repo := mysql.NewServiceRepository(testdb.Open(t))
-	gone := service("s1", "api", "t1")
+	gone := service("s1", "api")
 	require.NoError(t, repo.Create(ctx, gone))
 	now := time.Now().UTC()
 	gone.DeletedAt = &now
 	require.NoError(t, repo.Update(ctx, gone))
 
 	_, findErr := repo.FindBySlug(ctx, "api")
-	reuseErr := repo.Create(ctx, service("s2", "api", "t1"))
+	reuseErr := repo.Create(ctx, service("s2", "api"))
 	reused, reusedErr := repo.FindBySlug(ctx, "api")
-	takenErr := repo.Create(ctx, service("s3", "api", "t1"))
+	takenErr := repo.Create(ctx, service("s3", "api"))
 
 	require.ErrorIs(t, findErr, apperror.NotFound(""))
 	require.NoError(t, reuseErr)
@@ -48,7 +48,7 @@ func Test_SoftDeletedServicesAreHiddenAndFreeTheirSlug(t *testing.T) {
 
 func Test_ADecommissioningServiceStaysVisibleWithItsStatus(t *testing.T) {
 	repo := mysql.NewServiceRepository(testdb.Open(t))
-	api := service("s1", "api", "t1")
+	api := service("s1", "api")
 	require.NoError(t, repo.Create(ctx, api))
 	created, _ := repo.FindByID(ctx, "s1")
 	api.Status = entities.StatusDecommissioning
@@ -61,21 +61,19 @@ func Test_ADecommissioningServiceStaysVisibleWithItsStatus(t *testing.T) {
 	require.True(t, found.Decommissioning())
 }
 
-func Test_List_FiltersByOwnerTeams(t *testing.T) {
+func Test_List_FiltersByIDs(t *testing.T) {
 	repo := mysql.NewServiceRepository(testdb.Open(t))
-	require.NoError(t, repo.Create(ctx, service("s1", "api", "t1")))
-	require.NoError(t, repo.Create(ctx, service("s2", "web", "t2")))
+	require.NoError(t, repo.Create(ctx, service("s1", "api")))
+	require.NoError(t, repo.Create(ctx, service("s2", "web")))
 
 	all, err := repo.List(ctx, entities.ServiceFilter{})
 	require.NoError(t, err)
-	mine, _ := repo.List(ctx, entities.ServiceFilter{OwnerTeamIDs: []string{"t2"}})
-	none, _ := repo.List(ctx, entities.ServiceFilter{OwnerTeamIDs: []string{}})
-	count, _ := repo.CountOwnedBy(ctx, "t1")
+	mine, _ := repo.List(ctx, entities.ServiceFilter{IDs: []string{"s2"}})
+	none, _ := repo.List(ctx, entities.ServiceFilter{IDs: []string{}})
 
 	require.Equal(t, []string{"api", "web"}, slugs(all))
 	require.Equal(t, []string{"web"}, slugs(mine))
 	require.Empty(t, none)
-	require.EqualValues(t, 1, count)
 }
 
 func Test_Environments_AreSeededInOrder(t *testing.T) {
@@ -91,10 +89,10 @@ func Test_Environments_AreSeededInOrder(t *testing.T) {
 
 func Test_List_FiltersByGitHubRepo(t *testing.T) {
 	repo := mysql.NewServiceRepository(testdb.Open(t))
-	api := service("s1", "api", "t1")
+	api := service("s1", "api")
 	api.GitHubRepo, api.AutoBuild, api.AutoDeployDev, api.BuildWorkflow = "o/r", true, true, "platform-build.yml"
 	require.NoError(t, repo.Create(ctx, api))
-	require.NoError(t, repo.Create(ctx, service("s2", "web", "t1")))
+	require.NoError(t, repo.Create(ctx, service("s2", "web")))
 
 	found, err := repo.List(ctx, entities.ServiceFilter{GitHubRepo: "o/r"})
 
@@ -106,7 +104,7 @@ func Test_List_FiltersByGitHubRepo(t *testing.T) {
 
 func Test_AServiceKeepsItsHealthLimits(t *testing.T) {
 	repo := mysql.NewServiceRepository(testdb.Open(t))
-	api := service("s1", "api", "t1")
+	api := service("s1", "api")
 	require.NoError(t, repo.Create(ctx, api))
 	fresh, _ := repo.FindByID(ctx, "s1")
 	api.Limits = entities.Limits{ResponseMS: 500, CPUPercent: 0, DBCPUPercent: 150}

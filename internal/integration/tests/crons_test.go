@@ -95,7 +95,7 @@ func Test_ACronIsListedPausedResumedAndDeleted(t *testing.T) {
 	var list cronPage
 	var paused, resumed cronDTO
 
-	p.bob.MustJSON(t, http.MethodGet, "/api/v1/crons?environment=dev&team=places", nil, http.StatusOK, &list)
+	p.bob.MustJSON(t, http.MethodGet, "/api/v1/crons?environment=dev", nil, http.StatusOK, &list)
 	p.bob.MustJSON(t, http.MethodPost, cronPath+"/pause", nil, http.StatusOK, &paused)
 	p.bob.MustJSON(t, http.MethodPost, cronPath+"/resume", nil, http.StatusOK, &resumed)
 	deleted := p.bob.Do(t, http.MethodDelete, cronPath, nil)

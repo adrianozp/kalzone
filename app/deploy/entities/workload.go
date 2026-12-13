@@ -9,7 +9,6 @@ import (
 type ServiceRef struct {
 	ID              string
 	Slug            string
-	OwnerTeamID     string
 	AutoDeployDev   bool
 	Decommissioning bool
 }

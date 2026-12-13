@@ -13,7 +13,7 @@ import (
 )
 
 func tokenForm(csrf, name string) url.Values {
-	return url.Values{"_csrf": {csrf}, "name": {name}, "scopes": {"read", "deploy"}, "teams": {"places"}, "expires_in_days": {"30"}}
+	return url.Values{"_csrf": {csrf}, "name": {name}, "scopes": {"read", "deploy"}, "expires_in_days": {"30"}}
 }
 
 func Test_TheTokensPageShowsTheSecretOnce(t *testing.T) {
@@ -83,7 +83,7 @@ func issueInThePast(t *testing.T, c *integration.Client) issuedToken {
 	t.Helper()
 	clock.WithTime(time.Now().Add(-48 * time.Hour))
 	defer func() { clock.Clock = nil }()
-	return issue(t, c, map[string]any{"name": "short", "scopes": []string{"read"}, "teams": []string{"places"}, "expires_in_days": 1})
+	return issue(t, c, map[string]any{"name": "short", "scopes": []string{"read"}, "expires_in_days": 1})
 }
 
 func Test_TheAuditPageSaysViaWhichToken(t *testing.T) {
@@ -97,5 +97,5 @@ func Test_TheAuditPageSaysViaWhichToken(t *testing.T) {
 	require.Contains(t, page.Body, "via")
 	require.Contains(t, page.Body, "claude-local")
 	require.Contains(t, filtered.Body, "changed the config of")
-	require.NotContains(t, filtered.Body, "created team")
+	require.NotContains(t, filtered.Body, "created service")
 }

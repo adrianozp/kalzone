@@ -22,7 +22,7 @@ type Crons interface {
 	Run(ctx context.Context, a actor.Actor, environment, name string) (entities.Command, error)
 	Delete(ctx context.Context, a actor.Actor, environment, name string) error
 	GetFor(ctx context.Context, a actor.Actor, environment, name string) (entities.Cron, error)
-	ListFor(ctx context.Context, a actor.Actor, environment, teamSlug string) ([]entities.Cron, error)
+	ListFor(ctx context.Context, a actor.Actor, environment string) ([]entities.Cron, error)
 	RunsFor(ctx context.Context, a actor.Actor, environment, name string) ([]entities.Run, error)
 	LatestRun(ctx context.Context, c entities.Cron) (entities.Run, bool, error)
 }
@@ -32,7 +32,7 @@ type ServiceNames interface {
 }
 
 type Services interface {
-	List(ctx context.Context, filter catalog.ServiceFilter) ([]catalog.Service, error)
+	ListFor(ctx context.Context, a actor.Actor) ([]catalog.Service, error)
 }
 
 type CronsHandler struct {
@@ -48,7 +48,7 @@ func NewCronsHandler(renderer *web.Renderer, views web.Views, crons Crons, names
 }
 
 func (h CronsHandler) Rows(ctx context.Context, a actor.Actor, environment string) ([]Row, error) {
-	list, err := h.crons.ListFor(ctx, a, environment, "")
+	list, err := h.crons.ListFor(ctx, a, environment)
 	if err != nil {
 		return nil, err
 	}
@@ -78,32 +78,17 @@ func (h CronsHandler) detail(ctx context.Context, a actor.Actor, environment, na
 	if err != nil {
 		return detailView{}, err
 	}
-	canEdit := h.views.Can(ctx, a, authz.EditCron, authz.Resource{TeamID: c.TeamID, Environment: c.Environment})
+	canEdit := h.views.Can(ctx, a, authz.EditCron, authz.Resource{ServiceID: c.ServiceID, Environment: c.Environment})
 	return detailView{Row: h.row(ctx, c), Runs: runRows(runs), NextRun: nextRun(c), Payload: prettyPayload(c.Body()), CanEdit: canEdit}, nil
 }
 
 func (h CronsHandler) New(c *gin.Context) {
-	services, err := h.selectableServices(c.Request.Context(), requestctx.ActorFrom(c))
+	services, err := h.services.ListFor(c.Request.Context(), requestctx.ActorFrom(c))
 	if err != nil {
 		web.ErrorPage(c, h.renderer, err)
 		return
 	}
 	h.renderer.Render(c, http.StatusOK, "cron_new", web.Page{Title: "New cron", Nav: "crons", Data: newView{Services: services}})
-}
-
-func (h CronsHandler) selectableServices(ctx context.Context, a actor.Actor) ([]catalog.Service, error) {
-	if a.Admin {
-		return h.services.List(ctx, catalog.ServiceFilter{})
-	}
-	mine, err := h.views.MyTeams(ctx, a.UserID)
-	if err != nil || len(mine) == 0 {
-		return nil, err
-	}
-	ids := make([]string, 0, len(mine))
-	for _, t := range mine {
-		ids = append(ids, t.Team.ID)
-	}
-	return h.services.List(ctx, catalog.ServiceFilter{OwnerTeamIDs: ids})
 }
 
 func RegisterCronsRoutes(routes httpserver.Web, h CronsHandler) {

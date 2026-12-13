@@ -13,14 +13,11 @@ import (
 	"github.com/klzn-labs/kalzone/pkg/config"
 	"github.com/klzn-labs/kalzone/pkg/events"
 	"github.com/klzn-labs/kalzone/pkg/scope"
-	"github.com/klzn-labs/kalzone/pkg/uuid"
 )
 
 const (
-	defaultTeamSlug = "default"
-	defaultTeamName = "Default"
-	agentTokenName  = "agent"
-	agentTokenDays  = 90
+	agentTokenName = "agent"
+	agentTokenDays = 90
 )
 
 var (
@@ -38,7 +35,7 @@ type LinkStore interface {
 }
 
 type AccountStore interface {
-	CompleteSetup(ctx context.Context, linkID string, owner entities.User, team entities.NewTeam) error
+	CompleteSetup(ctx context.Context, linkID string, owner entities.User) error
 	CountPeople(ctx context.Context) (int, error)
 }
 
@@ -165,15 +162,15 @@ func (u SetupUsecase) Complete(ctx context.Context, token string, in SetupInput)
 	if err != nil {
 		return SetupResult{}, err
 	}
-	owner, team, err := newOwner(in)
+	owner, err := newOwner(in)
 	if err != nil {
 		return SetupResult{}, err
 	}
-	if err := u.accounts.CompleteSetup(ctx, link.ID, owner, team); err != nil {
+	if err := u.accounts.CompleteSetup(ctx, link.ID, owner); err != nil {
 		return SetupResult{}, err
 	}
-	u.publisher.Publish(ctx, setupCompleted(owner, team))
-	result, err := u.signInOwner(ctx, owner, team, in.Bypass)
+	u.publisher.Publish(ctx, setupCompleted(owner))
+	result, err := u.signInOwner(ctx, owner, in.Bypass)
 	if err != nil {
 		return SetupResult{}, SetupUnfinishedError{Err: err}
 	}
@@ -191,14 +188,10 @@ func (u SetupUsecase) openSetupLink(ctx context.Context, token string) (entities
 	return link, u.requireNoPeople(ctx)
 }
 
-func newOwner(in SetupInput) (entities.User, entities.NewTeam, error) {
+func newOwner(in SetupInput) (entities.User, error) {
 	owner, err := newPerson(in)
-	if err != nil {
-		return entities.User{}, entities.NewTeam{}, err
-	}
 	owner.Admin = true
-	team := entities.NewTeam{ID: uuid.NewUUID(), Slug: defaultTeamSlug, Name: defaultTeamName, CreatedAt: owner.CreatedAt}
-	return owner, team, nil
+	return owner, err
 }
 
 func checkedCredentials(in SetupInput) (string, string, error) {
@@ -210,12 +203,12 @@ func checkedCredentials(in SetupInput) (string, string, error) {
 	return login, hash, err
 }
 
-func (u SetupUsecase) signInOwner(ctx context.Context, owner entities.User, team entities.NewTeam, bypass bool) (SetupResult, error) {
+func (u SetupUsecase) signInOwner(ctx context.Context, owner entities.User, bypass bool) (SetupResult, error) {
 	issued, err := startSession(ctx, u.sessions, owner.ID, u.sessionTTL)
 	if err != nil {
 		return SetupResult{}, err
 	}
-	ownerActor := actor.Actor{UserID: owner.ID, Login: owner.Login, Admin: true, Teams: []string{team.ID}}
+	ownerActor := actor.Actor{UserID: owner.ID, Login: owner.Login, Admin: true}
 	agent, err := u.tokens.Create(ctx, ownerActor, agentDraft(bypass))
 	if err != nil {
 		return SetupResult{}, err
@@ -229,7 +222,7 @@ func agentDraft(bypass bool) entities.TokenDraft {
 		scopes = append(scopes, string(s))
 	}
 	return entities.TokenDraft{
-		Name: agentTokenName, Scopes: scopes, Teams: []string{defaultTeamSlug},
+		Name: agentTokenName, Scopes: scopes,
 		ExpiresInDays: agentTokenDays, Bypass: bypass,
 	}
 }
@@ -238,9 +231,9 @@ func (u SetupUsecase) mcpCommand(secret string) string {
 	return fmt.Sprintf(`claude mcp add --transport http kalzone %s/mcp --header "Authorization: Bearer %s"`, u.baseURL, secret)
 }
 
-func setupCompleted(owner entities.User, team entities.NewTeam) events.Event {
+func setupCompleted(owner entities.User) events.Event {
 	return events.Event{
 		ActorID: owner.ID, ActorLogin: owner.Login, Action: "setup.completed",
-		TargetKind: events.TargetUser, TargetID: owner.ID, TargetName: owner.Login, TeamID: team.ID,
+		TargetKind: events.TargetUser, TargetID: owner.ID, TargetName: owner.Login,
 	}
 }

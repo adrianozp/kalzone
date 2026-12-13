@@ -11,7 +11,6 @@ type queueModel struct {
 	ID          string `gorm:"primaryKey"`
 	Name        string
 	Environment string
-	TeamID      string
 	ConsumerID  string
 	Version     int
 	Paused      bool
@@ -68,7 +67,7 @@ func (commandModel) TableName() string { return "queue_commands" }
 
 func fromQueue(q entities.Queue) queueModel {
 	return queueModel{
-		ID: q.ID, Name: q.Name, Environment: q.Environment, TeamID: q.TeamID, ConsumerID: q.ConsumerID,
+		ID: q.ID, Name: q.Name, Environment: q.Environment, ConsumerID: q.ConsumerID,
 		Version: q.Version, Paused: q.Paused, CreatedAt: q.CreatedAt, UpdatedAt: q.UpdatedAt,
 	}
 }
@@ -88,7 +87,7 @@ func (m versionModel) toEntity() (entities.Version, error) {
 
 func (m queueModel) toEntity(settings entities.Settings, publishers []string) entities.Queue {
 	return entities.Queue{
-		ID: m.ID, Name: m.Name, Environment: m.Environment, TeamID: m.TeamID, ConsumerID: m.ConsumerID,
+		ID: m.ID, Name: m.Name, Environment: m.Environment, ConsumerID: m.ConsumerID,
 		Version: m.Version, Settings: settings, Publishers: publishers, Paused: m.Paused,
 		CreatedAt: m.CreatedAt, UpdatedAt: m.UpdatedAt,
 	}

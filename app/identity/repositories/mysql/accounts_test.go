@@ -16,7 +16,12 @@ import (
 )
 
 func newLink(id string, kind entities.LinkKind, expires time.Time) entities.AccountLink {
-	return entities.AccountLink{ID: id, Kind: kind, TokenHash: id + "-hash", TeamID: "t1", Role: "viewer", CreatedAt: created, ExpiresAt: expires}
+	return entities.AccountLink{ID: id, Kind: kind, TokenHash: id + "-hash", ServiceID: "s1", Role: "viewer", CreatedAt: created, ExpiresAt: expires}
+}
+
+func seedService(t *testing.T, gdb *gorm.DB) {
+	t.Helper()
+	require.NoError(t, gdb.Exec("INSERT INTO services (id, slug, name, description, created_at) VALUES ('s1', 'places', 'Places', '', ?)", created).Error)
 }
 
 func count(t *testing.T, gdb *gorm.DB, table, where string, args ...any) int64 {
@@ -45,12 +50,12 @@ func Test_SetupClaimsTheLinkOnce(t *testing.T) {
 	require.Equal(t, 1, countNil(errs))
 	require.EqualError(t, firstError(errs), "This link is no longer valid.")
 	require.EqualValues(t, 1, count(t, gdb, "users", "1 = 1"))
-	require.EqualValues(t, 1, count(t, gdb, "memberships", "role = ?", "maintainer"))
+	require.EqualValues(t, 1, count(t, gdb, "users", "is_admin"))
 }
 
 func completeSetup(ctx context.Context, repo mysql.AccountRepository, n string) error {
-	owner := entities.User{ID: "u" + n, Login: "owner" + n, CreatedAt: created, LastLoginAt: created}
-	return repo.CompleteSetup(ctx, "l1", owner, entities.NewTeam{ID: "t" + n, Slug: "default" + n, Name: "Default", CreatedAt: created})
+	owner := entities.User{ID: "u" + n, Login: "owner" + n, Admin: true, CreatedAt: created, LastLoginAt: created}
+	return repo.CompleteSetup(ctx, "l1", owner)
 }
 
 func firstError(errs []error) error {
@@ -92,7 +97,7 @@ func seedRemovable(t *testing.T, gdb *gorm.DB) {
 	ctx := context.Background()
 	saveUser(t, gdb, entities.User{ID: "u1", Login: "ana", Admin: true})
 	saveUser(t, gdb, entities.User{ID: "u2", Login: "bea", Admin: true})
-	require.NoError(t, gdb.Exec("INSERT INTO memberships (team_id, user_id, role, created_at) VALUES ('t1', 'u1', 'viewer', ?)", created).Error)
+	require.NoError(t, gdb.Exec("INSERT INTO service_roles (service_id, user_id, role, created_at) VALUES ('s1', 'u1', 'viewer', ?)", created).Error)
 	require.NoError(t, mysql.NewSessionRepository(gdb).Create(ctx, entities.Session{TokenHash: "s1", UserID: "u1", CreatedAt: created, ExpiresAt: created.Add(time.Hour)}))
 	token := entities.AccessToken{ID: "k1", OwnerID: "u1", Name: "ci", Hash: "h1", CreatedAt: created, ExpiresAt: created.Add(time.Hour)}
 	require.NoError(t, mysql.NewTokenRepository(gdb).Create(ctx, token))
@@ -146,7 +151,7 @@ func Test_TwoAdminsRemovingEachOtherLeaveOne(t *testing.T) {
 
 func Test_DisableOfAMemberAndAnAcceptedInviteBothSucceed(t *testing.T) {
 	gdb := testdb.Open(t)
-	require.NoError(t, gdb.Exec("INSERT INTO teams (id, slug, name, created_at) VALUES ('t1', 'places', 'Places', ?)", created).Error)
+	seedService(t, gdb)
 	saveUser(t, gdb, entities.User{ID: "admin", Login: "root", Admin: true})
 	for i := range 5 {
 		n := strconv.Itoa(i)
@@ -157,7 +162,7 @@ func Test_DisableOfAMemberAndAnAcceptedInviteBothSucceed(t *testing.T) {
 		require.Equal(t, []error{nil, nil}, disableWhileAccepting(gdb, link, n))
 	}
 	require.EqualValues(t, 5, count(t, gdb, "users", "disabled_at IS NOT NULL"))
-	require.EqualValues(t, 5, count(t, gdb, "memberships", "team_id = 't1'"))
+	require.EqualValues(t, 5, count(t, gdb, "service_roles", "service_id = 's1'"))
 }
 
 func disableWhileAccepting(gdb *gorm.DB, link entities.AccountLink, n string) []error {
@@ -206,12 +211,12 @@ func Test_DisableRacingTheirOwnResetEndsDisabled(t *testing.T) {
 
 func Test_DisableOfAMaintainerRacingTheirInviteSettlesBoth(t *testing.T) {
 	gdb := testdb.Open(t)
-	require.NoError(t, gdb.Exec("INSERT INTO teams (id, slug, name, created_at) VALUES ('t1', 'places', 'Places', ?)", created).Error)
+	seedService(t, gdb)
 	saveUser(t, gdb, entities.User{ID: "admin", Login: "root", Admin: true})
 	for i := range 5 {
 		n := strconv.Itoa(i)
 		saveUser(t, gdb, entities.User{ID: "member" + n, Login: "member" + n})
-		require.NoError(t, gdb.Exec("INSERT INTO memberships (team_id, user_id, role, created_at) VALUES ('t1', ?, 'maintainer', ?)", "member"+n, created).Error)
+		require.NoError(t, gdb.Exec("INSERT INTO service_roles (service_id, user_id, role, created_at) VALUES ('s1', ?, 'maintainer', ?)", "member"+n, created).Error)
 		link := newLink("invite"+n, entities.LinkInvite, time.Now().Add(time.Hour))
 		link.CreatedBy = "member" + n
 		require.NoError(t, mysql.NewAccountLinkRepository(gdb).Create(context.Background(), link))
@@ -220,7 +225,7 @@ func Test_DisableOfAMaintainerRacingTheirInviteSettlesBoth(t *testing.T) {
 		requireNilOrLinkGone(t, errs[1])
 		requireInviteSettled(t, gdb, link.ID, "invited"+n, errs[1] == nil)
 	}
-	require.Zero(t, count(t, gdb, "memberships", "user_id LIKE 'member%'"))
+	require.Zero(t, count(t, gdb, "service_roles", "user_id LIKE 'member%'"))
 }
 
 func requireNilOrLinkGone(t *testing.T, err error) {
@@ -243,7 +248,7 @@ func requireInviteSettled(t *testing.T, gdb *gorm.DB, linkID, invitedID string, 
 		want = 1
 	}
 	require.Equal(t, want, count(t, gdb, "users", "id = ?", invitedID))
-	require.Equal(t, want, count(t, gdb, "memberships", "user_id = ? AND team_id = 't1'", invitedID))
+	require.Equal(t, want, count(t, gdb, "service_roles", "user_id = ? AND service_id = 's1'", invitedID))
 }
 
 func Test_ChangePasswordSetsHashAndKeepsOnlyThisSession(t *testing.T) {
@@ -266,9 +271,11 @@ func Test_ChangePasswordSetsHashAndKeepsOnlyThisSession(t *testing.T) {
 	require.Zero(t, count(t, gdb, "sessions", "token_hash = 'drop'"))
 }
 
-func Test_AcceptInviteRefusesADeletedTeam(t *testing.T) {
+func Test_AcceptInviteRefusesADeletedService(t *testing.T) {
 	ctx := context.Background()
 	gdb := testdb.Open(t)
+	seedService(t, gdb)
+	require.NoError(t, gdb.Exec("UPDATE services SET deleted_at = ? WHERE id = 's1'", created).Error)
 	link := newLink("l1", entities.LinkInvite, time.Now().Add(time.Hour))
 	require.NoError(t, mysql.NewAccountLinkRepository(gdb).Create(ctx, link))
 	repo := mysql.NewAccountRepository(gdb)
@@ -277,9 +284,23 @@ func Test_AcceptInviteRefusesADeletedTeam(t *testing.T) {
 	require.EqualError(t, err, "This link is no longer valid.")
 	require.Zero(t, count(t, gdb, "users", "1 = 1"))
 
-	require.NoError(t, gdb.Exec("INSERT INTO teams (id, slug, name, created_at) VALUES ('t1', 'places', 'Places', ?)", created).Error)
+	require.NoError(t, gdb.Exec("UPDATE services SET deleted_at = NULL WHERE id = 's1'").Error)
 	require.NoError(t, repo.AcceptInvite(ctx, link, entities.User{ID: "u1", Login: "bob", CreatedAt: created, LastLoginAt: created}))
-	require.EqualValues(t, 1, count(t, gdb, "memberships", "team_id = 't1' AND user_id = 'u1'"))
+	require.EqualValues(t, 1, count(t, gdb, "service_roles", "service_id = 's1' AND user_id = 'u1' AND role = 'viewer'"))
+}
+
+func Test_AcceptInviteWithoutAServiceAddsThePersonOnly(t *testing.T) {
+	ctx := context.Background()
+	gdb := testdb.Open(t)
+	link := newLink("l1", entities.LinkInvite, time.Now().Add(time.Hour))
+	link.ServiceID = ""
+	require.NoError(t, mysql.NewAccountLinkRepository(gdb).Create(ctx, link))
+
+	err := mysql.NewAccountRepository(gdb).AcceptInvite(ctx, link, entities.User{ID: "u1", Login: "bob", CreatedAt: created, LastLoginAt: created})
+
+	require.NoError(t, err)
+	require.EqualValues(t, 1, count(t, gdb, "users", "id = 'u1'"))
+	require.Zero(t, count(t, gdb, "service_roles", "1 = 1"))
 }
 
 func Test_RevokeUnusedLeavesUsedLinks(t *testing.T) {
@@ -312,7 +333,7 @@ func Test_ListInvitesSkipsDeadLinks(t *testing.T) {
 		require.NoError(t, repo.Create(ctx, l))
 	}
 
-	links, err := repo.ListInvites(ctx, "t1", now)
+	links, err := repo.ListInvites(ctx, "s1", now)
 
 	require.NoError(t, err)
 	require.Len(t, links, 1)
@@ -328,7 +349,7 @@ func Test_ListInvitesNamesWhoMadeThem(t *testing.T) {
 	link.CreatedBy = "u-maint"
 	require.NoError(t, repo.Create(ctx, link))
 
-	links, err := repo.ListInvites(ctx, "t1", created.Add(time.Hour))
+	links, err := repo.ListInvites(ctx, "s1", created.Add(time.Hour))
 
 	require.NoError(t, err)
 	require.Len(t, links, 1)
@@ -423,24 +444,7 @@ func Test_SetupRefusesWhenAPersonExists(t *testing.T) {
 	require.ErrorIs(t, err, apperror.Conflict(""))
 	require.EqualError(t, err, "this Kalzone already has an owner")
 	require.EqualValues(t, 1, count(t, gdb, "users", "1 = 1"))
-	require.EqualValues(t, 0, count(t, gdb, "teams", "id = ?", "t1"))
-	require.EqualValues(t, 0, count(t, gdb, "memberships", "user_id = ?", "u1"))
-	require.EqualValues(t, 0, count(t, gdb, "account_links", "used_at IS NOT NULL"))
-}
-
-func Test_SetupRefusesWhenTheDefaultTeamExists(t *testing.T) {
-	ctx := context.Background()
-	gdb := testdb.Open(t)
-	require.NoError(t, gdb.Exec("INSERT INTO teams (id, slug, name, created_at) VALUES ('t-old', 'default', 'Default', ?)", created).Error)
-	require.NoError(t, mysql.NewAccountLinkRepository(gdb).Create(ctx, newLink("l1", entities.LinkSetup, time.Now().Add(time.Hour))))
-	owner := entities.User{ID: "u1", Login: "owner", CreatedAt: created, LastLoginAt: created}
-	team := entities.NewTeam{ID: "t1", Slug: "default", Name: "Default", CreatedAt: created}
-
-	err := mysql.NewAccountRepository(gdb).CompleteSetup(ctx, "l1", owner, team)
-
-	require.ErrorIs(t, err, apperror.Conflict(""))
-	require.EqualError(t, err, "this Kalzone already has an owner")
-	require.EqualValues(t, 0, count(t, gdb, "users", "1 = 1"))
+	require.EqualValues(t, 0, count(t, gdb, "users", "id = ?", "u1"))
 	require.EqualValues(t, 0, count(t, gdb, "account_links", "used_at IS NOT NULL"))
 }
 

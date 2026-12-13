@@ -16,29 +16,18 @@ func (u CronsUsecase) GetFor(ctx context.Context, a actor.Actor, environment, na
 	if err != nil {
 		return entities.Cron{}, err
 	}
-	if !a.Sees(c.TeamID) {
+	if !a.Sees(c.ServiceID) {
 		return entities.Cron{}, errNotVisible
 	}
 	return c, nil
 }
 
-func (u CronsUsecase) ListFor(ctx context.Context, a actor.Actor, environment, teamSlug string) ([]entities.Cron, error) {
-	list, err := u.list(ctx, environment, teamSlug)
+func (u CronsUsecase) ListFor(ctx context.Context, a actor.Actor, environment string) ([]entities.Cron, error) {
+	list, err := u.store.List(ctx, environment)
 	if err != nil {
 		return nil, err
 	}
-	return slices.DeleteFunc(list, func(c entities.Cron) bool { return !a.Sees(c.TeamID) }), nil
-}
-
-func (u CronsUsecase) list(ctx context.Context, environment, teamSlug string) ([]entities.Cron, error) {
-	if teamSlug == "" {
-		return u.store.List(ctx, environment, "")
-	}
-	teamID, err := u.catalog.FindTeam(ctx, teamSlug)
-	if err != nil {
-		return nil, err
-	}
-	return u.store.List(ctx, environment, teamID)
+	return slices.DeleteFunc(list, func(c entities.Cron) bool { return !a.Sees(c.ServiceID) }), nil
 }
 
 func (u CronsUsecase) RunsFor(ctx context.Context, a actor.Actor, environment, name string) ([]entities.Run, error) {

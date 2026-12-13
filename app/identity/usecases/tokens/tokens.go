@@ -26,14 +26,8 @@ type UserReader interface {
 	FindByID(ctx context.Context, id string) (entities.User, error)
 }
 
-type TeamLookup interface {
-	IDBySlug(ctx context.Context, slug string) (string, error)
-	SlugsByIDs(ctx context.Context, ids []string) ([]string, error)
-	SlugByID(ctx context.Context, ids []string) (map[string]string, error)
-}
-
-type TeamScope interface {
-	VisibleTeamIDs(ctx context.Context, userID string) ([]string, error)
+type ServiceScope interface {
+	ServiceIDsOf(ctx context.Context, userID string) ([]string, error)
 }
 
 type Authorizer interface {
@@ -52,71 +46,27 @@ var (
 type TokensUsecase struct {
 	store     TokenStore
 	users     UserReader
-	teams     TeamLookup
-	scope     TeamScope
+	scope     ServiceScope
 	authz     Authorizer
 	publisher Publisher
 }
 
-func NewTokensUsecase(store TokenStore, users UserReader, teams TeamLookup, scope TeamScope, authz Authorizer, publisher Publisher) TokensUsecase {
-	return TokensUsecase{store: store, users: users, teams: teams, scope: scope, authz: authz, publisher: publisher}
+func NewTokensUsecase(store TokenStore, users UserReader, scope ServiceScope, authz Authorizer, publisher Publisher) TokensUsecase {
+	return TokensUsecase{store: store, users: users, scope: scope, authz: authz, publisher: publisher}
 }
 
 func (u TokensUsecase) List(ctx context.Context, a actor.Actor) ([]entities.AccessToken, error) {
 	if err := u.authz.Can(ctx, a, authz.ManageTokens, authz.Resource{}); err != nil {
 		return nil, err
 	}
-	list, err := u.store.ListByOwner(ctx, a.UserID)
-	if err != nil {
-		return nil, err
-	}
-	return u.withTeams(ctx, list)
-}
-
-func (u TokensUsecase) withTeams(ctx context.Context, list []entities.AccessToken) ([]entities.AccessToken, error) {
-	slugByID, err := u.teams.SlugByID(ctx, teamIDsOf(list))
-	if err != nil {
-		return nil, err
-	}
-	for i := range list {
-		list[i].TeamSlugs = slugsOf(list[i].TeamIDs, slugByID)
-	}
-	return list, nil
-}
-
-func teamIDsOf(list []entities.AccessToken) []string {
-	seen := map[string]bool{}
-	ids := []string{}
-	for _, t := range list {
-		for _, id := range t.TeamIDs {
-			if !seen[id] {
-				seen[id] = true
-				ids = append(ids, id)
-			}
-		}
-	}
-	return ids
-}
-
-func slugsOf(ids []string, slugByID map[string]string) []string {
-	slugs := []string{}
-	for _, id := range ids {
-		if slug, ok := slugByID[id]; ok {
-			slugs = append(slugs, slug)
-		}
-	}
-	return slugs
+	return u.store.ListByOwner(ctx, a.UserID)
 }
 
 func (u TokensUsecase) ListAll(ctx context.Context, a actor.Actor) ([]entities.AccessToken, error) {
 	if !a.SessionAdmin() {
 		return nil, errOnlyAdmins
 	}
-	list, err := u.store.ListAll(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return u.withTeams(ctx, list)
+	return u.store.ListAll(ctx)
 }
 
 func (u TokensUsecase) Revoke(ctx context.Context, a actor.Actor, id string) error {
@@ -145,8 +95,7 @@ func (u TokensUsecase) Whoami(ctx context.Context, a actor.Actor) (entities.Whoa
 	if err != nil {
 		return entities.Whoami{}, err
 	}
-	teams, err := u.teams.SlugsByIDs(ctx, a.Token.TeamIDs)
-	return entities.Whoami{User: user, Token: a.Token, Teams: teams}, err
+	return entities.Whoami{User: user, Token: a.Token}, nil
 }
 
 func (u TokensUsecase) publish(ctx context.Context, a actor.Actor, action string, t entities.AccessToken) {

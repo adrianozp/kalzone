@@ -179,7 +179,6 @@ func Test_HandOut_WritesTheControlplaneSettings(t *testing.T) {
 	require.Equal(t, sec.SecretsKey, cfg.Secrets.Key)
 	require.Equal(t, sec.AgentToken, cfg.Agent.Token)
 	require.Equal(t, sec.QueuesToken, cfg.Queues.Token)
-	require.Equal(t, sec.TelemetryKey, cfg.Telemetry.Key)
 	require.Equal(t, sec.TelemetryAllToken, cfg.Telemetry.AllToken)
 }
 
@@ -234,7 +233,7 @@ func Test_HandOut_LeavesTheSourceSecretsAlone(t *testing.T) {
 	requireUntouched(t, source, secretNamesExcept(sec, ""))
 	entries, err := os.ReadDir(source)
 	require.NoError(t, err)
-	require.Len(t, entries, 12)
+	require.Len(t, entries, 11)
 }
 
 func Test_HandOut_NarrowsExistingPlatformAndConsumerDirectories(t *testing.T) {

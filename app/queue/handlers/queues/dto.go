@@ -30,7 +30,6 @@ type QueueDTO struct {
 	ID          string      `json:"id"`
 	Name        string      `json:"name"`
 	Environment string      `json:"environment"`
-	TeamID      string      `json:"team_id"`
 	Consumer    string      `json:"consumer"`
 	Publishers  []string    `json:"publishers"`
 	Version     int         `json:"version"`

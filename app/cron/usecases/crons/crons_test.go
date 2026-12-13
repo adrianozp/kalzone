@@ -18,7 +18,6 @@ func Test_Create_UsesTheServiceTeamAndDefaults(t *testing.T) {
 	c, err := f.usecase.Create(ctx, ana, draft())
 
 	require.NoError(t, err)
-	require.Equal(t, "t-orders", c.TeamID)
 	require.Equal(t, "s-worker", c.ServiceID)
 	require.Equal(t, time.Minute, c.Timeout)
 	require.Nil(t, c.Payload)
@@ -182,12 +181,12 @@ func Test_DeleteForService_RemovesOnlyThatServicesCrons(t *testing.T) {
 	require.Equal(t, "service deleted", f.events.events[len(f.events.events)-1].Details["reason"])
 }
 
-func Test_ListFor_HidesOtherTeams(t *testing.T) {
+func Test_ListFor_HidesCronsOfServicesWithoutARole(t *testing.T) {
 	f := newFixture(t)
 	_, _ = f.usecase.Create(ctx, ana, draft())
-	f.store.crons["prod/secret"] = entities.Cron{ID: "secret", Name: "secret", Environment: "prod", TeamID: "t-other"}
+	f.store.crons["prod/secret"] = entities.Cron{ID: "secret", Name: "secret", Environment: "prod", ServiceID: "s-other"}
 
-	list, err := f.usecase.ListFor(ctx, ana, "", "")
+	list, err := f.usecase.ListFor(ctx, ana, "")
 	_, hidden := f.usecase.GetFor(ctx, ana, "prod", "secret")
 
 	require.NoError(t, err)

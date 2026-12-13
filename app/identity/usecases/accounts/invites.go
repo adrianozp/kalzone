@@ -16,13 +16,13 @@ import (
 
 var (
 	errSignedIn       = apperror.Conflict("Sign out to accept this invite")
-	errInviteRole     = apperror.Invalid("role must be member or maintainer").WithField("role")
+	errInviteRole     = apperror.Invalid("role must be viewer, dev or maintainer").WithField("role")
 	errInviteNotFound = apperror.NotFound("invite not found")
 )
 
 type InviteLinks interface {
 	LinkStore
-	ListInvites(ctx context.Context, teamID string, now time.Time) ([]entities.AccountLink, error)
+	ListInvites(ctx context.Context, serviceID string, now time.Time) ([]entities.AccountLink, error)
 	Revoke(ctx context.Context, id string, at time.Time) error
 }
 
@@ -30,7 +30,7 @@ type InviteAccounts interface {
 	AcceptInvite(ctx context.Context, link entities.AccountLink, user entities.User) error
 }
 
-type TeamLookup interface {
+type ServiceLookup interface {
 	IDBySlug(ctx context.Context, slug string) (string, error)
 }
 
@@ -49,60 +49,60 @@ type InvitesUsecase struct {
 	linker     linkIssuer
 	links      InviteLinks
 	accounts   InviteAccounts
-	teams      TeamLookup
+	services   ServiceLookup
 	authz      Authorizer
 	sessions   SessionStore
 	publisher  Publisher
 }
 
 func NewInvitesUsecase(
-	cfg config.Config, mode Mode, links InviteLinks, accounts InviteAccounts, teams TeamLookup,
+	cfg config.Config, mode Mode, links InviteLinks, accounts InviteAccounts, services ServiceLookup,
 	authz Authorizer, sessions SessionStore, publisher Publisher,
 ) InvitesUsecase {
 	return InvitesUsecase{
 		sessionTTL: cfg.Session.TTL, mode: mode, linker: linkIssuer{baseURL: strings.TrimSuffix(cfg.BaseURL, "/"), links: links},
-		links: links, accounts: accounts, teams: teams, authz: authz, sessions: sessions, publisher: publisher,
+		links: links, accounts: accounts, services: services, authz: authz, sessions: sessions, publisher: publisher,
 	}
 }
 
-func (u InvitesUsecase) Create(ctx context.Context, a actor.Actor, teamSlug, role string) (Invite, error) {
-	teamID, err := u.authorize(ctx, a, teamSlug)
+func (u InvitesUsecase) Create(ctx context.Context, a actor.Actor, serviceSlug, role string) (Invite, error) {
+	serviceID, err := u.authorize(ctx, a, serviceSlug)
 	if err != nil {
 		return Invite{}, err
 	}
-	if role != string(authz.RoleMember) && role != string(authz.RoleMaintainer) {
+	if !authz.Role(role).Valid() {
 		return Invite{}, errInviteRole
 	}
-	draft := entities.AccountLink{Kind: entities.LinkInvite, TeamID: teamID, Role: role, CreatedBy: a.UserID}
+	draft := entities.AccountLink{Kind: entities.LinkInvite, ServiceID: serviceID, Role: role, CreatedBy: a.UserID}
 	link, url, err := u.linker.issue(ctx, draft)
 	if err != nil {
 		return Invite{}, err
 	}
-	u.publisher.Publish(ctx, inviteEvent(a, "invite.created", teamSlug, link))
+	u.publisher.Publish(ctx, inviteEvent(a, "invite.created", serviceSlug, link))
 	return Invite{Link: link, URL: url}, nil
 }
 
-func (u InvitesUsecase) List(ctx context.Context, a actor.Actor, teamSlug string) ([]entities.AccountLink, error) {
-	teamID, err := u.authorize(ctx, a, teamSlug)
+func (u InvitesUsecase) List(ctx context.Context, a actor.Actor, serviceSlug string) ([]entities.AccountLink, error) {
+	serviceID, err := u.authorize(ctx, a, serviceSlug)
 	if err != nil {
 		return nil, err
 	}
-	return u.links.ListInvites(ctx, teamID, clock.Now().UTC())
+	return u.links.ListInvites(ctx, serviceID, clock.Now().UTC())
 }
 
-func (u InvitesUsecase) Revoke(ctx context.Context, a actor.Actor, teamSlug, id string) error {
-	teamID, err := u.authorize(ctx, a, teamSlug)
+func (u InvitesUsecase) Revoke(ctx context.Context, a actor.Actor, serviceSlug, id string) error {
+	serviceID, err := u.authorize(ctx, a, serviceSlug)
 	if err != nil {
 		return err
 	}
-	link, err := u.pending(ctx, teamID, id)
+	link, err := u.pending(ctx, serviceID, id)
 	if err != nil {
 		return err
 	}
 	if err := u.links.Revoke(ctx, link.ID, clock.Now().UTC()); err != nil {
 		return err
 	}
-	u.publisher.Publish(ctx, inviteEvent(a, "invite.revoked", teamSlug, link))
+	u.publisher.Publish(ctx, inviteEvent(a, "invite.revoked", serviceSlug, link))
 	return nil
 }
 
@@ -128,19 +128,19 @@ func (u InvitesUsecase) Accept(ctx context.Context, token, username, password, c
 	return startSession(ctx, u.sessions, user.ID, u.sessionTTL)
 }
 
-func (u InvitesUsecase) authorize(ctx context.Context, a actor.Actor, teamSlug string) (string, error) {
+func (u InvitesUsecase) authorize(ctx context.Context, a actor.Actor, serviceSlug string) (string, error) {
 	if err := u.mode.RequirePasswords(); err != nil {
 		return "", err
 	}
-	teamID, err := u.teams.IDBySlug(ctx, teamSlug)
+	serviceID, err := u.services.IDBySlug(ctx, serviceSlug)
 	if err != nil {
 		return "", err
 	}
-	return teamID, u.authz.Can(ctx, a, authz.ManageInvites, authz.Resource{TeamID: teamID})
+	return serviceID, u.authz.Can(ctx, a, authz.ManageInvites, authz.Resource{ServiceID: serviceID})
 }
 
-func (u InvitesUsecase) pending(ctx context.Context, teamID, id string) (entities.AccountLink, error) {
-	invites, err := u.links.ListInvites(ctx, teamID, clock.Now().UTC())
+func (u InvitesUsecase) pending(ctx context.Context, serviceID, id string) (entities.AccountLink, error) {
+	invites, err := u.links.ListInvites(ctx, serviceID, clock.Now().UTC())
 	if err != nil {
 		return entities.AccountLink{}, err
 	}
@@ -152,17 +152,17 @@ func (u InvitesUsecase) pending(ctx context.Context, teamID, id string) (entitie
 	return entities.AccountLink{}, errInviteNotFound
 }
 
-func inviteEvent(a actor.Actor, action, teamSlug string, link entities.AccountLink) events.Event {
+func inviteEvent(a actor.Actor, action, serviceSlug string, link entities.AccountLink) events.Event {
 	return events.Event{
 		ActorID: a.UserID, ActorLogin: a.Login, TokenID: a.Token.ID, TokenName: a.Token.Name, Action: action,
-		TargetKind: events.TargetTeam, TargetID: link.TeamID, TargetName: teamSlug, TeamID: link.TeamID,
+		TargetKind: events.TargetService, TargetID: link.ServiceID, TargetName: serviceSlug, ServiceID: link.ServiceID,
 		Details: map[string]any{"invite_id": link.ID, "role": link.Role},
 	}
 }
 
 func inviteAccepted(user entities.User, link entities.AccountLink) events.Event {
 	event := userEvent(actorOf(user), "invite.accepted", user)
-	event.TeamID = link.TeamID
+	event.ServiceID = link.ServiceID
 	event.Details = map[string]any{"invite_id": link.ID, "role": link.Role}
 	return event
 }

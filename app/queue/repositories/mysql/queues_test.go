@@ -19,7 +19,7 @@ var at = time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC)
 func queue(id, env, name string) (entities.Queue, entities.Version) {
 	settings := entities.DefaultSettings("/hooks/" + name)
 	q := entities.Queue{
-		ID: id, Name: name, Environment: env, TeamID: "team", ConsumerID: "consumer", Version: 1,
+		ID: id, Name: name, Environment: env, ConsumerID: "consumer", Version: 1,
 		Settings: settings, Publishers: []string{"consumer", "importer"}, CreatedAt: at, UpdatedAt: at,
 	}
 	return q, entities.Version{QueueID: id, Number: 1, Settings: settings, AuthorID: "ana", CreatedAt: at}
@@ -91,12 +91,11 @@ func Test_InsertVersion_SameNumberTwiceIsAConflict(t *testing.T) {
 	require.ErrorIs(t, err, apperror.Conflict(""))
 }
 
-func Test_List_FiltersByEnvironmentAndTeam(t *testing.T) {
+func Test_List_FiltersByEnvironment(t *testing.T) {
 	repo := mysql.NewQueueRepository(testdb.Open(t))
 	a, av := queue("q1", "prod", "a")
 	b, bv := queue("q2", "dev", "b")
 	c, cv := queue("q3", "prod", "c")
-	c.TeamID = "other"
 	for _, pair := range []struct {
 		q entities.Queue
 		v entities.Version
@@ -104,13 +103,11 @@ func Test_List_FiltersByEnvironmentAndTeam(t *testing.T) {
 		require.NoError(t, repo.Create(ctx, pair.q, pair.v))
 	}
 
-	prod, _ := repo.List(ctx, "prod", "")
-	team, _ := repo.List(ctx, "", "team")
+	prod, _ := repo.List(ctx, "prod")
 	all, err := repo.All(ctx)
 
 	require.NoError(t, err)
 	require.Len(t, prod, 2)
-	require.Len(t, team, 2)
 	require.Len(t, all, 3)
 }
 

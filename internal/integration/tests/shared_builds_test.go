@@ -10,10 +10,10 @@ import (
 
 func addServiceOfTheSameImage(t *testing.T, p people) {
 	t.Helper()
-	p.bob.MustJSON(t, http.MethodPost, "/api/v1/services", map[string]string{
-		"slug": "places-worker", "name": "Places worker", "owner_team": "places",
+	placesService(t, p, map[string]string{
+		"slug": "places-worker", "name": "Places worker",
 		"github_repo": repo, "image_repository": "docker.io/adrianozdp/places-api",
-	}, http.StatusCreated, nil)
+	})
 }
 
 func releasesOf(t *testing.T, c *integration.Client, service string) []release {

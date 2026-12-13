@@ -112,12 +112,12 @@ func (s *store) sorted(keep func(entities.Release) bool) []entities.Release {
 	return result
 }
 
-var api = entities.ServiceRef{ID: "s1", Slug: "api", OwnerTeamID: "t1", GitHubRepo: "o/api", ImageRepository: "docker.io/o/api", BuildWorkflow: "platform-build.yml", AutoBuild: true}
-var web = entities.ServiceRef{ID: "s2", Slug: "web", OwnerTeamID: "t1", GitHubRepo: "o/api", ImageRepository: "docker.io/o/web", BuildWorkflow: "platform-build.yml"}
-var worker = entities.ServiceRef{ID: "s4", Slug: "worker", OwnerTeamID: "t1", GitHubRepo: "o/api", ImageRepository: "docker.io/o/api", BuildWorkflow: "platform-build.yml", AutoBuild: true}
-var bare = entities.ServiceRef{ID: "s3", Slug: "bare", OwnerTeamID: "t1", BuildWorkflow: "platform-build.yml"}
+var api = entities.ServiceRef{ID: "s1", Slug: "api", GitHubRepo: "o/api", ImageRepository: "docker.io/o/api", BuildWorkflow: "platform-build.yml", AutoBuild: true}
+var web = entities.ServiceRef{ID: "s2", Slug: "web", GitHubRepo: "o/api", ImageRepository: "docker.io/o/web", BuildWorkflow: "platform-build.yml"}
+var worker = entities.ServiceRef{ID: "s4", Slug: "worker", GitHubRepo: "o/api", ImageRepository: "docker.io/o/api", BuildWorkflow: "platform-build.yml", AutoBuild: true}
+var bare = entities.ServiceRef{ID: "s3", Slug: "bare", BuildWorkflow: "platform-build.yml"}
 var retired = entities.ServiceRef{
-	ID: "s5", Slug: "retired", OwnerTeamID: "t1", GitHubRepo: "o/retired", ImageRepository: "docker.io/o/retired",
+	ID: "s5", Slug: "retired", GitHubRepo: "o/retired", ImageRepository: "docker.io/o/retired",
 	BuildWorkflow: "platform-build.yml", AutoBuild: true, Decommissioning: true,
 }
 
@@ -198,5 +198,5 @@ func newFixture(t *testing.T, deny bool) fixture {
 	return f
 }
 
-var ana = actor.Actor{UserID: "ana", Teams: []string{"t1"}, Login: "ana"}
+var ana = actor.Actor{UserID: "ana", Services: []string{"s1", "s2", "s3", "s4", "s5"}, Login: "ana"}
 var errBoom = errors.New("422 workflow not found")

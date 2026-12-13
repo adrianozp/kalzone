@@ -7,7 +7,6 @@ import (
 	"github.com/gin-gonic/gin"
 	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
 	deploy "github.com/klzn-labs/kalzone/app/deploy/entities"
-	team "github.com/klzn-labs/kalzone/app/team/entities"
 	"github.com/klzn-labs/kalzone/app/web"
 	"github.com/klzn-labs/kalzone/internal/httpserver"
 	"github.com/klzn-labs/kalzone/internal/requestctx"
@@ -21,33 +20,20 @@ type Services interface {
 	Create(ctx context.Context, a actor.Actor, n catalog.NewService) (catalog.Service, error)
 }
 
-type Teams interface {
-	List(ctx context.Context) ([]team.Team, error)
-	ListFor(ctx context.Context, a actor.Actor) ([]team.Team, error)
-}
-
 type Platform interface {
 	Component(ctx context.Context, name string) (deploy.PlatformComponent, error)
 }
 
 type listData struct {
-	Rows       []Row
-	Teams      []TeamOption
-	TeamsLabel string
-	Sorts      []SortOption
-	View       View
-	Platform   *deploy.PlatformComponent
-	Prod       catalog.Environment
-	Catalog    int
-	Total      int
-	Broken     int
-	Deploying  int
-}
-
-type newData struct {
-	Teams    []team.Team
-	Selected string
-	CanPick  bool
+	Rows      []Row
+	Sorts     []SortOption
+	View      View
+	Platform  *deploy.PlatformComponent
+	Prod      catalog.Environment
+	Catalog   int
+	Total     int
+	Broken    int
+	Deploying int
 }
 
 type ServicesHandler struct {
@@ -55,13 +41,12 @@ type ServicesHandler struct {
 	views    web.Views
 	statuses web.Statuses
 	services Services
-	teams    Teams
 	platform Platform
 	secure   bool
 }
 
-func NewServicesHandler(cfg config.Config, renderer *web.Renderer, views web.Views, statuses web.Statuses, services Services, teams Teams, platform Platform) ServicesHandler {
-	return ServicesHandler{renderer: renderer, views: views, statuses: statuses, services: services, teams: teams, platform: platform, secure: cfg.SecureCookies()}
+func NewServicesHandler(cfg config.Config, renderer *web.Renderer, views web.Views, statuses web.Statuses, services Services, platform Platform) ServicesHandler {
+	return ServicesHandler{renderer: renderer, views: views, statuses: statuses, services: services, platform: platform, secure: cfg.SecureCookies()}
 }
 
 func (h ServicesHandler) List(c *gin.Context) {
@@ -79,12 +64,7 @@ func (h ServicesHandler) List(c *gin.Context) {
 }
 
 func (h ServicesHandler) saveView(c *gin.Context) {
-	teams, err := h.teams.ListFor(c.Request.Context(), requestctx.ActorFrom(c))
-	if err != nil {
-		web.ErrorPage(c, h.renderer, err)
-		return
-	}
-	v := submittedView(c.Query("sort"), c.QueryArray("team"), teams)
+	v := newView(c.Query("sort"))
 	c.SetSameSite(http.SameSiteLaxMode)
 	c.SetCookie(viewCookie, v.Encode(), viewMaxAge, "/services", "", h.secure, true)
 	c.Redirect(http.StatusSeeOther, "/services")
@@ -99,10 +79,9 @@ func (h ServicesHandler) list(ctx context.Context, a actor.Actor, v View) (listD
 	if err != nil {
 		return listData{}, err
 	}
-	teams, err := h.teams.ListFor(ctx, a)
+	roles, err := h.views.MyRoles(ctx, a.UserID)
 	d.View, d.Sorts, d.Catalog = v, sortOptions, len(statuses)
-	d.Teams = teamOptions(teams, statuses, v)
-	d.TeamsLabel, d.Rows = teamsLabel(d.Teams), rows(d.Teams, statuses, v.Sort)
+	d.Rows = rows(statuses, roles, v.Sort)
 	d.Total = len(d.Rows)
 	d.Broken, d.Deploying = counts(d.Rows)
 	return d, err
@@ -125,7 +104,7 @@ func (h ServicesHandler) catalog(ctx context.Context, a actor.Actor) (listData, 
 func visible(a actor.Actor, all []catalog.Service) []catalog.Service {
 	shown := []catalog.Service{}
 	for _, s := range all {
-		if a.Sees(s.OwnerTeamID) {
+		if a.Sees(s.ID) {
 			shown = append(shown, s)
 		}
 	}
@@ -160,32 +139,13 @@ func (h ServicesHandler) controlPlane(ctx context.Context, a actor.Actor) (*depl
 }
 
 func (h ServicesHandler) New(c *gin.Context) {
-	a := requestctx.ActorFrom(c)
-	teams, err := h.selectableTeams(c.Request.Context(), a)
-	if err != nil {
-		web.ErrorPage(c, h.renderer, err)
-		return
-	}
-	d := newData{Teams: teams, Selected: c.Query("team"), CanPick: len(teams) > 0}
-	h.renderer.Render(c, http.StatusOK, "service_new", web.Page{Title: "New service", Nav: "services", Data: d})
-}
-
-func (h ServicesHandler) selectableTeams(ctx context.Context, a actor.Actor) ([]team.Team, error) {
-	if a.Admin {
-		return h.teams.List(ctx)
-	}
-	mine, err := h.views.MyTeams(ctx, a.UserID)
-	teams := make([]team.Team, 0, len(mine))
-	for _, t := range mine {
-		teams = append(teams, t.Team)
-	}
-	return teams, err
+	h.renderer.Render(c, http.StatusOK, "service_new", web.Page{Title: "New service", Nav: "services"})
 }
 
 func (h ServicesHandler) Create(c *gin.Context) {
 	service, err := h.services.Create(c.Request.Context(), requestctx.ActorFrom(c), catalog.NewService{
 		Slug: c.PostForm("slug"), Name: c.PostForm("name"), Description: c.PostForm("description"),
-		OwnerTeam: c.PostForm("team"), GitHubRepo: c.PostForm("github_repo"), ImageRepository: c.PostForm("image_repository"),
+		GitHubRepo: c.PostForm("github_repo"), ImageRepository: c.PostForm("image_repository"),
 	})
 	if err != nil {
 		web.Fail(c, err)

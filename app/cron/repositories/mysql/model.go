@@ -10,7 +10,6 @@ type cronModel struct {
 	ID          string `gorm:"primaryKey"`
 	Name        string
 	Environment string
-	TeamID      string
 	ServiceID   string
 	Schedule    string
 	Path        string
@@ -50,7 +49,7 @@ func (commandModel) TableName() string { return "cron_commands" }
 
 func fromCron(c entities.Cron) cronModel {
 	return cronModel{
-		ID: c.ID, Name: c.Name, Environment: c.Environment, TeamID: c.TeamID, ServiceID: c.ServiceID,
+		ID: c.ID, Name: c.Name, Environment: c.Environment, ServiceID: c.ServiceID,
 		Schedule: c.Schedule, Path: c.Path, Payload: c.Payload, TimeoutMS: c.Timeout.Milliseconds(),
 		Paused: c.Paused, CreatedAt: c.CreatedAt, UpdatedAt: c.UpdatedAt,
 	}
@@ -58,7 +57,7 @@ func fromCron(c entities.Cron) cronModel {
 
 func (m cronModel) toEntity() entities.Cron {
 	return entities.Cron{
-		ID: m.ID, Name: m.Name, Environment: m.Environment, TeamID: m.TeamID, ServiceID: m.ServiceID,
+		ID: m.ID, Name: m.Name, Environment: m.Environment, ServiceID: m.ServiceID,
 		Schedule: m.Schedule, Path: m.Path, Payload: m.Payload, Timeout: time.Duration(m.TimeoutMS) * time.Millisecond,
 		Paused: m.Paused, CreatedAt: m.CreatedAt, UpdatedAt: m.UpdatedAt,
 	}

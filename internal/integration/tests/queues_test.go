@@ -24,9 +24,9 @@ type queueDTO struct {
 func setupQueue(t *testing.T) (*integration.Suite, people) {
 	t.Helper()
 	s, p := setupPlaces(t)
-	p.bob.MustJSON(t, http.MethodPost, "/api/v1/services", map[string]string{
-		"slug": "places-worker", "name": "Places worker", "owner_team": "places", "image_repository": "docker.io/adrianozdp/places-api",
-	}, http.StatusCreated, nil)
+	placesService(t, p, map[string]string{
+		"slug": "places-worker", "name": "Places worker", "image_repository": "docker.io/adrianozdp/places-api",
+	})
 	return s, p
 }
 

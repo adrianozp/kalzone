@@ -13,7 +13,7 @@ import (
 const publisherRemoved = "publisher removed: the service was deleted"
 
 func (u QueuesUsecase) Detach(ctx context.Context, a actor.Actor, serviceID string) error {
-	all, err := u.store.List(ctx, "", "")
+	all, err := u.store.List(ctx, "")
 	if err != nil {
 		return err
 	}

@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-var outsider = actor.Actor{UserID: "zed", Token: actor.Token{ID: "k1", TeamIDs: []string{"t9"}}}
+var outsider = actor.Actor{UserID: "zed", Token: actor.Token{ID: "k1"}}
 
 func logged(store *fakestore.Store, status entities.Status, count int) entities.Deployment {
 	d := entities.Deployment{ID: "d1", ServiceID: fakestore.API.ID, Environment: "dev", Status: status, CreatedAt: time.Now()}

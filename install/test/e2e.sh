@@ -166,7 +166,7 @@ check_run_link() {
 check_deploy() {
   local release deployment
   api POST /services application/json \
-    '{"slug":"whoami","name":"whoami","owner_team":"default","image_repository":"traefik/whoami"}' >/dev/null
+    '{"slug":"whoami","name":"whoami","image_repository":"traefik/whoami"}' >/dev/null
   api PATCH /config/whoami/dev application/merge-patch+json \
     "{\"spec\":{\"host\":\"$APP\",\"port\":80,\"health_path\":\"/\"}}" >/dev/null
   release="$(api POST /releases/registrations application/json '{"service":"whoami","tag":"v1.10"}' | jq -er .id)"

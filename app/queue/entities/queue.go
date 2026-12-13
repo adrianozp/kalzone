@@ -33,7 +33,6 @@ type Queue struct {
 	ID          string
 	Name        string
 	Environment string
-	TeamID      string
 	ConsumerID  string
 	Version     int
 	Settings    Settings

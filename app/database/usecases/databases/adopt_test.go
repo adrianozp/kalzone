@@ -15,7 +15,7 @@ import (
 
 func ordersDraft() databases.AdoptDraft {
 	return databases.AdoptDraft{
-		Schema: "orders", Name: "orders", Environment: "prod", Team: "orders",
+		Schema: "orders", Name: "orders", Environment: "prod",
 		MaxConnections: 30, Services: []string{"api", "worker", "importer"},
 	}
 }
@@ -58,7 +58,6 @@ func Test_Adopt_RecordsAndAttaches(t *testing.T) {
 	require.Equal(t, "orders", db.Schema)
 	require.Equal(t, "kz_orders", db.Username)
 	require.Equal(t, 30, db.MaxConnections)
-	require.Equal(t, "t-orders", db.TeamID)
 	require.Equal(t, db, f.store.databases[db.ID])
 	attachments, _ := f.store.Attachments(ctx, db.ID)
 	require.Len(t, attachments, 3)

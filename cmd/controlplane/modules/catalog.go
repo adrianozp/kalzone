@@ -1,16 +1,16 @@
 package modules
 
 import (
+	accessRoles "github.com/klzn-labs/kalzone/app/access/repositories/mysql"
 	requests "github.com/klzn-labs/kalzone/app/approvals/usecases/requests"
 	"github.com/klzn-labs/kalzone/app/authz"
 	environmentsHandler "github.com/klzn-labs/kalzone/app/catalog/handlers/environments"
 	servicesHandler "github.com/klzn-labs/kalzone/app/catalog/handlers/services"
+	catalogAccess "github.com/klzn-labs/kalzone/app/catalog/repositories/access"
 	"github.com/klzn-labs/kalzone/app/catalog/repositories/mysql"
-	"github.com/klzn-labs/kalzone/app/catalog/repositories/teams"
 	"github.com/klzn-labs/kalzone/app/catalog/repositories/teardown"
 	"github.com/klzn-labs/kalzone/app/catalog/usecases/decommission"
 	"github.com/klzn-labs/kalzone/app/catalog/usecases/environments"
-	"github.com/klzn-labs/kalzone/app/catalog/usecases/ownership"
 	"github.com/klzn-labs/kalzone/app/catalog/usecases/services"
 	"github.com/klzn-labs/kalzone/app/cron/usecases/crons"
 	"github.com/klzn-labs/kalzone/app/database/usecases/databases"
@@ -18,7 +18,6 @@ import (
 	"github.com/klzn-labs/kalzone/app/observe/usecases/dashboards"
 	queues "github.com/klzn-labs/kalzone/app/queue/usecases/queues"
 	"github.com/klzn-labs/kalzone/app/release/usecases/releases"
-	teamsUsecase "github.com/klzn-labs/kalzone/app/team/usecases/teams"
 	"github.com/klzn-labs/kalzone/internal/eventbus"
 	"go.uber.org/fx"
 )
@@ -26,8 +25,8 @@ import (
 func Catalog() fx.Option {
 	return fx.Options(
 		fx.Provide(
-			mysql.NewServiceRepository, mysql.NewEnvironmentRepository, teams.NewLookup,
-			services.NewServicesUsecase, environments.NewEnvironmentsUsecase, ownership.NewOwnershipUsecase,
+			mysql.NewServiceRepository, mysql.NewEnvironmentRepository, catalogAccess.NewOwners,
+			services.NewServicesUsecase, environments.NewEnvironmentsUsecase,
 			servicesHandler.NewServicesHandler, environmentsHandler.NewEnvironmentsHandler,
 		),
 		catalogInjections(),
@@ -60,9 +59,8 @@ func catalogInjections() fx.Option {
 	return fx.Provide(
 		func(r mysql.ServiceRepository) services.ServiceStore { return r },
 		func(r mysql.EnvironmentRepository) environments.EnvironmentStore { return r },
-		func(r mysql.ServiceRepository) ownership.ServiceCounter { return r },
-		func(u teamsUsecase.TeamsUsecase) teams.TeamFinder { return u },
-		func(l teams.Lookup) services.TeamLookup { return l },
+		func(r accessRoles.RoleRepository) catalogAccess.RolePutter { return r },
+		func(o catalogAccess.Owners) services.Owners { return o },
 		func(p authz.Policy) services.Authorizer { return p },
 		func(b *eventbus.Bus) services.Publisher { return b },
 		func(u services.ServicesUsecase) servicesHandler.Services { return u },

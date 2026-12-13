@@ -13,7 +13,6 @@ import (
 	"github.com/klzn-labs/kalzone/app/database/repositories/provisioner"
 	"github.com/klzn-labs/kalzone/app/database/usecases/databases"
 	"github.com/klzn-labs/kalzone/app/deploy/repositories/mysql"
-	"github.com/klzn-labs/kalzone/app/team/usecases/teams"
 	"github.com/klzn-labs/kalzone/internal/eventbus"
 	"github.com/klzn-labs/kalzone/internal/secretbox"
 	"github.com/klzn-labs/kalzone/pkg/config"
@@ -35,7 +34,6 @@ func Database() fx.Option {
 func databaseAdapterInjections() fx.Option {
 	return fx.Provide(
 		func(u services.ServicesUsecase) databaseCatalog.ServiceFinder { return u },
-		func(u teams.TeamsUsecase) databaseCatalog.TeamFinder { return u },
 		func(u environments.EnvironmentsUsecase) databaseCatalog.ProtectionReader { return u },
 		func(r mysql.DeploymentRepository) databaseDeploy.Deployments { return r },
 	)

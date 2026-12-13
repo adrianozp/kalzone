@@ -52,7 +52,6 @@ func secretFiles(sec install.Secrets) map[string]string {
 		"grafana_jwt_key":        sec.GrafanaJWTKey,
 		"agent_token":            sec.AgentToken,
 		"queues_token":           sec.QueuesToken,
-		"telemetry_key":          sec.TelemetryKey,
 		"telemetry_all_token":    sec.TelemetryAllToken,
 	}
 }
@@ -92,7 +91,7 @@ func requireTokenShapes(t *testing.T, sec install.Secrets) {
 	t.Helper()
 	for _, token := range []string{
 		sec.MySQLRoot, sec.PlatformDB, sec.Provisioner, sec.Exporter, sec.NATS,
-		sec.GrafanaAdmin, sec.AgentToken, sec.QueuesToken, sec.TelemetryKey, sec.TelemetryAllToken,
+		sec.GrafanaAdmin, sec.AgentToken, sec.QueuesToken, sec.TelemetryAllToken,
 	} {
 		require.Regexp(t, urlSafeToken, token)
 	}
@@ -114,14 +113,14 @@ func Test_EnsureSecrets_GeneratesEveryOneOnAnEmptyDirectory(t *testing.T) {
 	requireMode(t, dir, 0o700)
 	entries, err := os.ReadDir(dir)
 	require.NoError(t, err)
-	require.Len(t, entries, 12)
+	require.Len(t, entries, 11)
 	distinct := map[string]bool{}
 	for name, value := range secretFiles(sec) {
 		requireMode(t, filepath.Join(dir, name), 0o600)
 		require.Equal(t, value, read(t, dir, name), name)
 		distinct[value] = true
 	}
-	require.Len(t, distinct, 12)
+	require.Len(t, distinct, 11)
 	requireTokenShapes(t, sec)
 	requireUsableKeys(t, sec)
 }

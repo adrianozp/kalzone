@@ -105,7 +105,7 @@ func issueTwoResets(t *testing.T, f *peopleFixture) (string, string) {
 
 func Test_UseResetRefusesInviteLinks(t *testing.T) {
 	f := newPeopleFixture(passwordConfig())
-	created := invite(t, f, admin, "places", "member")
+	created := invite(t, f, admin, "places", "dev")
 	require.Equal(t, errGone, f.people.UseReset(ctx, tokenOf(t, created.URL), newPassword, newPassword, ip))
 	require.Empty(t, f.store.resets)
 }
@@ -151,8 +151,8 @@ func Test_AuditEventsCarryNoSecrets(t *testing.T) {
 
 func performAuditedActions(t *testing.T, f *peopleFixture) []string {
 	t.Helper()
-	kept := invite(t, f, maintainer, "places", "member")
-	dropped := invite(t, f, maintainer, "places", "member")
+	kept := invite(t, f, maintainer, "places", "dev")
+	dropped := invite(t, f, maintainer, "places", "dev")
 	require.NoError(t, f.invites.Revoke(ctx, maintainer, "places", dropped.Link.ID))
 	_, err := f.invites.Accept(ctx, tokenOf(t, kept.URL), "bea", password, password, false)
 	require.NoError(t, err)

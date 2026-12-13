@@ -18,18 +18,18 @@ func (u QueuesUsecase) GetFor(ctx context.Context, a actor.Actor, environment, n
 	if err != nil {
 		return entities.Queue{}, err
 	}
-	if !a.Sees(q.TeamID) {
+	if !a.Sees(q.ConsumerID) {
 		return entities.Queue{}, errNotVisible
 	}
 	return q, nil
 }
 
-func (u QueuesUsecase) ListFor(ctx context.Context, a actor.Actor, environment, teamSlug string) ([]entities.Queue, error) {
-	list, err := u.List(ctx, environment, teamSlug)
+func (u QueuesUsecase) ListFor(ctx context.Context, a actor.Actor, environment string) ([]entities.Queue, error) {
+	list, err := u.List(ctx, environment)
 	if err != nil {
 		return nil, err
 	}
-	return slices.DeleteFunc(list, func(q entities.Queue) bool { return !a.Sees(q.TeamID) }), nil
+	return slices.DeleteFunc(list, func(q entities.Queue) bool { return !a.Sees(q.ConsumerID) }), nil
 }
 
 func (u QueuesUsecase) VersionPageFor(ctx context.Context, a actor.Actor, environment, name string, p page.Request) (page.Page[entities.Version], error) {

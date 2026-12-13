@@ -10,7 +10,6 @@ import (
 	"github.com/klzn-labs/kalzone/app/envconfig/repositories/mysql"
 	"github.com/klzn-labs/kalzone/app/envconfig/usecases/configs"
 	"github.com/klzn-labs/kalzone/app/envconfig/usecases/search"
-	"github.com/klzn-labs/kalzone/app/team/usecases/teams"
 	"github.com/klzn-labs/kalzone/internal/eventbus"
 	"github.com/klzn-labs/kalzone/internal/secretbox"
 	"go.uber.org/fx"
@@ -46,7 +45,6 @@ func searchInjections() fx.Option {
 	return fx.Provide(
 		func(r mysql.ConfigRepository) search.Store { return r },
 		func(u services.ServicesUsecase) catalog.ServiceLister { return u },
-		func(u teams.TeamsUsecase) catalog.TeamFinder { return u },
 		func(d catalog.Directory) search.Directory { return d },
 		func(l catalog.Lookup) search.EnvironmentLookup { return l },
 		func(u search.SearchUsecase) searchHandler.Search { return u },

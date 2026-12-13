@@ -24,7 +24,7 @@ type AccountLink struct {
 	ID             string
 	Kind           LinkKind
 	TokenHash      string
-	TeamID         string
+	ServiceID      string
 	Role           string
 	UserID         string
 	CreatedBy      string

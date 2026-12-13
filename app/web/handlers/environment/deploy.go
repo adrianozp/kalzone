@@ -54,7 +54,7 @@ func (h EnvironmentHandler) deployView(ctx context.Context, a actor.Actor, d dat
 	if v.Releases, err = h.builtReleases(ctx, d.Service.Slug); err != nil {
 		return DeployView{}, err
 	}
-	v.CanDeploy = h.views.Can(ctx, a, authz.Deploy, authz.Resource{TeamID: d.Service.OwnerTeamID, Environment: d.Env.Slug})
+	v.CanDeploy = h.views.Can(ctx, a, authz.Deploy, authz.Resource{ServiceID: d.Service.ID, Environment: d.Env.Slug})
 	v.ConfigBehind = v.HasLive && v.Live.ConfigRevision != d.Revision.Number
 	if d.Env.Protected {
 		v.PromoteFrom, v.PromoteLive, err = h.promotionSource(ctx, d.Service.Slug)

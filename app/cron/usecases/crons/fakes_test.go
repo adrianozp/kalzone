@@ -16,7 +16,7 @@ import (
 
 var ctx = context.Background()
 
-var ana = actor.Actor{UserID: "u-ana", Teams: []string{"t-orders"}, Login: "ana"}
+var ana = actor.Actor{UserID: "u-ana", Services: []string{"s-worker", "s-leaving"}, Login: "ana"}
 
 type store struct {
 	crons    map[string]entities.Cron
@@ -57,7 +57,7 @@ func (s *store) Get(_ context.Context, env, name string) (entities.Cron, error) 
 	return c, nil
 }
 
-func (s *store) List(_ context.Context, env, _ string) ([]entities.Cron, error) {
+func (s *store) List(_ context.Context, env string) ([]entities.Cron, error) {
 	result := []entities.Cron{}
 	for _, c := range s.crons {
 		if env == "" || c.Environment == env {
@@ -102,8 +102,8 @@ func (s *store) Runs(_ context.Context, cronID string, limit int) ([]entities.Ru
 }
 
 var services = map[string]crons.ServiceRef{
-	"worker":  {ID: "s-worker", Slug: "worker", OwnerTeamID: "t-orders"},
-	"leaving": {ID: "s-leaving", Slug: "leaving", OwnerTeamID: "t-orders", Decommissioning: true},
+	"worker":  {ID: "s-worker", Slug: "worker"},
+	"leaving": {ID: "s-leaving", Slug: "leaving", Decommissioning: true},
 }
 
 type catalog struct{}
@@ -130,10 +130,6 @@ func (catalog) EnvironmentExists(_ context.Context, slug string) error {
 		return nil
 	}
 	return apperror.NotFound("environment not found")
-}
-
-func (catalog) FindTeam(_ context.Context, slug string) (string, error) {
-	return "t-" + slug, nil
 }
 
 type policy struct {

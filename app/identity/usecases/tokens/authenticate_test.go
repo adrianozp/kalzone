@@ -22,12 +22,12 @@ func Test_Authenticate_ReturnsTheOwnerAndToken(t *testing.T) {
 	require.Equal(t, "u-ana", a.UserID)
 	require.Equal(t, issued.Token.ID, a.Token.ID)
 	require.True(t, a.ViaToken())
-	require.Equal(t, []string{"t1"}, a.Teams)
+	require.Equal(t, []string{"s1"}, a.Services)
 }
 
 func Test_Authenticate_ReportsInvalidExpiredAndRevoked(t *testing.T) {
 	f := newFixture()
-	expiring, _ := f.usecase.Create(ctx, ana, entities.TokenDraft{Name: "short", Scopes: []string{"read"}, Teams: []string{"places"}, ExpiresInDays: 1})
+	expiring, _ := f.usecase.Create(ctx, ana, entities.TokenDraft{Name: "short", Scopes: []string{"read"}, ExpiresInDays: 1})
 	revoked, _ := f.usecase.Create(ctx, ana, draftOf("read"))
 	require.NoError(t, f.usecase.Revoke(ctx, ana, revoked.Token.ID))
 
@@ -62,7 +62,7 @@ func Test_Authenticate_TouchesAtMostOncePerMinute(t *testing.T) {
 func Test_ActorOf_RebuildsTheTokensActorWhileItIsValid(t *testing.T) {
 	f := newFixture()
 	issued, _ := f.usecase.Create(ctx, ana, draftOf("deploy", "protected"))
-	revoked, _ := f.usecase.Create(ctx, ana, lasting(1, entities.TokenDraft{Name: "gone", Scopes: []string{"read"}, Teams: []string{"places"}}))
+	revoked, _ := f.usecase.Create(ctx, ana, lasting(1, entities.TokenDraft{Name: "gone", Scopes: []string{"read"}}))
 	require.NoError(t, f.usecase.Revoke(ctx, ana, revoked.Token.ID))
 
 	a, err := f.usecase.ActorOf(ctx, issued.Token.ID)

@@ -11,21 +11,21 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func invite(t *testing.T, f *peopleFixture, a actor.Actor, team, role string) accounts.Invite {
+func invite(t *testing.T, f *peopleFixture, a actor.Actor, service, role string) accounts.Invite {
 	t.Helper()
-	created, err := f.invites.Create(ctx, a, team, role)
+	created, err := f.invites.Create(ctx, a, service, role)
 	require.NoError(t, err)
 	return created
 }
 
-func Test_MaintainerInvitesToOwnTeamOnly(t *testing.T) {
+func Test_MaintainerInvitesToOwnServiceOnly(t *testing.T) {
 	f := newPeopleFixture(passwordConfig())
-	invite(t, f, maintainer, "places", "member")
-	invite(t, f, admin, "reviews", "member")
+	invite(t, f, maintainer, "places", "dev")
+	invite(t, f, admin, "reviews", "dev")
 
-	_, err := f.invites.Create(ctx, maintainer, "reviews", "member")
+	_, err := f.invites.Create(ctx, maintainer, "reviews", "dev")
 	require.ErrorIs(t, err, apperror.Forbidden(""))
-	_, err = f.invites.Create(ctx, member, "places", "member")
+	_, err = f.invites.Create(ctx, member, "places", "dev")
 	require.ErrorIs(t, err, apperror.Forbidden(""))
 	_, err = f.invites.List(ctx, member, "places")
 	require.ErrorIs(t, err, apperror.Forbidden(""))
@@ -36,10 +36,10 @@ func Test_MaintainerInvitesToOwnTeamOnly(t *testing.T) {
 	listed, err := f.invites.List(ctx, maintainer, "places")
 	require.NoError(t, err)
 	require.Len(t, listed, 1)
-	require.Equal(t, "t-places", listed[0].TeamID)
+	require.Equal(t, "s-places", listed[0].ServiceID)
 }
 
-func Test_InviteFixesTeamAndRole(t *testing.T) {
+func Test_InviteFixesServiceAndRole(t *testing.T) {
 	f := newPeopleFixture(passwordConfig())
 	created := invite(t, f, maintainer, "places", "maintainer")
 	requireMaintainerInvite(t, created)
@@ -57,7 +57,7 @@ func requireMaintainerInvite(t *testing.T, created accounts.Invite) {
 	t.Helper()
 	link := created.Link
 	require.Equal(t, entities.LinkInvite, link.Kind)
-	require.Equal(t, "t-places", link.TeamID)
+	require.Equal(t, "s-places", link.ServiceID)
 	require.Equal(t, "maintainer", link.Role)
 	require.Equal(t, "u-maint", link.CreatedBy)
 	require.Equal(t, now.Add(7*24*time.Hour), link.ExpiresAt)
@@ -69,7 +69,7 @@ func requireAcceptedAsMaintainer(t *testing.T, f *peopleFixture, link entities.A
 	require.Len(t, f.store.accepted, 1)
 	got := f.store.accepted[0]
 	require.Equal(t, link.ID, got.link.ID)
-	require.Equal(t, "t-places", got.link.TeamID)
+	require.Equal(t, "s-places", got.link.ServiceID)
 	require.Equal(t, "maintainer", got.link.Role)
 	require.Equal(t, "bea", got.user.Login)
 	require.False(t, got.user.Admin)
@@ -93,7 +93,7 @@ func Test_InviteRefusesAnUnknownRole(t *testing.T) {
 func Test_AcceptRefusesSignedInPeopleAndOtherLinks(t *testing.T) {
 	f := newPeopleFixture(passwordConfig())
 	f.users["ana"] = entities.User{ID: "u-ana", Login: "ana", PasswordHash: "h"}
-	created := invite(t, f, admin, "places", "member")
+	created := invite(t, f, admin, "places", "dev")
 	_, err := f.invites.Accept(ctx, tokenOf(t, created.URL), "bea", password, password, true)
 	require.ErrorIs(t, err, apperror.Conflict(""))
 	require.EqualError(t, err, "Sign out to accept this invite")
@@ -109,10 +109,10 @@ func Test_AcceptRefusesSignedInPeopleAndOtherLinks(t *testing.T) {
 	require.Empty(t, f.sessions.created)
 }
 
-func Test_RevokeOnlyTheTeamsOwnInvites(t *testing.T) {
+func Test_RevokeOnlyTheServicesOwnInvites(t *testing.T) {
 	f := newPeopleFixture(passwordConfig())
-	mine := invite(t, f, maintainer, "places", "member")
-	theirs := invite(t, f, admin, "reviews", "member")
+	mine := invite(t, f, maintainer, "places", "dev")
+	theirs := invite(t, f, admin, "reviews", "dev")
 
 	err := f.invites.Revoke(ctx, maintainer, "places", theirs.Link.ID)
 	require.ErrorIs(t, err, apperror.NotFound(""))
@@ -133,7 +133,7 @@ func Test_GitHubModeRefusesInvitesAndResets(t *testing.T) {
 	f.users["ana"] = entities.User{ID: "u-ana", Login: "ana", PasswordHash: "h"}
 	f.users["bob"] = entities.User{ID: "u-bob", Login: "bob", GitHubID: 9}
 	f.users["admin"] = entities.User{ID: "u-admin", Login: "admin", Admin: true, GitHubID: 1}
-	_, createErr := f.invites.Create(ctx, admin, "places", "member")
+	_, createErr := f.invites.Create(ctx, admin, "places", "dev")
 	_, listErr := f.invites.List(ctx, admin, "places")
 	_, acceptErr := f.invites.Accept(ctx, "any", "bea", password, password, false)
 	_, issueErr := f.people.IssueReset(ctx, admin, "ana")

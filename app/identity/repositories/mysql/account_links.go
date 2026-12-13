@@ -16,7 +16,7 @@ type accountLink struct {
 	ID           string `gorm:"primaryKey"`
 	Kind         string
 	TokenHash    string
-	TeamID       *string
+	ServiceID    *string
 	Role         *string
 	UserID       *string
 	CreatedBy    *string
@@ -32,7 +32,7 @@ func (accountLink) TableName() string { return "account_links" }
 func (l accountLink) toEntity() entities.AccountLink {
 	return entities.AccountLink{
 		ID: l.ID, Kind: entities.LinkKind(l.Kind), TokenHash: l.TokenHash,
-		TeamID: stringValue(l.TeamID), Role: stringValue(l.Role), UserID: stringValue(l.UserID), CreatedBy: stringValue(l.CreatedBy),
+		ServiceID: stringValue(l.ServiceID), Role: stringValue(l.Role), UserID: stringValue(l.UserID), CreatedBy: stringValue(l.CreatedBy),
 		CreatedByLogin: stringValue(l.CreatorLogin), CreatedAt: l.CreatedAt, ExpiresAt: l.ExpiresAt, UsedAt: l.UsedAt, RevokedAt: l.RevokedAt,
 	}
 }
@@ -40,7 +40,7 @@ func (l accountLink) toEntity() entities.AccountLink {
 func fromAccountLink(l entities.AccountLink) accountLink {
 	return accountLink{
 		ID: l.ID, Kind: string(l.Kind), TokenHash: l.TokenHash,
-		TeamID: stringPointer(l.TeamID), Role: stringPointer(l.Role), UserID: stringPointer(l.UserID), CreatedBy: stringPointer(l.CreatedBy),
+		ServiceID: stringPointer(l.ServiceID), Role: stringPointer(l.Role), UserID: stringPointer(l.UserID), CreatedBy: stringPointer(l.CreatedBy),
 		CreatedAt: l.CreatedAt, ExpiresAt: l.ExpiresAt, UsedAt: l.UsedAt, RevokedAt: l.RevokedAt,
 	}
 }
@@ -80,12 +80,12 @@ func (r AccountLinkRepository) RevokeUnusedFor(ctx context.Context, kind entitie
 		Update("revoked_at", at).Error
 }
 
-func (r AccountLinkRepository) ListInvites(ctx context.Context, teamID string, now time.Time) ([]entities.AccountLink, error) {
+func (r AccountLinkRepository) ListInvites(ctx context.Context, serviceID string, now time.Time) ([]entities.AccountLink, error) {
 	var models []accountLink
 	err := r.db.WithContext(ctx).
 		Select("account_links.*, users.login AS creator_login").
 		Joins("LEFT JOIN users ON users.id = account_links.created_by").
-		Where("account_links.kind = ? AND account_links.team_id = ? AND account_links.used_at IS NULL AND account_links.revoked_at IS NULL AND account_links.expires_at > ?", string(entities.LinkInvite), teamID, now).
+		Where("account_links.kind = ? AND account_links.service_id = ? AND account_links.used_at IS NULL AND account_links.revoked_at IS NULL AND account_links.expires_at > ?", string(entities.LinkInvite), serviceID, now).
 		Order("account_links.created_at DESC, account_links.id").Find(&models).Error
 	links := make([]entities.AccountLink, 0, len(models))
 	for _, m := range models {

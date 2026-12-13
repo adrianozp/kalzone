@@ -13,7 +13,6 @@ import (
 	"github.com/klzn-labs/kalzone/app/cron/usecases/executor"
 	queueConfig "github.com/klzn-labs/kalzone/app/queue/repositories/envconfig"
 	"github.com/klzn-labs/kalzone/app/queue/usecases/credentials"
-	"github.com/klzn-labs/kalzone/app/team/usecases/teams"
 	"github.com/klzn-labs/kalzone/internal/eventbus"
 	"go.uber.org/fx"
 )
@@ -34,7 +33,6 @@ func cronAdapterInjections() fx.Option {
 	return fx.Provide(
 		func(u services.ServicesUsecase) cronCatalog.ServiceFinder { return u },
 		func(u environments.EnvironmentsUsecase) cronCatalog.EnvironmentFinder { return u },
-		func(u teams.TeamsUsecase) cronCatalog.TeamFinder { return u },
 		func(u credentials.CredentialsUsecase) signing.Credentials { return u },
 		func(l cronCatalog.Lookup) cronsHandler.ServiceNames { return l },
 	)

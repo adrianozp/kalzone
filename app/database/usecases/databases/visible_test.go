@@ -9,33 +9,36 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-var reviewsToken = actor.Actor{UserID: "u-ana", Teams: []string{"t-orders", "t-reviews"}, Token: actor.Token{ID: "tk", TeamIDs: []string{"t-reviews"}}}
+var outsider = actor.Actor{UserID: "u-zed", Login: "zed", Services: []string{"s-other"}}
 
-func Test_GetFor_HidesOtherTeams(t *testing.T) {
+func Test_GetFor_ShowsADatabaseOnlyToPeopleOfAServiceUsingIt(t *testing.T) {
 	f := newFixture(t)
 	f.created(t, shopDraft())
+	f.attached(t, "dev", "shop", "shop")
 
-	_, err := f.open().GetFor(ctx, reviewsToken, "dev", "shop")
-	require.Equal(t, apperror.CodeNotFound, apperror.CodeOf(err))
-	got, err := f.open().GetFor(ctx, ana, "dev", "shop")
+	_, hidden := f.open().GetFor(ctx, outsider, "dev", "shop")
+	f.attached(t, "dev", "shop", "other")
+	got, err := f.open().GetFor(ctx, outsider, "dev", "shop")
+
+	require.Equal(t, apperror.CodeNotFound, apperror.CodeOf(hidden))
 	require.NoError(t, err)
 	require.Equal(t, "shop", got.Name)
 }
 
-func Test_ListFor_FiltersByVisibilityAndTeam(t *testing.T) {
+func Test_ListFor_FiltersByVisibility(t *testing.T) {
 	f := newFixture(t)
 	f.created(t, shopDraft())
-	f.created(t, databases.Draft{Name: "reviews", Environment: "dev", Team: "reviews"})
+	f.created(t, databases.Draft{Name: "reviews", Environment: "dev"})
+	f.attached(t, "dev", "reviews", "other")
 
-	visible, err := f.open().ListFor(ctx, reviewsToken, "dev", "")
+	visible, err := f.open().ListFor(ctx, outsider, "dev")
 	require.NoError(t, err)
-	byTeam, err := f.open().ListFor(ctx, ana, "", "orders")
+	all, err := f.open().ListFor(ctx, ana, "")
 	require.NoError(t, err)
 
 	require.Len(t, visible, 1)
 	require.Equal(t, "reviews", visible[0].Name)
-	require.Len(t, byTeam, 1)
-	require.Equal(t, "shop", byTeam[0].Name)
+	require.Len(t, all, 2)
 }
 
 func Test_AttachmentsFor_MarksDraining(t *testing.T) {

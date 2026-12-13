@@ -14,7 +14,7 @@ func Test_RequestState_SaysWhetherTheRequestCanStillChange(t *testing.T) {
 	done := pendingRequest("c2", "k1")
 	done.Status = entities.StatusRejected
 	f.store.byID["c2"] = done
-	outsider := actor.Actor{UserID: "u-zed", Token: actor.Token{ID: "k9", TeamIDs: []string{"t9"}}}
+	outsider := actor.Actor{UserID: "u-zed", Services: []string{"s9"}, Token: actor.Token{ID: "k9"}}
 
 	status, final, err := f.usecase().RequestState(ctx, mia, "c1")
 	require.NoError(t, err)

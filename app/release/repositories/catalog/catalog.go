@@ -45,7 +45,7 @@ func (l Lookup) ServicesForRepository(ctx context.Context, repository string) ([
 
 func toRef(s catalog.Service) entities.ServiceRef {
 	return entities.ServiceRef{
-		ID: s.ID, Slug: s.Slug, OwnerTeamID: s.OwnerTeamID, GitHubRepo: s.GitHubRepo,
+		ID: s.ID, Slug: s.Slug, GitHubRepo: s.GitHubRepo,
 		ImageRepository: s.ImageRepository, BuildWorkflow: s.BuildWorkflow, AutoBuild: s.AutoBuild,
 		Decommissioning: s.Decommissioning(),
 	}

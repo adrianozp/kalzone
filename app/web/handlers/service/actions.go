@@ -28,15 +28,6 @@ func (h ServiceHandler) Update(c *gin.Context) {
 	web.Done(c, "/services/"+service.Slug, "Saved")
 }
 
-func (h ServiceHandler) Transfer(c *gin.Context) {
-	service, err := h.services.Transfer(c.Request.Context(), requestctx.ActorFrom(c), c.Param("service"), c.PostForm("team"))
-	if err != nil {
-		web.Fail(c, err)
-		return
-	}
-	web.Done(c, "/services/"+service.Slug, "Ownership moved")
-}
-
 func (h ServiceHandler) Delete(c *gin.Context) {
 	slug := c.Param("service")
 	if c.PostForm("confirm") != slug {

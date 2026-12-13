@@ -10,7 +10,6 @@ import (
 
 type listParams struct {
 	Environment string `query:"environment" description:"only queues of this environment"`
-	Team        string `query:"team" description:"only queues of this team"`
 	apispec.ListParams
 }
 

@@ -3,7 +3,6 @@ package people
 import (
 	"context"
 	"net/http"
-	"slices"
 
 	"github.com/gin-gonic/gin"
 	identity "github.com/klzn-labs/kalzone/app/identity/entities"
@@ -26,8 +25,8 @@ type People interface {
 }
 
 type Person struct {
-	User  identity.User
-	Teams []web.MyTeam
+	User     identity.User
+	Services []web.ServiceRole
 }
 
 type data struct {
@@ -73,17 +72,13 @@ func (h PeopleHandler) people(ctx context.Context, a actor.Actor) ([]Person, err
 	}
 	people := make([]Person, 0, len(users))
 	for _, u := range users {
-		teams, err := h.views.MyTeams(ctx, u.ID)
+		roles, err := h.views.RolesOf(ctx, a, u.ID)
 		if err != nil {
 			return nil, err
 		}
-		people = append(people, Person{User: u, Teams: visible(a, teams)})
+		people = append(people, Person{User: u, Services: roles})
 	}
 	return people, nil
-}
-
-func visible(a actor.Actor, teams []web.MyTeam) []web.MyTeam {
-	return slices.DeleteFunc(teams, func(t web.MyTeam) bool { return !a.Sees(t.Team.ID) })
 }
 
 func (h PeopleHandler) SetAdmin(c *gin.Context) {

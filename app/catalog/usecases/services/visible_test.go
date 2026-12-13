@@ -9,12 +9,11 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func Test_GetFor_HidesServicesOfTeamsTheTokenLacks(t *testing.T) {
-	_, _, _, usecase := setup(entities.Service{ID: "s1", Slug: "api", OwnerTeamID: "t1"})
-	agent := ana
-	agent.Token = actor.Token{ID: "tok", TeamIDs: []string{"t2"}}
+func Test_GetFor_HidesServicesThePersonHasNoRoleOn(t *testing.T) {
+	_, _, _, usecase := setup(entities.Service{ID: "s1", Slug: "api"})
+	outsider := actor.Actor{UserID: "zed", Login: "zed", Services: []string{"s2"}}
 
-	_, hidden := usecase.GetFor(ctx, agent, "api")
+	_, hidden := usecase.GetFor(ctx, outsider, "api")
 	found, err := usecase.GetFor(ctx, ana, "api")
 
 	require.ErrorIs(t, hidden, apperror.NotFound(""))

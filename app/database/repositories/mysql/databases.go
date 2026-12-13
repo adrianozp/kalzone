@@ -55,13 +55,10 @@ func (r DatabaseRepository) find(ctx context.Context, query string, args ...any)
 	return model.toEntity(), nil
 }
 
-func (r DatabaseRepository) List(ctx context.Context, environment, teamID string) ([]entities.Database, error) {
+func (r DatabaseRepository) List(ctx context.Context, environment string) ([]entities.Database, error) {
 	query := r.db.WithContext(ctx).Order("environment, name")
 	if environment != "" {
 		query = query.Where("environment = ?", environment)
-	}
-	if teamID != "" {
-		query = query.Where("team_id = ?", teamID)
 	}
 	var models []databaseModel
 	if err := query.Find(&models).Error; err != nil {

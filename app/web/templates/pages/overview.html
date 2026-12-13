@@ -10,7 +10,7 @@
 
 {{if $d.Newcomer}}
 <section class="card" aria-labelledby="newcomer-title" style="margin-bottom:16px">
-  <div class="empty"><div class="empty-icon">{{icon "users"}}</div><h3 id="newcomer-title">You're not on a team yet</h3><p>Kalzone shows the services, releases and activity of the teams you belong to. Ask a team maintainer to add you as <b class="mono">@{{$d.Login}}</b>.</p></div>
+  <div class="empty"><div class="empty-icon">{{icon "users"}}</div><h3 id="newcomer-title">You have no services yet</h3><p>Ask a service's maintainer to give <b class="mono">@{{$d.Login}}</b> a role.</p></div>
 </section>
 {{end}}
 
@@ -49,7 +49,7 @@
     </div>
     {{if $d.Lanes}}
     <div class="table-scroll"><table class="table lanes">
-      <thead><tr><th>Service</th><th>In {{$d.From.Name}}</th><th class="lane-col">Promotion</th><th>In {{$d.To.Name}}</th><th class="right">Owner</th></tr></thead>
+      <thead><tr><th>Service</th><th>In {{$d.From.Name}}</th><th class="lane-col">Promotion</th><th>In {{$d.To.Name}}</th></tr></thead>
       <tbody>{{range $d.Lanes}}{{template "lane" dict "Lane" . "To" $d.To}}{{end}}</tbody>
     </table></div>
     {{else}}<div class="empty"><div class="empty-icon">{{icon "box"}}</div><h3>No services yet</h3><p>Register a service and its releases show up here.</p><a class="btn btn-primary" href="/services/new">{{icon "plus"}}New service</a></div>{{end}}
@@ -69,7 +69,6 @@
       {{else}}<div><dt>Agent</dt><dd class="muted">None has reported yet</dd></div>{{end}}{{end}}
       <div><dt>Environments</dt><dd>{{range $i, $e := $d.Environments}}{{if $i}}, {{end}}{{$e.Name}}{{end}}{{if $d.To.Slug}}<small>{{$d.To.Name}} needs approval</small>{{end}}</dd></div>
       <div><dt>Services</dt><dd>{{$d.Services}}</dd></div>
-      <div><dt>Teams</dt><dd>{{$d.Teams}}</dd></div>
     </dl>
   </section>
 </div>
@@ -104,7 +103,6 @@
     </div>
   </td>
   <td>{{template "stage" $l.To}}</td>
-  <td class="right muted">{{$l.Team.Name}}</td>
 </tr>
 {{end}}
 

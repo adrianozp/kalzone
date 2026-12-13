@@ -28,19 +28,12 @@ func NewAccountRepository(db *gorm.DB) AccountRepository {
 	return AccountRepository{db: db}
 }
 
-func (r AccountRepository) CompleteSetup(ctx context.Context, linkID string, owner entities.User, team entities.NewTeam) error {
+func (r AccountRepository) CompleteSetup(ctx context.Context, linkID string, owner entities.User) error {
 	return r.claimed(ctx, linkID, func(tx *gorm.DB) error {
 		if err := requireNoPeople(tx); err != nil {
 			return err
 		}
-		if err := tx.Create(ptr(fromUser(owner))).Error; err != nil {
-			return mapUsernameTaken(err)
-		}
-		row := map[string]any{"id": team.ID, "slug": team.Slug, "name": team.Name, "created_at": team.CreatedAt}
-		if err := tx.Table("teams").Create(row).Error; err != nil {
-			return mapOwnerExists(err)
-		}
-		return addMembership(tx, team.ID, owner, "maintainer")
+		return mapUsernameTaken(tx.Create(ptr(fromUser(owner))).Error)
 	})
 }
 
@@ -55,13 +48,6 @@ func requireNoPeople(tx *gorm.DB) error {
 	return nil
 }
 
-func mapOwnerExists(err error) error {
-	if isDuplicate(err) {
-		return errHasOwner
-	}
-	return err
-}
-
 func countPeople(tx *gorm.DB) (int, error) {
 	var n int64
 	err := tx.Model(&user{}).Count(&n).Error
@@ -73,10 +59,13 @@ func (r AccountRepository) AcceptInvite(ctx context.Context, link entities.Accou
 		if err := tx.Create(ptr(fromUser(user))).Error; err != nil {
 			return err
 		}
-		if err := requireTeam(tx, link.TeamID); err != nil {
+		if link.ServiceID == "" {
+			return nil
+		}
+		if err := requireService(tx, link.ServiceID); err != nil {
 			return err
 		}
-		return addMembership(tx, link.TeamID, user, link.Role)
+		return addServiceRole(tx, link.ServiceID, user, link.Role)
 	})
 	return mapUsernameTaken(err)
 }
@@ -91,9 +80,9 @@ func (r AccountRepository) ResetPassword(ctx context.Context, link entities.Acco
 	})
 }
 
-func requireTeam(tx *gorm.DB, teamID string) error {
+func requireService(tx *gorm.DB, serviceID string) error {
 	var n int64
-	err := tx.Table("teams").Clauses(clause.Locking{Strength: "SHARE"}).Where("id = ?", teamID).Count(&n).Error
+	err := tx.Table("services").Clauses(clause.Locking{Strength: "SHARE"}).Where("id = ? AND deleted_at IS NULL", serviceID).Count(&n).Error
 	if err != nil {
 		return err
 	}
@@ -192,7 +181,7 @@ func activeAdmins(tx *gorm.DB) *gorm.DB {
 
 func disableSteps(userID string, at time.Time) []func(*gorm.DB) error {
 	return []func(*gorm.DB) error{
-		func(tx *gorm.DB) error { return tx.Exec("DELETE FROM memberships WHERE user_id = ?", userID).Error },
+		func(tx *gorm.DB) error { return tx.Exec("DELETE FROM service_roles WHERE user_id = ?", userID).Error },
 		func(tx *gorm.DB) error { return tx.Where("user_id = ?", userID).Delete(&session{}).Error },
 		func(tx *gorm.DB) error {
 			return tx.Model(&accessToken{}).Where("owner_id = ? AND revoked_at IS NULL", userID).Update("revoked_at", at).Error
@@ -240,7 +229,7 @@ func (r AccountRepository) claimed(ctx context.Context, linkID string, apply fun
 	})
 }
 
-func addMembership(tx *gorm.DB, teamID string, u entities.User, role string) error {
-	row := map[string]any{"team_id": teamID, "user_id": u.ID, "role": role, "created_at": u.CreatedAt}
-	return tx.Table("memberships").Create(row).Error
+func addServiceRole(tx *gorm.DB, serviceID string, u entities.User, role string) error {
+	row := map[string]any{"service_id": serviceID, "user_id": u.ID, "role": role, "created_at": u.CreatedAt}
+	return tx.Table("service_roles").Create(row).Error
 }

@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-var approvedAna = actor.Actor{UserID: "u-ana", Teams: []string{"t-orders"}, Login: "ana", Approval: actor.Approval{RequestID: "c1", ApproverLogin: "mia"}}
+var approvedAna = actor.Actor{UserID: "u-ana", Services: []string{"s-worker", "s-leaving"}, Login: "ana", Approval: actor.Approval{RequestID: "c1", ApproverLogin: "mia"}}
 
 func (f fixture) proposal(t *testing.T) crons.Proposal {
 	t.Helper()

@@ -49,12 +49,11 @@ func matchKey(m entities.Match) string {
 type searchParams struct {
 	Key         string `query:"key" required:"true" description:"the exact variable or secret name, such as LOG_LEVEL"`
 	Environment string `query:"env" description:"only this environment"`
-	Team        string `query:"team" description:"only services of this team"`
 	apispec.ListParams
 }
 
 func (h SearchHandler) Find(c *gin.Context) {
-	q := search.Query{Key: c.Query("key"), Environment: c.Query("env"), Team: c.Query("team")}
+	q := search.Query{Key: c.Query("key"), Environment: c.Query("env")}
 	load := func() ([]entities.Match, error) {
 		return h.search.Find(c.Request.Context(), requestctx.ActorFrom(c), q)
 	}

@@ -20,7 +20,6 @@ const (
 type Service struct {
 	ID              string
 	Slug            string
-	OwnerTeamID     string
 	Repository      string
 	ImageRepository string
 	BuildWorkflow   string

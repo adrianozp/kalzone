@@ -74,7 +74,7 @@ func (h UsersHandler) SetAdmin(c *gin.Context) {
 
 func RegisterUsersRoutes(api httpserver.API, h UsersHandler) {
 	api.Handle(
-		apispec.Operation{ID: "listUsers", Method: http.MethodGet, Path: "/users", Summary: "List people who share a team with you, by login",
+		apispec.Operation{ID: "listUsers", Method: http.MethodGet, Path: "/users", Summary: "List people who have a role on one of your services, by login",
 			Scope: scope.Read, Params: apispec.ListParams{}, Status: http.StatusOK, Response: apispec.Page[userDTO]{}, Handler: h.List},
 		apispec.Operation{ID: "getUser", Method: http.MethodGet, Path: "/users/:login", Summary: "Show one person",
 			Scope: scope.Read, Params: userParams{}, Status: http.StatusOK, Response: userDTO{}, Handler: h.Get},

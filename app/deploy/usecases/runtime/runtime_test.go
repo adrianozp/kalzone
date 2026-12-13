@@ -15,8 +15,8 @@ import (
 
 var (
 	ctx      = context.Background()
-	ana      = actor.Actor{UserID: "ana", Teams: []string{"t1"}, Login: "ana"}
-	outsider = actor.Actor{UserID: "zed", Token: actor.Token{ID: "k1", TeamIDs: []string{"t9"}}}
+	ana      = actor.Actor{UserID: "ana", Services: []string{"s1", "s2", "s3"}, Login: "ana"}
+	outsider = actor.Actor{UserID: "zed", Token: actor.Token{ID: "k1"}}
 )
 
 type meter struct {

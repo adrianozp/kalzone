@@ -72,7 +72,7 @@ type target struct {
 }
 
 func (t target) resource() authz.Resource {
-	return authz.Resource{TeamID: t.service.OwnerTeamID, Environment: t.environment}
+	return authz.Resource{ServiceID: t.service.ID, Environment: t.environment}
 }
 
 func (u ConfigUsecase) resolve(ctx context.Context, serviceSlug, environment string) (target, error) {

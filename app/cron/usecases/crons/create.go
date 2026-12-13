@@ -40,7 +40,7 @@ func (u CronsUsecase) Create(ctx context.Context, a actor.Actor, d Draft) (entit
 	if err != nil {
 		return entities.Cron{}, err
 	}
-	gate, err := u.authz.Gate(ctx, a, authz.EditCron, authz.Resource{TeamID: target.OwnerTeamID, Environment: d.Environment})
+	gate, err := u.authz.Gate(ctx, a, authz.EditCron, authz.Resource{ServiceID: target.ID, Environment: d.Environment})
 	if err != nil {
 		return entities.Cron{}, err
 	}
@@ -91,7 +91,7 @@ func newCron(d Draft, target ServiceRef) (entities.Cron, error) {
 	}
 	now := clock.Now().UTC()
 	c := entities.Cron{
-		ID: uuid.NewUUID(), Name: d.Name, Environment: d.Environment, TeamID: target.OwnerTeamID, ServiceID: target.ID,
+		ID: uuid.NewUUID(), Name: d.Name, Environment: d.Environment, ServiceID: target.ID,
 		Schedule: d.Schedule, Path: d.Path, Payload: payload, Timeout: timeoutOr(d.Timeout), CreatedAt: now, UpdatedAt: now,
 	}
 	return c, c.Validate()

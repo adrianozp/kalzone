@@ -17,9 +17,9 @@ const buildWorkflow = "klzn-labs/kalzone-actions/.github/workflows/build.yml"
 
 var (
 	ctx      = context.Background()
-	ana      = actor.Actor{UserID: "ana", Teams: []string{"t1"}, Login: "ana"}
-	outsider = actor.Actor{UserID: "zed", Token: actor.Token{ID: "k1", TeamIDs: []string{"t9"}}}
-	hello    = entities.Service{ID: "s1", Slug: "hello", OwnerTeamID: "t1", Repository: "o/hello", ImageRepository: "docker.io/o/hello"}
+	ana      = actor.Actor{UserID: "ana", Services: []string{"s1"}, Login: "ana"}
+	outsider = actor.Actor{UserID: "zed", Token: actor.Token{ID: "k1"}}
+	hello    = entities.Service{ID: "s1", Slug: "hello", Repository: "o/hello", ImageRepository: "docker.io/o/hello"}
 )
 
 type services struct{ service entities.Service }

@@ -14,7 +14,7 @@ import (
 )
 
 var ctx = context.Background()
-var ana = actor.Actor{UserID: "ana", Teams: []string{"t1", "t2"}, Login: "ana"}
+var ana = actor.Actor{UserID: "ana", Services: []string{"s1", "s2"}, Login: "ana"}
 
 type store struct{ bySlug map[string]entities.Service }
 
@@ -48,14 +48,11 @@ func (s *store) List(context.Context, entities.ServiceFilter) ([]entities.Servic
 	return nil, nil
 }
 
-type teamIDs map[string]string
+type owners struct{ granted []string }
 
-func (t teamIDs) IDBySlug(_ context.Context, slug string) (string, error) {
-	id, ok := t[slug]
-	if !ok {
-		return "", apperror.NotFound("team not found")
-	}
-	return id, nil
+func (o *owners) GrantMaintainer(_ context.Context, serviceID, userID string) error {
+	o.granted = append(o.granted, serviceID+"/"+userID)
+	return nil
 }
 
 type checks struct {
@@ -81,56 +78,45 @@ func withWorkflow(svc entities.Service) entities.Service {
 	return svc
 }
 
+var granted = &owners{}
+
 func setup(existing ...entities.Service) (*store, *checks, *published, services.ServicesUsecase) {
 	s, c, p := &store{bySlug: map[string]entities.Service{}}, &checks{}, &published{}
 	for _, svc := range existing {
 		s.bySlug[svc.Slug] = withWorkflow(svc)
 	}
-	return s, c, p, services.NewServicesUsecase(s, teamIDs{"places": "t1", "reviews": "t2"}, c, p)
+	granted = &owners{}
+	return s, c, p, services.NewServicesUsecase(s, granted, c, p)
 }
 
-func Test_Create_ChecksTheOwnerTeamAndPublishes(t *testing.T) {
+func Test_Create_MakesTheCreatorMaintainerAndPublishes(t *testing.T) {
 	s, c, p, usecase := setup()
 
-	svc, err := usecase.Create(ctx, ana, entities.NewService{Slug: "api", Name: " API ", OwnerTeam: "places"})
+	svc, err := usecase.Create(ctx, ana, entities.NewService{Slug: "api", Name: " API "})
 
 	require.NoError(t, err)
-	require.Equal(t, "t1", s.bySlug["api"].OwnerTeamID)
+	require.Equal(t, svc.ID, s.bySlug["api"].ID)
 	require.Equal(t, "API", svc.Name)
-	require.Equal(t, []authz.Resource{{TeamID: "t1"}}, c.asked)
 	require.Equal(t, authz.CreateService, c.actions[0])
+	require.Equal(t, []string{svc.ID + "/ana"}, granted.granted)
 	require.Equal(t, "service.created", p.events[0].Action)
-	require.Equal(t, "t1", p.events[0].TeamID)
+	require.Equal(t, svc.ID, p.events[0].ServiceID)
 }
 
-func Test_Create_RejectsInvalidInputUnknownTeamAndDenial(t *testing.T) {
+func Test_Create_RejectsInvalidInputAndDenialWithoutGranting(t *testing.T) {
 	_, _, _, usecase := setup()
+	_, invalid := usecase.Create(ctx, ana, entities.NewService{Slug: "API", Name: "x"})
 	_, c, _, denied := setup()
 	c.deny = true
-
-	_, invalid := usecase.Create(ctx, ana, entities.NewService{Slug: "API", Name: "x", OwnerTeam: "places"})
-	_, unknown := usecase.Create(ctx, ana, entities.NewService{Slug: "api", Name: "x", OwnerTeam: "ghosts"})
-	_, forbidden := denied.Create(ctx, ana, entities.NewService{Slug: "api", Name: "x", OwnerTeam: "places"})
+	_, forbidden := denied.Create(ctx, ana, entities.NewService{Slug: "api", Name: "x"})
 
 	require.ErrorIs(t, invalid, apperror.Invalid(""))
-	require.ErrorIs(t, unknown, apperror.NotFound(""))
 	require.ErrorIs(t, forbidden, apperror.Forbidden(""))
-}
-
-func Test_Transfer_IsCheckedAgainstTheCurrentOwnerAndTheDestination(t *testing.T) {
-	s, c, p, usecase := setup(entities.Service{ID: "s1", Slug: "api", Name: "API", OwnerTeamID: "t1"})
-
-	_, err := usecase.Transfer(ctx, ana, "api", "reviews")
-
-	require.NoError(t, err)
-	require.Equal(t, []authz.Resource{{TeamID: "t1", DestinationTeamID: "t2"}}, c.asked)
-	require.Equal(t, authz.TransferService, c.actions[0])
-	require.Equal(t, "t2", s.bySlug["api"].OwnerTeamID)
-	require.Equal(t, "service.transferred", p.events[0].Action)
+	require.Empty(t, granted.granted)
 }
 
 func Test_Update_ValidatesTheResult(t *testing.T) {
-	_, _, _, usecase := setup(entities.Service{ID: "s1", Slug: "api", Name: "API", OwnerTeamID: "t1"})
+	_, _, _, usecase := setup(entities.Service{ID: "s1", Slug: "api", Name: "API"})
 	bad := "not a repo"
 
 	_, err := usecase.Update(ctx, ana, "api", entities.ServiceChanges{GitHubRepo: &bad})

@@ -8,7 +8,6 @@ import (
 	"github.com/klzn-labs/kalzone/app/audit/usecases/record"
 	"github.com/klzn-labs/kalzone/app/catalog/usecases/services"
 	"github.com/klzn-labs/kalzone/app/identity/usecases/users"
-	"github.com/klzn-labs/kalzone/app/team/usecases/teams"
 	"github.com/klzn-labs/kalzone/pkg/events"
 	"go.uber.org/fx"
 )
@@ -29,7 +28,6 @@ func auditInjections() fx.Option {
 	return fx.Provide(
 		func(r mysql.EventRepository) record.EventStore { return r },
 		func(r mysql.EventRepository) query.EventStore { return r },
-		func(u teams.TeamsUsecase) lookups.TeamFinder { return u },
 		func(u services.ServicesUsecase) lookups.ServiceFinder { return u },
 		func(u users.UsersUsecase) lookups.UserFinder { return u },
 		func(u query.QueryUsecase) auditHandler.Events { return u },

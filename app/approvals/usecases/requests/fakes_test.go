@@ -18,8 +18,8 @@ import (
 var (
 	ctx = context.Background()
 	now = time.Date(2026, 10, 12, 9, 0, 0, 0, time.UTC)
-	mia = actor.Actor{UserID: "u-mia", Login: "mia", Teams: []string{"t1", "t2"}}
-	bob = actor.Actor{UserID: "u-bob", Login: "bob", Teams: []string{"t1", "t2"}}
+	mia = actor.Actor{UserID: "u-mia", Login: "mia", Services: []string{"s1", "s2"}}
+	bob = actor.Actor{UserID: "u-bob", Login: "bob", Services: []string{"s1", "s2"}}
 )
 
 type store struct {
@@ -46,8 +46,8 @@ func (s *store) List(_ context.Context, f entities.Filter) ([]entities.Request, 
 }
 
 func (s *store) matches(f entities.Filter, r entities.Request) bool {
-	inTeams := f.AllTeams || slices.Contains(f.TeamIDs, r.TeamID)
-	return inTeams && (f.Status == "" || r.Status == f.Status) && (f.ServiceID == "" || r.ServiceID == f.ServiceID)
+	inScope := f.AllServices || slices.Contains(f.ServiceIDs, r.ServiceID)
+	return inScope && (f.Status == "" || r.Status == f.Status) && (f.ServiceID == "" || r.ServiceID == f.ServiceID)
 }
 
 func (s *store) Overdue(_ context.Context, at time.Time) ([]entities.Request, error) {
@@ -91,7 +91,7 @@ func (s staleStore) Get(_ context.Context, id string) (entities.Request, error) 
 type maintainers map[string]string
 
 func (m maintainers) Can(_ context.Context, a actor.Actor, _ authz.Action, r authz.Resource) error {
-	if a.ViaToken() || m[a.UserID] != r.TeamID {
+	if a.ViaToken() || m[a.UserID] != r.ServiceID {
 		return apperror.Forbidden("no")
 	}
 	return nil
@@ -104,7 +104,7 @@ type tokens struct {
 
 func (t *tokens) ActorOf(_ context.Context, tokenID string) (actor.Actor, error) {
 	t.asked = append(t.asked, tokenID)
-	return actor.Actor{UserID: "u-bob", Login: "bob", Teams: bob.Teams, Token: actor.Token{ID: tokenID, Name: "claude-local"}}, t.err
+	return actor.Actor{UserID: "u-bob", Login: "bob", Services: bob.Services, Token: actor.Token{ID: tokenID, Name: "claude-local"}}, t.err
 }
 
 type executor struct {
@@ -146,7 +146,7 @@ func newFixture() fixture {
 
 func pendingRequest(id, tokenID string) entities.Request {
 	return entities.Request{
-		ID: id, Kind: approval.KindDeploy, TeamID: "t1", RequestedBy: "u-bob", TokenID: tokenID,
+		ID: id, Kind: approval.KindDeploy, ServiceID: "s1", RequestedBy: "u-bob", TokenID: tokenID,
 		Status: entities.StatusPending, CreatedAt: now, ExpiresAt: now.Add(entities.Lifetime),
 	}
 }
@@ -156,5 +156,5 @@ func (f fixture) usecase() requests.RequestsUsecase {
 }
 
 func (f fixture) usecaseOver(s requests.Store) requests.RequestsUsecase {
-	return requests.NewRequestsUsecase(s, maintainers{"u-mia": "t1"}, f.tokens, requests.Executors{approval.KindDeploy: f.executor}, f.events)
+	return requests.NewRequestsUsecase(s, maintainers{"u-mia": "s1"}, f.tokens, requests.Executors{approval.KindDeploy: f.executor}, f.events)
 }

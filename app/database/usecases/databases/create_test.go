@@ -26,7 +26,6 @@ func Test_Create_ProvisionsAndSealsThePassword(t *testing.T) {
 	require.Equal(t, 10, got.maxConnections)
 	require.Len(t, got.password, 64)
 	stored := f.store.databases[db.ID]
-	require.Equal(t, "t-orders", stored.TeamID)
 	require.Equal(t, "k1", stored.PasswordKeyID)
 	require.NotContains(t, string(stored.PasswordCiphertext), got.password)
 	require.Equal(t, []string{"database.created"}, f.events.actions())
@@ -59,9 +58,9 @@ func Test_Create_RefusesExistingSchema(t *testing.T) {
 
 func Test_Create_RefusesSchemaOfAnotherRow(t *testing.T) {
 	f := newFixture(t)
-	f.created(t, databases.Draft{Name: "ab", Environment: "dev", Team: "orders"})
+	f.created(t, databases.Draft{Name: "ab", Environment: "dev"})
 
-	_, err := f.open().Create(ctx, ana, databases.Draft{Name: "ab-dev", Environment: "prod", Team: "orders"})
+	_, err := f.open().Create(ctx, ana, databases.Draft{Name: "ab-dev", Environment: "prod"})
 
 	require.Equal(t, apperror.CodeConflict, apperror.CodeOf(err))
 	require.Len(t, f.provisioner.created, 1)
@@ -70,7 +69,7 @@ func Test_Create_RefusesSchemaOfAnotherRow(t *testing.T) {
 func Test_Create_RefusesReservedSchema(t *testing.T) {
 	f := newFixture(t)
 
-	_, err := f.open().Create(ctx, ana, databases.Draft{Name: "platform", Environment: "prod", Team: "orders"})
+	_, err := f.open().Create(ctx, ana, databases.Draft{Name: "platform", Environment: "prod"})
 
 	require.Equal(t, apperror.CodeInvalidInput, apperror.CodeOf(err))
 	require.Zero(t, f.provisioner.reads)
@@ -84,7 +83,7 @@ func Test_Create_RefusesBadInput(t *testing.T) {
 	noEnv := shopDraft()
 	noEnv.Environment = "qa"
 
-	for _, d := range []databases.Draft{{Name: "S", Environment: "dev", Team: "orders"}, tooMany, noEnv} {
+	for _, d := range []databases.Draft{{Name: "S", Environment: "dev"}, tooMany, noEnv} {
 		_, err := f.open().Create(ctx, ana, d)
 		require.Error(t, err)
 	}
@@ -118,7 +117,7 @@ func Test_Create_ProtectedEnvSubmitsWithoutSecrets(t *testing.T) {
 	require.Equal(t, approval.KindDatabaseCreate, change.Kind)
 	require.Equal(t, "database.shop", change.Subject)
 	require.Equal(t, "database shop", change.Resource)
-	require.Equal(t, "t-orders", change.TeamID)
+	require.Empty(t, change.ServiceID)
 	payload, err := json.Marshal(change.Proposal)
 	require.NoError(t, err)
 	require.NotContains(t, string(payload), "password")

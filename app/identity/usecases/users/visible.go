@@ -9,7 +9,7 @@ import (
 	"github.com/klzn-labs/kalzone/pkg/apperror"
 )
 
-var errNotVisible = apperror.NotFound("user not found").WithHint("you see people who share a team with you")
+var errNotVisible = apperror.NotFound("user not found").WithHint("you see people who have a role on one of your services")
 
 func (u UsersUsecase) ListFor(ctx context.Context, a actor.Actor) ([]entities.User, error) {
 	ids, all, err := u.visibleIDs(ctx, a)
@@ -38,10 +38,10 @@ func (u UsersUsecase) GetFor(ctx context.Context, a actor.Actor, login string) (
 }
 
 func (u UsersUsecase) visibleIDs(ctx context.Context, a actor.Actor) ([]string, bool, error) {
-	teams, all := a.TeamScope()
+	services, all := a.ServiceScope()
 	if all {
 		return nil, true, nil
 	}
-	ids, err := u.members.UserIDsIn(ctx, teams)
+	ids, err := u.members.UserIDsOn(ctx, services)
 	return append(ids, a.UserID), false, err
 }

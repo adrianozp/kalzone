@@ -21,7 +21,7 @@ type Databases interface {
 	Detach(ctx context.Context, a actor.Actor, environment, name, serviceSlug string) (entities.Database, error)
 	Delete(ctx context.Context, a actor.Actor, environment, name string) error
 	GetFor(ctx context.Context, a actor.Actor, environment, name string) (entities.Database, error)
-	ListFor(ctx context.Context, a actor.Actor, environment, teamSlug string) ([]entities.Database, error)
+	ListFor(ctx context.Context, a actor.Actor, environment string) ([]entities.Database, error)
 	AttachmentsFor(ctx context.Context, a actor.Actor, environment, name string) ([]databases.AttachmentView, error)
 	Endpoint() databases.Endpoint
 }
@@ -36,14 +36,14 @@ func NewDatabasesHandler(databases Databases) DatabasesHandler {
 
 func (h DatabasesHandler) List(c *gin.Context) {
 	load := func() ([]described, error) {
-		return h.list(c.Request.Context(), requestctx.ActorFrom(c), c.Query("environment"), c.Query("team"))
+		return h.list(c.Request.Context(), requestctx.ActorFrom(c), c.Query("environment"))
 	}
 	endpoint := h.databases.Endpoint()
 	apispec.RespondWindow(c, load, describedKey, func(d described) DatabaseDTO { return toDTO(d, endpoint) })
 }
 
-func (h DatabasesHandler) list(ctx context.Context, a actor.Actor, environment, teamSlug string) ([]described, error) {
-	all, err := h.databases.ListFor(ctx, a, environment, teamSlug)
+func (h DatabasesHandler) list(ctx context.Context, a actor.Actor, environment string) ([]described, error) {
+	all, err := h.databases.ListFor(ctx, a, environment)
 	if err != nil {
 		return nil, err
 	}
@@ -68,7 +68,7 @@ func (h DatabasesHandler) Create(c *gin.Context) {
 	if !httperror.BindStrict(c, &body) {
 		return
 	}
-	draft := databases.Draft{Name: body.Name, Environment: body.Environment, Team: body.Team, MaxConnections: body.MaxConnections}
+	draft := databases.Draft{Name: body.Name, Environment: body.Environment, MaxConnections: body.MaxConnections}
 	db, err := h.databases.Create(c.Request.Context(), requestctx.ActorFrom(c), draft)
 	h.respond(c, http.StatusCreated, db, err, "")
 }
@@ -79,7 +79,7 @@ func (h DatabasesHandler) Adopt(c *gin.Context) {
 		return
 	}
 	draft := databases.AdoptDraft{
-		Schema: body.Schema, Name: body.Name, Environment: body.Environment, Team: body.Team,
+		Schema: body.Schema, Name: body.Name, Environment: body.Environment,
 		MaxConnections: body.MaxConnections, Services: body.Services,
 	}
 	db, err := h.databases.Adopt(c.Request.Context(), requestctx.ActorFrom(c), draft)

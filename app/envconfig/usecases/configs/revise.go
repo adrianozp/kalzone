@@ -130,7 +130,7 @@ func revisedEvent(a actor.Actor, t target, rev entities.Revision, changes []enti
 	return events.Event{
 		ActorID: a.UserID, ActorLogin: a.Login, TokenID: a.Token.ID, TokenName: a.Token.Name, Action: "config.revised",
 		TargetKind: events.TargetConfig, TargetID: t.service.ID, TargetName: t.service.Slug,
-		TeamID: t.service.OwnerTeamID, Environment: t.environment,
+		ServiceID: t.service.ID, Environment: t.environment,
 		Details: events.WithApproval(a, map[string]any{"revision": rev.Number, "changed": entities.ChangedKeys(changes), "message": rev.Message}),
 	}
 }

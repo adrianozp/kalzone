@@ -4,7 +4,6 @@ import (
 	"context"
 	"testing"
 
-	"github.com/klzn-labs/kalzone/app/observe/entities"
 	"github.com/klzn-labs/kalzone/app/observe/usecases/dashboards"
 	"github.com/stretchr/testify/require"
 )
@@ -26,12 +25,10 @@ func (g *grafana) DeleteDashboard(_ context.Context, _ int, uid string) error {
 	return nil
 }
 
-type orgs struct {
-	synced []entities.Service
-}
+type orgs struct{ synced int }
 
-func (o *orgs) Sync(_ context.Context, services []entities.Service) error {
-	o.synced = services
+func (o *orgs) Sync(context.Context) error {
+	o.synced++
 	return nil
 }
 

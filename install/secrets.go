@@ -14,7 +14,7 @@ import (
 )
 
 type Secrets struct {
-	MySQLRoot, PlatformDB, Provisioner, Exporter, NATS, SecretsKey, GrafanaAdmin, GrafanaJWTKey, AgentToken, QueuesToken, TelemetryKey, TelemetryAllToken string
+	MySQLRoot, PlatformDB, Provisioner, Exporter, NATS, SecretsKey, GrafanaAdmin, GrafanaJWTKey, AgentToken, QueuesToken, TelemetryAllToken string
 }
 
 type secretField struct {
@@ -35,7 +35,6 @@ func (s *Secrets) fields() []secretField {
 		{"grafana_jwt_key", &s.GrafanaJWTKey, newGrafanaJWTKey},
 		{"agent_token", &s.AgentToken, newToken},
 		{"queues_token", &s.QueuesToken, newToken},
-		{"telemetry_key", &s.TelemetryKey, newToken},
 		{"telemetry_all_token", &s.TelemetryAllToken, newToken},
 	}
 }

@@ -8,7 +8,6 @@ import (
 	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
 	"github.com/klzn-labs/kalzone/app/database/entities"
 	"github.com/klzn-labs/kalzone/app/database/usecases/databases"
-	team "github.com/klzn-labs/kalzone/app/team/entities"
 	"github.com/klzn-labs/kalzone/app/web"
 	"github.com/klzn-labs/kalzone/internal/httpserver"
 	"github.com/klzn-labs/kalzone/internal/requestctx"
@@ -21,17 +20,13 @@ type Databases interface {
 	Detach(ctx context.Context, a actor.Actor, environment, name, serviceSlug string) (entities.Database, error)
 	Delete(ctx context.Context, a actor.Actor, environment, name string) error
 	GetFor(ctx context.Context, a actor.Actor, environment, name string) (entities.Database, error)
-	ListFor(ctx context.Context, a actor.Actor, environment, teamSlug string) ([]entities.Database, error)
+	ListFor(ctx context.Context, a actor.Actor, environment string) ([]entities.Database, error)
 	AttachmentsFor(ctx context.Context, a actor.Actor, environment, name string) ([]databases.AttachmentView, error)
 	Endpoint() databases.Endpoint
 }
 
 type Services interface {
-	List(ctx context.Context, filter catalog.ServiceFilter) ([]catalog.Service, error)
-}
-
-type Teams interface {
-	List(ctx context.Context) ([]team.Team, error)
+	ListFor(ctx context.Context, a actor.Actor) ([]catalog.Service, error)
 }
 
 type DatabasesHandler struct {
@@ -39,12 +34,11 @@ type DatabasesHandler struct {
 	views     web.Views
 	databases Databases
 	services  Services
-	teams     Teams
-	grafana   web.GrafanaOrgs
+	grafana   web.Grafana
 }
 
-func NewDatabasesHandler(renderer *web.Renderer, views web.Views, databases Databases, services Services, teams Teams, grafana web.GrafanaOrgs) DatabasesHandler {
-	return DatabasesHandler{renderer: renderer, views: views, databases: databases, services: services, teams: teams, grafana: grafana}
+func NewDatabasesHandler(renderer *web.Renderer, views web.Views, databases Databases, services Services, grafana web.Grafana) DatabasesHandler {
+	return DatabasesHandler{renderer: renderer, views: views, databases: databases, services: services, grafana: grafana}
 }
 
 func (h DatabasesHandler) Show(c *gin.Context) {
@@ -57,24 +51,7 @@ func (h DatabasesHandler) Show(c *gin.Context) {
 }
 
 func (h DatabasesHandler) New(c *gin.Context) {
-	teams, err := h.selectableTeams(c.Request.Context(), requestctx.ActorFrom(c))
-	if err != nil {
-		web.ErrorPage(c, h.renderer, err)
-		return
-	}
-	h.renderer.Render(c, http.StatusOK, "database_new", web.Page{Title: "New database", Nav: "databases", Data: newView{Teams: teams, MaxConnections: 10}})
-}
-
-func (h DatabasesHandler) selectableTeams(ctx context.Context, a actor.Actor) ([]team.Team, error) {
-	if a.Admin {
-		return h.teams.List(ctx)
-	}
-	mine, err := h.views.MyTeams(ctx, a.UserID)
-	teams := make([]team.Team, 0, len(mine))
-	for _, t := range mine {
-		teams = append(teams, t.Team)
-	}
-	return teams, err
+	h.renderer.Render(c, http.StatusOK, "database_new", web.Page{Title: "New database", Nav: "databases", Data: newView{MaxConnections: 10}})
 }
 
 func RegisterDatabasesRoutes(routes httpserver.Web, h DatabasesHandler) {

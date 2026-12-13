@@ -71,7 +71,6 @@ type grafanaSettings struct {
 }
 
 type telemetrySettings struct {
-	Key      string `yaml:"key"`
 	AllToken string `yaml:"all_token"`
 }
 
@@ -190,7 +189,7 @@ func controlplaneConfig(s Settings, sec Secrets) (string, error) {
 			URL: "http://grafana:3000/grafana", AdminUser: grafanaAdminUser,
 			AdminPassword: sec.GrafanaAdmin, JWTKey: sec.GrafanaJWTKey,
 		},
-		Telemetry: telemetrySettings{Key: sec.TelemetryKey, AllToken: sec.TelemetryAllToken},
+		Telemetry: telemetrySettings{AllToken: sec.TelemetryAllToken},
 	})
 	return string(raw), err
 }

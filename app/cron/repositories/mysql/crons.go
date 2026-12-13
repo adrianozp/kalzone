@@ -63,13 +63,10 @@ func (r CronRepository) find(ctx context.Context, query string, args ...any) (en
 	return model.toEntity(), nil
 }
 
-func (r CronRepository) List(ctx context.Context, environment, teamID string) ([]entities.Cron, error) {
+func (r CronRepository) List(ctx context.Context, environment string) ([]entities.Cron, error) {
 	query := r.db.WithContext(ctx).Order("environment, name")
 	if environment != "" {
 		query = query.Where("environment = ?", environment)
-	}
-	if teamID != "" {
-		query = query.Where("team_id = ?", teamID)
 	}
 	var models []cronModel
 	err := query.Find(&models).Error
@@ -77,7 +74,7 @@ func (r CronRepository) List(ctx context.Context, environment, teamID string) ([
 }
 
 func (r CronRepository) All(ctx context.Context) ([]entities.Cron, error) {
-	return r.List(ctx, "", "")
+	return r.List(ctx, "")
 }
 
 func (r CronRepository) ForService(ctx context.Context, serviceID string) ([]entities.Cron, error) {

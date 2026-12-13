@@ -3,21 +3,21 @@ package web
 import (
 	"context"
 
+	access "github.com/klzn-labs/kalzone/app/access/entities"
 	"github.com/klzn-labs/kalzone/app/authz"
 	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
 	deploy "github.com/klzn-labs/kalzone/app/deploy/entities"
 	envconfig "github.com/klzn-labs/kalzone/app/envconfig/entities"
 	identity "github.com/klzn-labs/kalzone/app/identity/entities"
-	team "github.com/klzn-labs/kalzone/app/team/entities"
 	"github.com/klzn-labs/kalzone/pkg/actor"
 )
 
-type TeamFinder interface {
-	FindByIDs(ctx context.Context, ids []string) ([]team.Team, error)
+type GrantLister interface {
+	GrantsOfUser(ctx context.Context, userID string) ([]access.Grant, error)
 }
 
-type MembershipSource interface {
-	MembershipsOf(ctx context.Context, userID string) ([]team.Membership, error)
+type ServiceLister interface {
+	List(ctx context.Context, filter catalog.ServiceFilter) ([]catalog.Service, error)
 }
 
 type ConfigReader interface {
@@ -41,8 +41,8 @@ type Authorizer interface {
 }
 
 type Views struct {
-	teams        TeamFinder
-	memberships  MembershipSource
+	grants       GrantLister
+	services     ServiceLister
 	configs      ConfigReader
 	live         LiveReader
 	environments EnvironmentLister
@@ -50,8 +50,21 @@ type Views struct {
 	authz        Authorizer
 }
 
-func NewViews(teams TeamFinder, memberships MembershipSource, configs ConfigReader, live LiveReader, environments EnvironmentLister, users UserFinder, authz Authorizer) Views {
-	return Views{teams: teams, memberships: memberships, configs: configs, live: live, environments: environments, users: users, authz: authz}
+type ViewSources struct {
+	Grants       GrantLister
+	Services     ServiceLister
+	Configs      ConfigReader
+	Live         LiveReader
+	Environments EnvironmentLister
+	Users        UserFinder
+	Authz        Authorizer
+}
+
+func NewViews(s ViewSources) Views {
+	return Views{
+		grants: s.Grants, services: s.Services, configs: s.Configs, live: s.Live,
+		environments: s.Environments, users: s.Users, authz: s.Authz,
+	}
 }
 
 func (v Views) Can(ctx context.Context, a actor.Actor, action authz.Action, r authz.Resource) bool {
@@ -74,14 +87,14 @@ func (v Views) UsersByID(ctx context.Context, ids []string) (map[string]identity
 	return byID, nil
 }
 
-func (v Views) TeamsByID(ctx context.Context, ids []string) (map[string]team.Team, error) {
-	teams, err := v.teams.FindByIDs(ctx, ids)
+func (v Views) ServicesByID(ctx context.Context, ids []string) (map[string]catalog.Service, error) {
+	services, err := v.services.List(ctx, catalog.ServiceFilter{IDs: append([]string{}, ids...)})
 	if err != nil {
 		return nil, err
 	}
-	byID := make(map[string]team.Team, len(teams))
-	for _, t := range teams {
-		byID[t.ID] = t
+	byID := make(map[string]catalog.Service, len(services))
+	for _, s := range services {
+		byID[s.ID] = s
 	}
 	return byID, nil
 }

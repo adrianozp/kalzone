@@ -7,8 +7,7 @@ Teams register a service, and from then on Kalzone builds it, configures it, dep
 and watches it. An agent does all of that through a typed API and an MCP server, while a
 human still approves every change to production.
 
-It runs at https://platform.kalz.one and hosts the Plateful services. This repository is
-the control plane: a Go service with an htmx web UI and a JSON API on the same usecases.
+This repository is the control plane: a Go service with an htmx web UI and a JSON API on the same usecases.
 
 ## The idea
 
@@ -57,7 +56,6 @@ GitHub repo ── build (Actions) ── release ── deployment (release + c
 | [Diagnostics and telemetry](docs/observability.md) | runtime status, logs, deploy failures, Grafana orgs |
 | [Queues](docs/queues.md) | managed queues and the `queued` gateway |
 | [Host agent](docs/host-agent.md) | the agent that runs deployments on each host |
-| [Plateful on Kalzone](docs/onboarding-plateful.md) | how the first tenant runs on the platform |
 | [Design specs](docs/superpowers/specs) | the design behind each feature |
 
 ## Quick start

@@ -64,7 +64,7 @@ func mapOwnerExists(err error) error {
 
 func countPeople(tx *gorm.DB) (int, error) {
 	var n int64
-	err := tx.Model(&user{}).Where("kind = ?", string(entities.KindPerson)).Count(&n).Error
+	err := tx.Model(&user{}).Count(&n).Error
 	return int(n), err
 }
 

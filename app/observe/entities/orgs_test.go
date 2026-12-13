@@ -1,7 +1,6 @@
 package entities_test
 
 import (
-	"encoding/json"
 	"testing"
 
 	"github.com/klzn-labs/kalzone/app/observe/entities"
@@ -12,14 +11,11 @@ var orgInputs = entities.OrgInputs{
 	Teams: []entities.OrgTeam{
 		{ID: "t1", Slug: "places", Members: []string{"bob", "root"}},
 		{ID: "t2", Slug: "empty"},
-		{ID: "d1", Slug: "demo-shop", Demo: true, Members: []string{"persona"}},
 	},
 	People: []entities.Person{
-		{Login: "root", Admin: true, OnTeam: true}, {Login: "bob", OnTeam: true},
-		{Login: "guest.demo"}, {Login: "newcomer"},
+		{Login: "root", Admin: true}, {Login: "bob"}, {Login: "newcomer"},
 	},
 	Services:  []entities.Service{{Slug: "places-api", Name: "Places API", TeamID: "t1"}},
-	Simulated: []entities.Service{{Slug: "demo-shop-api", Name: "Shop API"}},
 	Telemetry: entities.TelemetryLink{URL: "http://controlplane:8080", Tokens: map[string]string{"places": "tok"}},
 }
 
@@ -34,13 +30,13 @@ func planNamed(t *testing.T, name string) entities.OrgPlan {
 	return entities.OrgPlan{}
 }
 
-func Test_OrgPlans_GiveEveryTeamAnOrgAndTheDemoTeamsOneDemoOrg(t *testing.T) {
+func Test_OrgPlans_GiveEveryTeamAnOrg(t *testing.T) {
 	names := []string{}
 	for _, p := range entities.OrgPlans(orgInputs) {
 		names = append(names, p.Name)
 	}
 
-	require.Equal(t, []string{"team-places", "team-empty", "demo"}, names)
+	require.Equal(t, []string{"team-places", "team-empty"}, names)
 }
 
 func Test_ATeamOrgHoldsItsMembersAsViewersAndEveryAdmin(t *testing.T) {
@@ -73,27 +69,8 @@ func Test_ATeamOrgHoldsTheResourceDashboardsAndOnlyItsServicesDashboards(t *test
 	require.Equal(t, []string{"kalzone-database", "kalzone-queue"}, uids(planNamed(t, "team-empty").Dashboards))
 }
 
-func Test_TheDemoOrgHoldsTheGuestAndPeopleOnNoTeam(t *testing.T) {
-	demo := planNamed(t, "demo")
-
-	require.Equal(t, map[string]string{"root": "Admin", "guest.demo": "Viewer", "newcomer": "Viewer"}, demo.Members)
-	require.Equal(t, entities.TestDataUID, demo.Datasources[0].UID)
-	require.Equal(t, "platform-demo-shop-api", demo.Dashboards[0]["uid"])
-}
-
-func Test_DemoDashboard_ReadsOnlyTestData(t *testing.T) {
-	raw, err := json.Marshal(entities.DemoDashboard(entities.Service{Slug: "demo-shop-api", Name: "Shop API"}))
-	require.NoError(t, err)
-	body := string(raw)
-
-	require.NotContains(t, body, `"uid":"prometheus"`)
-	require.NotContains(t, body, `"uid":"loki"`)
-	require.Contains(t, body, `"scenarioId":"random_walk"`)
-	require.Contains(t, body, `"scenarioId":"logs"`)
-}
-
 func Test_MainOrgRoles_AreAdminForAdminsAndNoneForEveryoneElse(t *testing.T) {
-	roles := entities.MainOrgRoles([]entities.Person{{Login: "root", Admin: true}, {Login: "bob", OnTeam: true}, {Login: "guest.demo"}})
+	roles := entities.MainOrgRoles([]entities.Person{{Login: "root", Admin: true}, {Login: "bob"}})
 
-	require.Equal(t, map[string]string{"root": "Admin", "bob": "None", "guest.demo": "None"}, roles)
+	require.Equal(t, map[string]string{"root": "Admin", "bob": "None"}, roles)
 }

@@ -51,19 +51,18 @@ func (r Roster) orgTeams(ctx context.Context, teams []team.Team, people map[stri
 		if err != nil {
 			return nil, err
 		}
-		result = append(result, entities.OrgTeam{ID: t.ID, Slug: t.Slug, Demo: t.Demo, Members: loginsOf(ids, people, !t.Demo)})
+		result = append(result, entities.OrgTeam{ID: t.ID, Slug: t.Slug, Members: loginsOf(ids, people)})
 	}
 	return result, nil
 }
 
-func loginsOf(ids []string, people map[string]*entities.Person, real bool) []string {
+func loginsOf(ids []string, people map[string]*entities.Person) []string {
 	logins := []string{}
 	for _, id := range ids {
 		p, ok := people[id]
 		if !ok {
 			continue
 		}
-		p.OnTeam = p.OnTeam || real
 		logins = append(logins, p.Login)
 	}
 	return logins
@@ -72,7 +71,7 @@ func loginsOf(ids []string, people map[string]*entities.Person, real bool) []str
 func peopleByID(users []identity.User) map[string]*entities.Person {
 	people := map[string]*entities.Person{}
 	for _, u := range users {
-		if u.Kind == identity.KindPersona || u.Disabled() {
+		if u.Disabled() {
 			continue
 		}
 		people[u.ID] = &entities.Person{Login: u.Login, Name: u.Name, Admin: u.Admin}

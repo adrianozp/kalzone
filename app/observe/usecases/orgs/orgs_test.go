@@ -125,10 +125,6 @@ func (r *roster) Roster(context.Context) ([]entities.OrgTeam, []entities.Person,
 	return r.teams, r.people, nil
 }
 
-type simulated []entities.Service
-
-func (s simulated) Simulated(context.Context) ([]entities.Service, error) { return s, nil }
-
 type tokens struct{ enabled bool }
 
 func (t tokens) Enabled() bool            { return t.enabled }
@@ -136,13 +132,13 @@ func (t tokens) Token(team string) string { return "tok-" + team }
 
 func places() *roster {
 	return &roster{
-		teams:  []entities.OrgTeam{{ID: "t1", Slug: "places", Members: []string{"bob"}}, {ID: "d1", Slug: "demo-shop", Demo: true}},
-		people: []entities.Person{{Login: "bob", OnTeam: true}, {Login: "root", Admin: true}, {Login: "guest.demo"}},
+		teams:  []entities.OrgTeam{{ID: "t1", Slug: "places", Members: []string{"bob"}}},
+		people: []entities.Person{{Login: "bob"}, {Login: "root", Admin: true}, {Login: "newcomer"}},
 	}
 }
 
 func setup(g *grafana, r *roster) orgs.OrgsUsecase {
-	return orgs.NewOrgsUsecase(g, r, simulated{{Slug: "demo-shop-api", TeamID: "d1"}}, tokens{enabled: true}, "http://controlplane:8080/")
+	return orgs.NewOrgsUsecase(g, r, tokens{enabled: true}, "http://controlplane:8080/")
 }
 
 var placesAPI = []entities.Service{{Slug: "places-api", TeamID: "t1"}}
@@ -158,10 +154,7 @@ func Test_Sync_CreatesAnOrgPerTeamWithItsPeopleDatasourcesAndDashboards(t *testi
 	require.Equal(t, map[string]string{"admin": "Admin", "root": "Admin", "bob": "Viewer"}, g.members[id])
 	require.Contains(t, g.sources[id], "prometheus http://controlplane:8080/telemetry/places/prometheus")
 	require.Equal(t, map[string]bool{"kalzone-database": true, "kalzone-queue": true, "platform-places-api": true}, g.dashboards[id])
-	require.True(t, g.users["guest.demo"])
-	demo, _ := uc.OrgID("demo")
-	require.Equal(t, "Viewer", g.members[demo]["guest.demo"])
-	require.Equal(t, map[string]bool{"platform-demo-shop-api": true}, g.dashboards[demo])
+	require.True(t, g.users["newcomer"])
 }
 
 func Test_Sync_FollowsMembershipRoleAndOwnershipChanges(t *testing.T) {
@@ -192,11 +185,9 @@ func Test_Sync_DeletesTheOrgsOfTeamsThatAreGoneButNeverOthers(t *testing.T) {
 	require.NoError(t, uc.Sync(ctx, nil))
 
 	_, places := g.orgs["team-places"]
-	_, demo := g.orgs["demo"]
 	_, theirs := g.orgs["Someone's org"]
 	_, known := uc.OrgID("team-places")
 	require.False(t, places)
-	require.False(t, demo)
 	require.True(t, theirs)
 	require.False(t, known)
 }
@@ -207,7 +198,7 @@ func Test_Sync_DoesNothingWithoutGrafanaOrTelemetry(t *testing.T) {
 	noTokens := newGrafana()
 
 	require.NoError(t, setup(off, places()).Sync(ctx, placesAPI))
-	require.NoError(t, orgs.NewOrgsUsecase(noTokens, places(), simulated{}, tokens{}, "").Sync(ctx, placesAPI))
+	require.NoError(t, orgs.NewOrgsUsecase(noTokens, places(), tokens{}, "").Sync(ctx, placesAPI))
 
 	require.Len(t, off.orgs, 1)
 	require.Len(t, noTokens.orgs, 1)

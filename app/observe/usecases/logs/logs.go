@@ -41,17 +41,10 @@ func (u LogsUsecase) Read(ctx context.Context, a actor.Actor, serviceSlug, envir
 		return nil, err
 	}
 	end := clock.Now()
-	if service.Simulated && a.Sees(service.OwnerTeamID) {
-		return simulatedLines(service.Slug+"-"+environment, end, q), nil
-	}
 	if err := u.authz.Can(ctx, a, authz.ReadLogs, authz.Resource{TeamID: service.OwnerTeamID, Environment: environment}); err != nil {
 		return nil, err
 	}
 	return u.loki.LogLines(ctx, u.uid, logQL(service.Slug, environment, q), end.Add(-q.Since), end, q.Limit)
-}
-
-func simulatedLines(workload string, end time.Time, q Query) []entities.LogLine {
-	return entities.SyntheticLines(workload, end, q.Limit)
 }
 
 func logQL(serviceSlug, environment string, q Query) string {

@@ -23,17 +23,13 @@ func (m memberships) MembershipsOfTeam(context.Context, string) ([]entities.Memb
 	return nil, nil
 }
 
-func (m memberships) DemoTeamIDs(context.Context) ([]string, error) {
-	return []string{"demo"}, nil
-}
-
-func Test_VisibleTeamIDs_ShowsTheDemoTeamOnlyToPeopleOnNoTeam(t *testing.T) {
+func Test_TeamIDsOf_ListsOnlyThePersonsOwnTeams(t *testing.T) {
 	s := source.NewLocalTeamSource(memberships{"u1": {{TeamID: "t1", UserID: "u1"}}})
 
-	member, err := s.VisibleTeamIDs(context.Background(), "u1")
+	member, err := s.TeamIDsOf(context.Background(), "u1")
 	require.NoError(t, err)
-	newcomer, _ := s.VisibleTeamIDs(context.Background(), "u2")
+	newcomer, _ := s.TeamIDsOf(context.Background(), "u2")
 
 	require.Equal(t, []string{"t1"}, member)
-	require.Equal(t, []string{"demo"}, newcomer)
+	require.Empty(t, newcomer)
 }

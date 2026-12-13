@@ -266,19 +266,6 @@ func Test_ChangePasswordSetsHashAndKeepsOnlyThisSession(t *testing.T) {
 	require.Zero(t, count(t, gdb, "sessions", "token_hash = 'drop'"))
 }
 
-func Test_SetupMapsALoginTakenByAnotherKindOfUser(t *testing.T) {
-	ctx := context.Background()
-	gdb := testdb.Open(t)
-	saveUser(t, gdb, entities.User{ID: "u-guest", Login: "owner1", Kind: entities.KindGuest})
-	require.NoError(t, mysql.NewAccountLinkRepository(gdb).Create(ctx, newLink("l1", entities.LinkSetup, time.Now().Add(time.Hour))))
-
-	err := completeSetup(ctx, mysql.NewAccountRepository(gdb), "1")
-
-	require.ErrorIs(t, err, apperror.Conflict(""))
-	require.EqualError(t, err, "this username is taken")
-	require.Zero(t, count(t, gdb, "account_links", "used_at IS NOT NULL"))
-}
-
 func Test_AcceptInviteRefusesADeletedTeam(t *testing.T) {
 	ctx := context.Background()
 	gdb := testdb.Open(t)
@@ -428,7 +415,7 @@ func Test_ResetPasswordSetsHashAndDropsSessions(t *testing.T) {
 func Test_SetupRefusesWhenAPersonExists(t *testing.T) {
 	ctx := context.Background()
 	gdb := testdb.Open(t)
-	require.NoError(t, mysql.NewUserRepository(gdb).Save(ctx, entities.User{ID: "u-ana", Login: "ana", Kind: entities.KindPerson, CreatedAt: created, LastLoginAt: created}))
+	require.NoError(t, mysql.NewUserRepository(gdb).Save(ctx, entities.User{ID: "u-ana", Login: "ana", CreatedAt: created, LastLoginAt: created}))
 	require.NoError(t, mysql.NewAccountLinkRepository(gdb).Create(ctx, newLink("l1", entities.LinkSetup, time.Now().Add(time.Hour))))
 
 	err := completeSetup(ctx, mysql.NewAccountRepository(gdb), "1")

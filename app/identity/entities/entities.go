@@ -2,18 +2,9 @@ package entities
 
 import "time"
 
-type Kind string
-
-const (
-	KindPerson  Kind = "person"
-	KindGuest   Kind = "guest"
-	KindPersona Kind = "persona"
-)
-
 type User struct {
 	ID           string
 	GitHubID     int64
-	Kind         Kind
 	Login        string
 	Name         string
 	AvatarURL    string
@@ -22,10 +13,6 @@ type User struct {
 	LastLoginAt  time.Time
 	PasswordHash string
 	DisabledAt   *time.Time
-}
-
-func (u User) Guest() bool {
-	return u.Kind == KindGuest
 }
 
 type Session struct {

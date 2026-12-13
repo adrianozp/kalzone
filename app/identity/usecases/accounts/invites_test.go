@@ -72,7 +72,6 @@ func requireAcceptedAsMaintainer(t *testing.T, f *peopleFixture, link entities.A
 	require.Equal(t, "t-places", got.link.TeamID)
 	require.Equal(t, "maintainer", got.link.Role)
 	require.Equal(t, "bea", got.user.Login)
-	require.Equal(t, entities.KindPerson, got.user.Kind)
 	require.False(t, got.user.Admin)
 	require.True(t, entities.VerifyPassword(got.user.PasswordHash, password))
 }

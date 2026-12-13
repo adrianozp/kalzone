@@ -19,7 +19,7 @@ func (u AgentsUsecase) Desired(ctx context.Context) ([]entities.Desired, error) 
 			continue
 		}
 		service, err := u.services.FindServiceByID(ctx, d.ServiceID)
-		if err != nil || service.Simulated {
+		if err != nil {
 			continue
 		}
 		desired = append(desired, entities.Desired{

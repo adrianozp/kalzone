@@ -31,10 +31,6 @@ type Roster interface {
 	Roster(ctx context.Context) ([]entities.OrgTeam, []entities.Person, error)
 }
 
-type Simulated interface {
-	Simulated(ctx context.Context) ([]entities.Service, error)
-}
-
 type Tokens interface {
 	Enabled() bool
 	Token(team string) string
@@ -43,7 +39,6 @@ type Tokens interface {
 type OrgsUsecase struct {
 	grafana     Grafana
 	roster      Roster
-	simulated   Simulated
 	tokens      Tokens
 	internalURL string
 	known       *knownOrgs
@@ -54,9 +49,9 @@ type knownOrgs struct {
 	byName map[string]int
 }
 
-func NewOrgsUsecase(grafana Grafana, roster Roster, simulated Simulated, tokens Tokens, internalURL string) OrgsUsecase {
+func NewOrgsUsecase(grafana Grafana, roster Roster, tokens Tokens, internalURL string) OrgsUsecase {
 	return OrgsUsecase{
-		grafana: grafana, roster: roster, simulated: simulated, tokens: tokens,
+		grafana: grafana, roster: roster, tokens: tokens,
 		internalURL: strings.TrimRight(internalURL, "/"), known: &knownOrgs{byName: map[string]int{}},
 	}
 }
@@ -106,13 +101,12 @@ func (u OrgsUsecase) inputs(ctx context.Context, services []entities.Service) (e
 	if err != nil {
 		return entities.OrgInputs{}, err
 	}
-	simulated, err := u.simulated.Simulated(ctx)
 	tokens := map[string]string{}
 	for _, t := range teams {
 		tokens[t.Slug] = u.tokens.Token(t.Slug)
 	}
 	link := entities.TelemetryLink{URL: u.internalURL, Tokens: tokens}
-	return entities.OrgInputs{Teams: teams, People: people, Services: services, Simulated: simulated, Telemetry: link}, err
+	return entities.OrgInputs{Teams: teams, People: people, Services: services, Telemetry: link}, nil
 }
 
 func idsByName(orgs []entities.Org) map[string]int {

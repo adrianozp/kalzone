@@ -32,9 +32,8 @@
   Prometheus.
 - Every team has a Grafana org `team-<slug>`. Its members are Viewers and platform
   admins are Admins in every org; it holds the team's service dashboards and
-  `prometheus`/`loki` datasources pointing at the team's `/telemetry`. The demo team's
-  services live in one `demo` org on Grafana's TestData, open to the guest and to people
-  on no team. The main org keeps every dashboard for admins. The dashboards worker
+  `prometheus`/`loki` datasources pointing at the team's `/telemetry`. The main org
+  keeps every dashboard for admins. The dashboards worker
   writes all of it at start, every 5 minutes, and on team, membership and admin
   changes, and it deletes `team-*` orgs whose team is gone. A proxied non-admin sends
   no role, so Grafana's `None` default keeps them out of the main org.

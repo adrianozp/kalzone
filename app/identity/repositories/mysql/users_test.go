@@ -11,24 +11,20 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func Test_Users_PeopleWithoutGitHubKeepTheirKind(t *testing.T) {
+func Test_Users_ManyPeopleCanHaveNoGitHubAccount(t *testing.T) {
 	ctx := context.Background()
 	repo := mysql.NewUserRepository(testdb.Open(t))
 	require.NoError(t, repo.Save(ctx, entities.User{ID: "u1", GitHubID: 42, Login: "ana", CreatedAt: created, LastLoginAt: created}))
-	require.NoError(t, repo.Save(ctx, entities.User{ID: "g1", Kind: entities.KindGuest, Login: "guest.demo", CreatedAt: created, LastLoginAt: created}))
-	require.NoError(t, repo.Save(ctx, entities.User{ID: "p1", Kind: entities.KindPersona, Login: "mia.demo", CreatedAt: created, LastLoginAt: created}))
+	require.NoError(t, repo.Save(ctx, entities.User{ID: "u2", Login: "bea", CreatedAt: created, LastLoginAt: created}))
+	require.NoError(t, repo.Save(ctx, entities.User{ID: "u3", Login: "cai", CreatedAt: created, LastLoginAt: created}))
 
 	ana, err := repo.FindByGitHubID(ctx, 42)
 	require.NoError(t, err)
-	guest, err := repo.FindByID(ctx, "g1")
-	require.NoError(t, err)
-	persona, err := repo.FindByLogin(ctx, "mia.demo")
+	cai, err := repo.FindByLogin(ctx, "cai")
 	require.NoError(t, err)
 
-	require.Equal(t, entities.KindPerson, ana.Kind)
-	require.True(t, guest.Guest())
-	require.Zero(t, guest.GitHubID)
-	require.Equal(t, entities.KindPersona, persona.Kind)
+	require.Equal(t, "ana", ana.Login)
+	require.Zero(t, cai.GitHubID)
 }
 
 func Test_Sessions_DeleteExpiredKeepsLiveOnes(t *testing.T) {

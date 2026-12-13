@@ -10,13 +10,12 @@ import (
 type createDTO struct {
 	Name          string   `json:"name" binding:"required"`
 	Scopes        []string `json:"scopes" binding:"required"`
-	Teams         []string `json:"teams" binding:"required"`
 	Bypass        bool     `json:"bypass,omitempty"`
 	ExpiresInDays int      `json:"expires_in_days,omitempty"`
 }
 
 func (d createDTO) toEntity() entities.TokenDraft {
-	return entities.TokenDraft{Name: d.Name, Scopes: d.Scopes, Teams: d.Teams, Bypass: d.Bypass, ExpiresInDays: d.ExpiresInDays}
+	return entities.TokenDraft{Name: d.Name, Scopes: d.Scopes, Bypass: d.Bypass, ExpiresInDays: d.ExpiresInDays}
 }
 
 type TokenDTO struct {
@@ -25,7 +24,6 @@ type TokenDTO struct {
 	Name       string        `json:"name"`
 	Prefix     string        `json:"prefix"`
 	Scopes     []scope.Scope `json:"scopes"`
-	Teams      []string      `json:"teams"`
 	Bypass     bool          `json:"bypass"`
 	CreatedAt  time.Time     `json:"created_at"`
 	ExpiresAt  time.Time     `json:"expires_at"`
@@ -41,7 +39,7 @@ type issuedDTO struct {
 
 func ToDTO(t entities.AccessToken) TokenDTO {
 	return TokenDTO{
-		ID: t.ID, OwnerID: t.OwnerID, Name: t.Name, Prefix: t.Prefix, Scopes: t.Scopes, Teams: t.TeamSlugs,
+		ID: t.ID, OwnerID: t.OwnerID, Name: t.Name, Prefix: t.Prefix, Scopes: t.Scopes,
 		Bypass: t.Bypass, CreatedAt: t.CreatedAt, ExpiresAt: t.ExpiresAt, LastUsedAt: t.LastUsedAt,
 		LastUsedIP: t.LastUsedIP, RevokedAt: t.RevokedAt,
 	}
@@ -58,7 +56,6 @@ type tokenInfoDTO struct {
 	Name      string        `json:"name"`
 	Prefix    string        `json:"prefix"`
 	Scopes    []scope.Scope `json:"scopes"`
-	Teams     []string      `json:"teams"`
 	Bypass    bool          `json:"bypass"`
 	ExpiresAt time.Time     `json:"expires_at"`
 }
@@ -74,7 +71,7 @@ func toWhoami(w entities.Whoami) whoamiDTO {
 		return result
 	}
 	result.Token = &tokenInfoDTO{
-		Name: w.Token.Name, Prefix: w.Token.Prefix, Scopes: w.Token.Scopes, Teams: w.Teams,
+		Name: w.Token.Name, Prefix: w.Token.Prefix, Scopes: w.Token.Scopes,
 		Bypass: w.Token.Bypass, ExpiresAt: w.Token.ExpiresAt,
 	}
 	return result

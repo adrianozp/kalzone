@@ -1,6 +1,6 @@
 {{define "content"}}
 {{$d := .Data}}{{$st := $d.Status}}{{$prod := $d.Prod.Env}}{{$live := $st.Live}}{{$running := $st.Running}}
-{{template "service-header" dict "Service" $d.Service "Team" $d.Team "Envs" $d.Envs "Tab" "overview"}}
+{{template "service-header" dict "Service" $d.Service "Envs" $d.Envs "Tab" "overview"}}
 
 <div class="prod-line">
   <div class="row">
@@ -85,14 +85,13 @@
 
 {{define "service-settings"}}{{$d := .Data}}
 <details class="settings">
-  <summary><span class="chev" aria-hidden="true">{{icon "chevron"}}</span><h2>Settings</h2><span class="muted small">About, limits, resources{{if $d.CanMaintain}}, danger zone{{end}}</span></summary>
+  <summary><span class="chev" aria-hidden="true">{{icon "chevron"}}</span><h2>Settings</h2><span class="muted small">About, access, limits, resources{{if $d.CanMaintain}}, danger zone{{end}}</span></summary>
   <div class="stack">
     <div class="card">
       <div class="card-header"><div><h2>About</h2><p>What this service is and where it comes from</p></div></div>
       <div class="card-body">
         <dl class="details">
           <dt>Description</dt><dd>{{if $d.Service.Description}}{{$d.Service.Description}}{{else}}<span class="muted">No description yet.</span>{{end}}</dd>
-          <dt>Owner</dt><dd><a href="/teams/{{$d.Team.Slug}}">{{$d.Team.Name}}</a></dd>
           <dt>Repository</dt><dd>{{if $d.Service.GitHubRepo}}<a class="mono" href="https://github.com/{{$d.Service.GitHubRepo}}" target="_blank" rel="noopener">{{$d.Service.GitHubRepo}}</a>{{else}}<span class="muted">Not linked</span>{{end}}</dd>
           <dt>Image</dt><dd>{{if $d.Service.ImageRepository}}<span class="mono">{{$d.Service.ImageRepository}}</span>{{else}}<span class="muted">Not set</span>{{end}}</dd>
           <dt>Health limits</dt><dd>{{template "limit" dict "Value" $d.Service.Limits.ResponseMS "Unit" " ms" "Name" "response p95"}} · {{template "limit" dict "Value" $d.Service.Limits.CPUPercent "Unit" "%" "Name" "CPU"}} · {{template "limit" dict "Value" $d.Service.Limits.DBCPUPercent "Unit" "%" "Name" "DB CPU"}}</dd>
@@ -123,6 +122,8 @@
       </div>
     </div>
 
+    {{template "service-access" $}}
+
     {{if $d.Resources}}
     <div class="card">
       <div class="card-header"><div><h2>Resources</h2></div><a href="/resources">Manage in Resources</a></div>
@@ -144,17 +145,8 @@
 
 {{define "danger-zone"}}{{$d := .Data}}
     <div class="card danger-zone">
-      <div class="card-header"><div><h2>Danger zone</h2><p>Maintainers of {{$d.Team.Name}} and admins only</p></div></div>
+      <div class="card-header"><div><h2>Danger zone</h2></div></div>
       <div class="card-body">
-        <div class="danger-row">
-          <div><h3>Move to another team</h3><p>The new team becomes responsible for this service and its config.</p></div>
-          <form class="form-inline" method="post" action="/services/{{$d.Service.Slug}}/transfer" hx-post="/services/{{$d.Service.Slug}}/transfer" hx-target="next .form-error">
-            {{template "csrf" $.Viewer.CSRFToken}}
-            <select name="team" aria-label="New owning team" style="width:200px">{{range $d.Teams}}{{if ne .ID $d.Team.ID}}<option value="{{.Slug}}">{{.Name}}</option>{{end}}{{end}}</select>
-            <button class="btn">{{icon "swap"}}Move</button>
-          </form>
-          <div class="form-error" style="width:100%"></div>
-        </div>
         <div class="danger-row">
           {{if $d.Service.Decommissioning}}
           <div><h3>Deletion in progress</h3><p>The service is frozen while it is removed from each environment; prod waits for approval when a token asked. Type the slug again to resume a teardown that failed or stalled.</p></div>
@@ -170,4 +162,67 @@
         </div>
       </div>
     </div>
+{{end}}
+
+{{define "service-access"}}{{$d := .Data}}{{$a := $d.Access}}{{$csrf := .Viewer.CSRFToken}}{{$slug := $d.Service.Slug}}
+    <div class="card">
+      <div class="card-header"><div><h2>Access</h2></div></div>
+      {{if $a.Members}}
+      <ul class="timeline">
+        {{range $a.Members}}
+        <li>
+          {{template "avatar" dict "Name" .User.Name "Login" .User.Login "URL" .User.AvatarURL "Class" ""}}
+          <div class="what"><div class="line"><b>{{if .User.Name}}{{.User.Name}}{{else}}{{.User.Login}}{{end}}</b></div><div class="small muted">@{{.User.Login}}</div></div>
+          <div class="row" style="margin-left:auto">
+            {{template "role-badge" (print .Role)}}
+            {{if $a.CanManage}}
+            <form method="post" action="/services/{{$slug}}/members/{{.User.Login}}/remove" hx-post="/services/{{$slug}}/members/{{.User.Login}}/remove" hx-confirm="Remove @{{.User.Login}} from {{$d.Service.Name}}?" hx-target="closest .card" hx-swap="afterbegin">
+              {{template "csrf" $csrf}}<button class="btn btn-ghost btn-icon btn-sm" title="Remove @{{.User.Login}}" aria-label="Remove @{{.User.Login}}">{{icon "x"}}</button>
+            </form>
+            {{end}}
+          </div>
+        </li>
+        {{end}}
+      </ul>
+      {{else}}{{template "empty" dict "Icon" "users" "Title" "Nobody has a role here yet" "Text" "" "Href" "" "Action" ""}}{{end}}
+      {{if $a.CanManage}}
+      <form class="card-body" style="border-top:1px solid var(--border)" method="post" action="/services/{{$slug}}/members" hx-post="/services/{{$slug}}/members" hx-target="find .form-error">
+        {{template "csrf" $csrf}}
+        <div class="form-error"></div>
+        <datalist id="member-logins">{{range $a.People}}<option value="{{.Login}}">{{if .Name}}{{.Name}}{{end}}</option>{{end}}</datalist>
+        <div class="form-inline">
+          <div class="field"><label for="member-login">{{if $a.Passwords}}Username{{else}}GitHub login{{end}}</label><input id="member-login" name="login" type="text" class="mono" list="member-logins" autocomplete="off" required></div>
+          <div class="field"><label for="member-role">Role</label>{{template "role-select" "member-role"}}</div>
+          <button class="btn btn-primary">{{icon "plus"}}Add or change</button>
+        </div>
+      </form>
+      {{end}}
+      {{if $a.CanInvite}}{{template "service-invites" $}}{{end}}
+    </div>
+{{end}}
+
+{{define "role-select"}}<select id="{{.}}" name="role"><option value="viewer">Viewer</option><option value="dev" selected>Dev</option><option value="maintainer">Maintainer</option></select>{{end}}
+
+{{define "service-invites"}}{{$d := .Data}}{{$a := $d.Access}}{{$csrf := .Viewer.CSRFToken}}{{$slug := $d.Service.Slug}}
+      <div class="card-body" style="border-top:1px solid var(--border)">
+        <h3>Invites</h3>
+        {{if $a.InviteURL}}<div class="alert alert-warn" style="margin:12px 0">{{icon "key"}}<span>Send this {{$a.InviteRole}} invite now, it is shown only once: <code class="mono">{{$a.InviteURL}}</code></span></div>{{end}}
+        {{if $a.Invites}}
+        <ul class="timeline">
+          {{range $a.Invites}}
+          <li>
+            <div class="what"><div class="line">{{template "role-badge" .Role}}</div><div class="small muted">by @{{if .CreatedByLogin}}{{.CreatedByLogin}}{{else}}unknown{{end}} · expires in <span title="{{date .ExpiresAt}}">{{left .ExpiresAt}}</span></div></div>
+            <form style="margin-left:auto" method="post" action="/services/{{$slug}}/invites/{{.ID}}/revoke" hx-post="/services/{{$slug}}/invites/{{.ID}}/revoke" hx-confirm="Revoke this invite? Its link stops working." hx-target="closest .card" hx-swap="afterbegin">
+              {{template "csrf" $csrf}}<button class="btn btn-ghost btn-sm">Revoke</button>
+            </form>
+          </li>
+          {{end}}
+        </ul>
+        {{end}}
+        <form class="form-inline" style="margin-top:12px" method="post" action="/services/{{$slug}}/invites">
+          {{template "csrf" $csrf}}
+          <div class="field"><label for="invite-role">Role</label>{{template "role-select" "invite-role"}}</div>
+          <button class="btn btn-primary">{{icon "plus"}}Create invite link</button>
+        </form>
+      </div>
 {{end}}

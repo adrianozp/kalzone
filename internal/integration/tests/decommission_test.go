@@ -50,7 +50,7 @@ func Test_DeletingAServiceThatNeverRanFreesItsSlugAtOnce(t *testing.T) {
 	_, p := setupPlaces(t)
 
 	view := startDeleting(t, p.mia, "places-api")
-	recreated := p.bob.Do(t, http.MethodPost, "/api/v1/services", map[string]string{"slug": "places-api", "name": "Places API again", "owner_team": "places"})
+	recreated := p.bob.Do(t, http.MethodPost, "/api/v1/services", map[string]string{"slug": "places-api", "name": "Places API again"})
 
 	require.True(t, view.Deleted)
 	require.Empty(t, view.Teardown)
@@ -89,7 +89,7 @@ func Test_TheLastSuccessfulRemovalFinishesTheDeletion(t *testing.T) {
 	gone := p.bob.Do(t, http.MethodGet, "/api/v1/services/places-api", nil)
 	queues := p.bob.Do(t, http.MethodGet, "/api/v1/queues", nil)
 	desired := s.Agent(t, http.MethodGet, agentapi.DesiredPath, nil)
-	reused := p.bob.Do(t, http.MethodPost, "/api/v1/services", map[string]string{"slug": "places-api", "name": "Places API again", "owner_team": "places"})
+	reused := p.bob.Do(t, http.MethodPost, "/api/v1/services", map[string]string{"slug": "places-api", "name": "Places API again"})
 
 	require.Equal(t, http.StatusNotFound, gone.Status, gone.Body)
 	require.NotContains(t, queues.Body, `"emails"`)

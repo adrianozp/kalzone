@@ -34,7 +34,7 @@ type plan struct {
 }
 
 func (p plan) resource() authz.Resource {
-	return authz.Resource{TeamID: p.service.OwnerTeamID, Environment: p.env}
+	return authz.Resource{ServiceID: p.service.ID, Environment: p.env}
 }
 
 func (u DeploymentsUsecase) authorize(ctx context.Context, a actor.Actor, serviceSlug, environment string) (plan, error) {

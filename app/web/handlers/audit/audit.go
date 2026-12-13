@@ -8,7 +8,6 @@ import (
 	"github.com/gin-gonic/gin"
 	entities "github.com/klzn-labs/kalzone/app/audit/entities"
 	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
-	team "github.com/klzn-labs/kalzone/app/team/entities"
 	"github.com/klzn-labs/kalzone/app/web"
 	"github.com/klzn-labs/kalzone/internal/httpserver"
 	"github.com/klzn-labs/kalzone/internal/requestctx"
@@ -25,19 +24,14 @@ type FilterResolver interface {
 	Resolve(ctx context.Context, query entities.Query) (entities.Filter, error)
 }
 
-type Teams interface {
-	ListFor(ctx context.Context, a actor.Actor) ([]team.Team, error)
-}
-
 type Services interface {
-	ListFor(ctx context.Context, a actor.Actor, teamSlug string) ([]catalog.Service, error)
+	ListFor(ctx context.Context, a actor.Actor) ([]catalog.Service, error)
 }
 
 type data struct {
 	Query    entities.Query
 	Activity []web.Activity
 	Older    string
-	Teams    []team.Team
 	Services []catalog.Service
 	Envs     []catalog.Environment
 }
@@ -47,12 +41,11 @@ type AuditHandler struct {
 	views    web.Views
 	events   Events
 	resolver FilterResolver
-	teams    Teams
 	services Services
 }
 
-func NewAuditHandler(renderer *web.Renderer, views web.Views, events Events, resolver FilterResolver, teams Teams, services Services) AuditHandler {
-	return AuditHandler{renderer: renderer, views: views, events: events, resolver: resolver, teams: teams, services: services}
+func NewAuditHandler(renderer *web.Renderer, views web.Views, events Events, resolver FilterResolver, services Services) AuditHandler {
+	return AuditHandler{renderer: renderer, views: views, events: events, resolver: resolver, services: services}
 }
 
 func (h AuditHandler) Show(c *gin.Context) {
@@ -83,20 +76,16 @@ func (h AuditHandler) build(ctx context.Context, a actor.Actor, q entities.Query
 }
 
 func (h AuditHandler) options(ctx context.Context, a actor.Actor) (data, error) {
-	teams, err := h.teams.ListFor(ctx, a)
-	if err != nil {
-		return data{}, err
-	}
-	services, err := h.services.ListFor(ctx, a, "")
+	services, err := h.services.ListFor(ctx, a)
 	if err != nil {
 		return data{}, err
 	}
 	envs, err := h.views.Environments(ctx)
-	return data{Teams: teams, Services: services, Envs: envs}, err
+	return data{Services: services, Envs: envs}, err
 }
 
 func queryFrom(c *gin.Context) entities.Query {
-	q := entities.Query{Team: c.Query("team"), Service: c.Query("service"), Actor: c.Query("actor"), Token: c.Query("token"), Environment: c.Query("env"), Limit: pageSize}
+	q := entities.Query{Service: c.Query("service"), Actor: c.Query("actor"), Token: c.Query("token"), Environment: c.Query("env"), Limit: pageSize}
 	if before, err := time.Parse(time.RFC3339Nano, c.Query("before")); err == nil {
 		q.Before = &before
 	}

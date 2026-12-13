@@ -34,7 +34,6 @@ type Request struct {
 	ServiceID      string
 	ServiceSlug    string
 	Resource       string
-	TeamID         string
 	Environment    string
 	Summary        string
 	Payload        []byte
@@ -56,13 +55,13 @@ type Request struct {
 }
 
 type Filter struct {
-	Status    Status
-	ServiceID string
-	TeamIDs   []string
-	AllTeams  bool
-	Before    *time.Time
-	BeforeID  string
-	Limit     int
+	Status      Status
+	ServiceID   string
+	ServiceIDs  []string
+	AllServices bool
+	Before      *time.Time
+	BeforeID    string
+	Limit       int
 }
 
 func (r Request) Pending() bool {

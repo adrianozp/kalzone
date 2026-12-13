@@ -1,14 +1,13 @@
 {{define "service-header"}}
 <div class="page-header">
   <div>
-    <div class="eyebrow"><a href="/services">Services</a> / <a href="/teams/{{.Team.Slug}}">{{.Team.Slug}}</a></div>
+    <div class="eyebrow"><a href="/services">Services</a></div>
     <div class="title-row">
       {{template "service-icon" dict "Slug" .Service.Slug "Name" .Service.Name "Large" true}}
       <div>
         <h1>{{.Service.Name}}</h1>
         <div class="row" style="margin-top:4px">
           <span class="mono muted">{{.Service.Slug}}</span>
-          <span class="badge badge-accent">{{icon "users"}}{{.Team.Name}}</span>
           {{if .Service.Decommissioning}}<span class="badge badge-danger badge-pulse"><span class="dot"></span>being deleted</span>{{end}}
           {{if .Service.GitHubRepo}}<a class="badge badge-outline" href="https://github.com/{{.Service.GitHubRepo}}" target="_blank" rel="noopener">{{icon "github"}}{{.Service.GitHubRepo}}</a>{{end}}
         </div>

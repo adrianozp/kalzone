@@ -9,7 +9,7 @@ import (
 )
 
 type Crons interface {
-	ListFor(ctx context.Context, a actor.Actor, environment, teamSlug string) ([]cronEntities.Cron, error)
+	ListFor(ctx context.Context, a actor.Actor, environment string) ([]cronEntities.Cron, error)
 }
 
 type ServiceNames interface {
@@ -26,7 +26,7 @@ func NewSource(crons Crons, names ServiceNames) Source {
 }
 
 func (s Source) Resources(ctx context.Context, a actor.Actor, environment string) ([]entities.Resource, error) {
-	list, err := s.crons.ListFor(ctx, a, environment, "")
+	list, err := s.crons.ListFor(ctx, a, environment)
 	if err != nil {
 		return nil, err
 	}
@@ -43,7 +43,7 @@ func (s Source) resource(ctx context.Context, c cronEntities.Cron) entities.Reso
 		attached = append(attached, slug)
 	}
 	return entities.Resource{
-		Kind: entities.KindCron, Name: c.Name, Environment: c.Environment, TeamID: c.TeamID,
+		Kind: entities.KindCron, Name: c.Name, Environment: c.Environment,
 		Attached: attached, CreatedAt: c.CreatedAt,
 	}
 }

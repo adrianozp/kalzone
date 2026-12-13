@@ -41,7 +41,7 @@ func (r EventRepository) List(ctx context.Context, filter entities.Filter) ([]en
 }
 
 func filtered(tx *gorm.DB, f entities.Filter) *gorm.DB {
-	tx = whereSet(tx, "team_id = ?", f.TeamID)
+	tx = whereSet(tx, "service_id = ?", f.ServiceID)
 	tx = whereSet(tx, "target_id = ?", f.TargetID)
 	tx = whereSet(tx, "actor_id = ?", f.ActorID)
 	tx = whereSet(tx, "token_id = ?", f.TokenID)
@@ -50,10 +50,10 @@ func filtered(tx *gorm.DB, f entities.Filter) *gorm.DB {
 }
 
 func visible(tx *gorm.DB, f entities.Filter) *gorm.DB {
-	if f.AllTeams {
+	if f.AllServices {
 		return tx
 	}
-	return tx.Where("team_id IN ? OR (team_id = '' AND actor_id = ?)", f.TeamIDs, f.ViewerID)
+	return tx.Where("service_id IN ? OR (service_id = '' AND actor_id = ?)", f.ServiceIDs, f.ViewerID)
 }
 
 func before(tx *gorm.DB, f entities.Filter) *gorm.DB {

@@ -44,7 +44,7 @@ func Test_Sync_WritesEveryDashboardAndPublishesTheAttachments(t *testing.T) {
 
 	require.NoError(t, dashboards.NewDashboardsUsecase(g, apiAndWeb(), p, &orgs{}).Sync(context.Background()))
 
-	require.Equal(t, []string{"platform-api", "platform-web", "kalzone-controlplane"}, g.written)
+	require.Equal(t, []string{"platform-api", "platform-web", "kalzone-controlplane", "kalzone-database", "kalzone-queue"}, g.written)
 	require.Equal(t, []string{"api", "web"}, []string{p.published[0].Slug, p.published[1].Slug})
 }
 
@@ -63,15 +63,15 @@ func Test_Sync_WritesDashboardsWhenThePublisherFails(t *testing.T) {
 	err := dashboards.NewDashboardsUsecase(g, apiAndWeb(), p, &orgs{}).Sync(context.Background())
 
 	require.ErrorContains(t, err, "pushgateway down")
-	require.Len(t, g.written, 3)
+	require.Len(t, g.written, 5)
 }
 
-func Test_Sync_WritesThePlatformDashboardWithoutServices(t *testing.T) {
+func Test_Sync_WritesThePlatformAndResourceDashboardsWithoutServices(t *testing.T) {
 	g := &grafana{enabled: true}
 
 	require.NoError(t, dashboards.NewDashboardsUsecase(g, &catalog{}, &publisher{}, &orgs{}).Sync(context.Background()))
 
-	require.Equal(t, []string{"kalzone-controlplane"}, g.written)
+	require.Equal(t, []string{"kalzone-controlplane", "kalzone-database", "kalzone-queue"}, g.written)
 }
 
 func Test_Sync_SkipsADisabledPublisher(t *testing.T) {
@@ -104,18 +104,18 @@ func Test_WithSharing_NamesServicesOnTheSameSchema(t *testing.T) {
 	require.Equal(t, []string{"api", "importer"}, services[1].Databases[0].SharedWith)
 }
 
-func Test_Sync_HandsTheSharedServicesToTheTeamOrgs(t *testing.T) {
+func Test_Sync_SyncsTheGrafanaOrgs(t *testing.T) {
 	o := &orgs{}
 
 	require.NoError(t, dashboards.NewDashboardsUsecase(&grafana{enabled: true}, apiAndWeb(), &publisher{}, o).Sync(context.Background()))
 
-	require.Equal(t, []string{"api", "web"}, []string{o.synced[0].Slug, o.synced[1].Slug})
+	require.Equal(t, 1, o.synced)
 }
 
-func Test_SyncsOn_TeamAndAdminChanges(t *testing.T) {
+func Test_SyncsOn_PeopleAndAdminChanges(t *testing.T) {
 	u := dashboards.NewDashboardsUsecase(&grafana{}, &catalog{}, &publisher{}, &orgs{})
 
-	for _, action := range []string{"team.created", "team.deleted", "team.member_put", "team.member_removed", "user.admin_granted", "user.admin_revoked"} {
+	for _, action := range []string{"user.removed", "user.admin_granted", "user.admin_revoked"} {
 		require.True(t, u.SyncsOn(action), action)
 	}
 }

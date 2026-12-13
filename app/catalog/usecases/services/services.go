@@ -17,8 +17,8 @@ type ServiceStore interface {
 	List(ctx context.Context, filter entities.ServiceFilter) ([]entities.Service, error)
 }
 
-type TeamLookup interface {
-	IDBySlug(ctx context.Context, slug string) (string, error)
+type Owners interface {
+	GrantMaintainer(ctx context.Context, serviceID, userID string) error
 }
 
 type Authorizer interface {
@@ -31,13 +31,13 @@ type Publisher interface {
 
 type ServicesUsecase struct {
 	store     ServiceStore
-	teams     TeamLookup
+	owners    Owners
 	authz     Authorizer
 	publisher Publisher
 }
 
-func NewServicesUsecase(store ServiceStore, teams TeamLookup, authz Authorizer, publisher Publisher) ServicesUsecase {
-	return ServicesUsecase{store: store, teams: teams, authz: authz, publisher: publisher}
+func NewServicesUsecase(store ServiceStore, owners Owners, authz Authorizer, publisher Publisher) ServicesUsecase {
+	return ServicesUsecase{store: store, owners: owners, authz: authz, publisher: publisher}
 }
 
 func (u ServicesUsecase) List(ctx context.Context, filter entities.ServiceFilter) ([]entities.Service, error) {
@@ -55,17 +55,9 @@ func (u ServicesUsecase) GetByID(ctx context.Context, id string) (entities.Servi
 func serviceEvent(a actor.Actor, action string, s entities.Service, details map[string]any) events.Event {
 	return events.Event{
 		ActorID: a.UserID, ActorLogin: a.Login, TokenID: a.Token.ID, TokenName: a.Token.Name, Action: action,
-		TargetKind: events.TargetService, TargetID: s.ID, TargetName: s.Slug, TeamID: s.OwnerTeamID,
+		TargetKind: events.TargetService, TargetID: s.ID, TargetName: s.Slug, ServiceID: s.ID,
 		Details: details,
 	}
-}
-
-func (u ServicesUsecase) ListOwnedBy(ctx context.Context, teamSlug string) ([]entities.Service, error) {
-	teamID, err := u.teams.IDBySlug(ctx, teamSlug)
-	if err != nil {
-		return nil, err
-	}
-	return u.store.List(ctx, entities.ServiceFilter{OwnerTeamIDs: []string{teamID}})
 }
 
 func (u ServicesUsecase) ForRepository(ctx context.Context, githubRepo string) ([]entities.Service, error) {

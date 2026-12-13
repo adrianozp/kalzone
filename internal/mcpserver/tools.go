@@ -23,9 +23,9 @@ var errUndocumented = errors.New("the operation is missing from the document")
 
 var excluded = map[string]bool{
 	"getOpenAPI": true, "getMe": true, "listTokens": true, "createToken": true, "revokeToken": true,
-	"createTeam": true, "deleteTeam": true, "putMember": true, "removeMember": true,
+	"putMember": true, "removeMember": true,
 	"listUsers": true, "getUser": true, "setAdmin": true,
-	"deleteService": true, "transferService": true, "deleteQueue": true, "unsetSecret": true,
+	"deleteService": true, "deleteQueue": true, "unsetSecret": true,
 }
 
 type call struct {

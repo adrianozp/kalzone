@@ -56,7 +56,7 @@ func Test_Revise_ChecksEditConfigForTheOwnerTeamAndEnvironment(t *testing.T) {
 
 	require.NoError(t, devErr)
 	require.ErrorIs(t, prodErr, apperror.Forbidden(""))
-	require.Equal(t, authz.Resource{TeamID: "t1", Environment: "dev"}, f.checks.resources[0])
+	require.Equal(t, authz.Resource{ServiceID: "s1", Environment: "dev"}, f.checks.resources[0])
 	require.Len(t, f.store.revisions, 1)
 }
 
@@ -141,7 +141,7 @@ func Test_Revise_PublishesChangedKeysWithoutValues(t *testing.T) {
 	event := f.events.events[0]
 	require.Equal(t, "config.revised", event.Action)
 	require.Equal(t, "dev", event.Environment)
-	require.Equal(t, "t1", event.TeamID)
+	require.Equal(t, "s1", event.ServiceID)
 	require.Equal(t, []string{"env.DB_HOST"}, event.Details["changed"])
 	require.NotContains(t, event.Details, "db.internal")
 }

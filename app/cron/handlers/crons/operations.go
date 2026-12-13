@@ -9,7 +9,6 @@ import (
 
 type listParams struct {
 	Environment string `query:"environment" description:"only crons of this environment"`
-	Team        string `query:"team" description:"only crons of this team"`
 	apispec.ListParams
 }
 

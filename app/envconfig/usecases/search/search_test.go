@@ -29,18 +29,10 @@ type directory struct{}
 
 func (directory) Services(context.Context) ([]entities.ServiceRef, error) {
 	return []entities.ServiceRef{
-		{ID: "s1", Slug: "worker", OwnerTeamID: "t1"},
-		{ID: "s2", Slug: "api", OwnerTeamID: "t1"},
-		{ID: "s3", Slug: "billing", OwnerTeamID: "t2"},
+		{ID: "s1", Slug: "worker"},
+		{ID: "s2", Slug: "api"},
+		{ID: "s3", Slug: "billing"},
 	}, nil
-}
-
-func (directory) TeamID(_ context.Context, slug string) (string, error) {
-	ids := map[string]string{"places": "t1", "money": "t2"}
-	if id, found := ids[slug]; found {
-		return id, nil
-	}
-	return "", apperror.NotFound("team not found")
 }
 
 type environments struct{}
@@ -59,14 +51,14 @@ var matches = store{
 	{ServiceID: "gone", Environment: "dev", Revision: 1, Kind: entities.MatchEnv, Value: "x"},
 }
 
-var placesToken = actor.Actor{UserID: "ana", Teams: []string{"t1", "t2"}, Token: actor.Token{ID: "k1", TeamIDs: []string{"t1"}}}
+var anaToken = actor.Actor{UserID: "ana", Services: []string{"s1", "s2"}, Token: actor.Token{ID: "k1"}}
 
 func usecase() search.SearchUsecase {
 	return search.NewSearchUsecase(matches, directory{}, environments{})
 }
 
-func Test_Find_OrdersMatchesByServiceAndHidesOtherTeams(t *testing.T) {
-	found, err := usecase().Find(ctx, placesToken, search.Query{Key: "LOG_LEVEL"})
+func Test_Find_OrdersMatchesByServiceAndHidesServicesWithoutARole(t *testing.T) {
+	found, err := usecase().Find(ctx, anaToken, search.Query{Key: "LOG_LEVEL"})
 
 	require.NoError(t, err)
 	require.Equal(t, []entities.Match{
@@ -75,35 +67,29 @@ func Test_Find_OrdersMatchesByServiceAndHidesOtherTeams(t *testing.T) {
 	}, found)
 }
 
-func Test_Find_NarrowsByTeamAndEnvironment(t *testing.T) {
-	session := actor.Actor{UserID: "ana", Teams: []string{"t1", "t2"}}
+func Test_Find_NarrowsByEnvironment(t *testing.T) {
+	session := actor.Actor{UserID: "ana", Services: []string{"s1", "s2", "s3"}}
 
-	money, err := usecase().Find(ctx, session, search.Query{Key: "LOG_LEVEL", Team: "money"})
-	require.NoError(t, err)
 	prod, err := usecase().Find(ctx, session, search.Query{Key: "LOG_LEVEL", Environment: "prod"})
-	require.NoError(t, err)
 
-	require.Len(t, money, 1)
-	require.Equal(t, "billing", money[0].ServiceSlug)
+	require.NoError(t, err)
 	require.Len(t, prod, 2)
 }
 
-func Test_Find_RefusesBadKeysUnknownEnvironmentsAndUngrantedTeams(t *testing.T) {
-	_, missing := usecase().Find(ctx, placesToken, search.Query{})
-	_, path := usecase().Find(ctx, placesToken, search.Query{Key: `A"].x`})
-	_, env := usecase().Find(ctx, placesToken, search.Query{Key: "A", Environment: "qa"})
-	_, team := usecase().Find(ctx, placesToken, search.Query{Key: "A", Team: "money"})
+func Test_Find_RefusesBadKeysAndUnknownEnvironments(t *testing.T) {
+	_, missing := usecase().Find(ctx, anaToken, search.Query{})
+	_, path := usecase().Find(ctx, anaToken, search.Query{Key: `A"].x`})
+	_, env := usecase().Find(ctx, anaToken, search.Query{Key: "A", Environment: "qa"})
 
 	require.Equal(t, "key", missing.(*apperror.AppError).Field)
 	require.Equal(t, "key", path.(*apperror.AppError).Field)
 	require.ErrorIs(t, env, apperror.NotFound(""))
-	require.ErrorIs(t, team, apperror.TeamNotGranted(""))
 }
 
 func Test_Find_NeverShowsASecretValue(t *testing.T) {
 	leaky := store{{ServiceID: "s1", Environment: "prod", Revision: 7, Kind: entities.MatchSecret, Value: "hunter2"}}
 
-	found, err := search.NewSearchUsecase(leaky, directory{}, environments{}).Find(ctx, placesToken, search.Query{Key: "TOKEN"})
+	found, err := search.NewSearchUsecase(leaky, directory{}, environments{}).Find(ctx, anaToken, search.Query{Key: "TOKEN"})
 
 	require.NoError(t, err)
 	require.Len(t, found, 1)

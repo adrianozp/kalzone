@@ -11,9 +11,9 @@ import (
 
 var scopeOf = map[Action]scope.Scope{
 	CreateService: scope.Services, EditService: scope.Services, EditQueue: scope.Services, EditDatabase: scope.Services, EditCron: scope.Services,
-	DeleteService: scope.ServicesAdmin, TransferService: scope.ServicesAdmin, AdoptDatabase: scope.ServicesAdmin,
+	DeleteService: scope.ServicesAdmin, AdoptDatabase: scope.ServicesAdmin, ManageAccess: scope.ServicesAdmin, ManageInvites: scope.ServicesAdmin,
 	CreateRelease: scope.Builds, EditConfig: scope.Config, EditSecrets: scope.Secrets, Deploy: scope.Deploy, ReadLogs: scope.Logs,
-	ManageMembers: scope.TeamsAdmin, ManageInvites: scope.TeamsAdmin, ManageTeams: scope.TeamsAdmin, ManageTokens: scope.TokensAdmin,
+	ManageTokens: scope.TokensAdmin,
 }
 
 var protectable = map[Action]bool{EditConfig: true, EditSecrets: true, EditQueue: true, EditDatabase: true, EditCron: true, Deploy: true}
@@ -32,22 +32,10 @@ func (p Policy) tokenGate(ctx context.Context, a actor.Actor, action Action, r R
 	if !a.Token.Has(needed) {
 		return "", apperror.MissingScope(string(needed))
 	}
-	if err := teamsGranted(a, r.TeamID, r.DestinationTeamID); err != nil {
-		return "", err
-	}
 	if !protectable[action] {
 		return Open, nil
 	}
 	return p.protectedRule(ctx, a, r)
-}
-
-func teamsGranted(a actor.Actor, teamIDs ...string) error {
-	for _, teamID := range teamIDs {
-		if teamID != "" && !a.TokenGrants(teamID) {
-			return apperror.TeamNotGranted(teamID)
-		}
-	}
-	return nil
 }
 
 func (p Policy) protectedRule(ctx context.Context, a actor.Actor, r Resource) (Gate, error) {
@@ -84,7 +72,7 @@ func bypassEvent(a actor.Actor, action Action, r Resource) events.Event {
 	return events.Event{
 		ActorID: a.UserID, ActorLogin: a.Login, TokenID: a.Token.ID, TokenName: a.Token.Name,
 		Action: "token.bypass_used", TargetKind: events.TargetToken, TargetID: a.Token.ID, TargetName: a.Token.Name,
-		TeamID: r.TeamID, Environment: r.Environment, Details: map[string]any{"action": string(action)},
+		ServiceID: r.ServiceID, Environment: r.Environment, Details: map[string]any{"action": string(action)},
 	}
 }
 

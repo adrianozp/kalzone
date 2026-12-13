@@ -10,7 +10,7 @@ import (
 )
 
 type Databases interface {
-	ListFor(ctx context.Context, a actor.Actor, environment, teamSlug string) ([]databaseEntities.Database, error)
+	ListFor(ctx context.Context, a actor.Actor, environment string) ([]databaseEntities.Database, error)
 	AttachmentsFor(ctx context.Context, a actor.Actor, environment, name string) ([]databases.AttachmentView, error)
 }
 
@@ -23,7 +23,7 @@ func NewSource(databases Databases) Source {
 }
 
 func (s Source) Resources(ctx context.Context, a actor.Actor, environment string) ([]entities.Resource, error) {
-	list, err := s.databases.ListFor(ctx, a, environment, "")
+	list, err := s.databases.ListFor(ctx, a, environment)
 	if err != nil {
 		return nil, err
 	}
@@ -41,7 +41,7 @@ func (s Source) Resources(ctx context.Context, a actor.Actor, environment string
 func (s Source) resource(ctx context.Context, a actor.Actor, db databaseEntities.Database) (entities.Resource, error) {
 	views, err := s.databases.AttachmentsFor(ctx, a, db.Environment, db.Name)
 	return entities.Resource{
-		Kind: entities.KindDatabase, Name: db.Name, Environment: db.Environment, TeamID: db.TeamID,
+		Kind: entities.KindDatabase, Name: db.Name, Environment: db.Environment,
 		Attached: activeServices(views), CreatedAt: db.CreatedAt,
 	}, err
 }

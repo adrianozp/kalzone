@@ -54,7 +54,7 @@ func (u RequestsUsecase) decidable(ctx context.Context, a actor.Actor, id string
 	if err != nil {
 		return entities.Request{}, err
 	}
-	if err := u.authz.Can(ctx, a, authz.ApproveRequest, authz.Resource{TeamID: r.TeamID}); err != nil {
+	if err := u.authz.Can(ctx, a, authz.ApproveRequest, authz.Resource{ServiceID: r.ServiceID}); err != nil {
 		return entities.Request{}, err
 	}
 	if !r.Pending() {
@@ -126,7 +126,7 @@ func messageOf(err error) string {
 const serviceDeleted = "the service is being deleted"
 
 func (u RequestsUsecase) CancelForService(ctx context.Context, a actor.Actor, serviceID string) error {
-	pending, err := u.store.List(ctx, entities.Filter{Status: entities.StatusPending, ServiceID: serviceID, AllTeams: true, Limit: listLimit})
+	pending, err := u.store.List(ctx, entities.Filter{Status: entities.StatusPending, ServiceID: serviceID, AllServices: true, Limit: listLimit})
 	if err != nil {
 		return err
 	}

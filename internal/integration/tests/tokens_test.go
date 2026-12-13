@@ -26,13 +26,12 @@ type whoami struct {
 		Name   string   `json:"name"`
 		Prefix string   `json:"prefix"`
 		Scopes []string `json:"scopes"`
-		Teams  []string `json:"teams"`
 		Bypass bool     `json:"bypass"`
 	} `json:"token"`
 }
 
 func tokenBody(name string, scopes ...string) map[string]any {
-	return map[string]any{"name": name, "scopes": scopes, "teams": []string{"places"}}
+	return map[string]any{"name": name, "scopes": scopes}
 }
 
 func issue(t *testing.T, c *integration.Client, body map[string]any) issuedToken {
@@ -66,7 +65,7 @@ func Test_ABearerTokenIsRefusedOnPages(t *testing.T) {
 func Test_InvalidExpiredAndRevokedTokensGetTheirCodes(t *testing.T) {
 	s, p := setupPlaces(t)
 	revoked := issue(t, p.bob, tokenBody("revoked", "read"))
-	expiring := issue(t, p.bob, map[string]any{"name": "short", "scopes": []string{"read"}, "teams": []string{"places"}, "expires_in_days": 1})
+	expiring := issue(t, p.bob, map[string]any{"name": "short", "scopes": []string{"read"}, "expires_in_days": 1})
 	p.bob.MustJSON(t, http.MethodDelete, "/api/v1/tokens/"+revoked.ID, nil, http.StatusNoContent, nil)
 
 	garbage := s.WithToken(t, "plat_nope").Do(t, http.MethodGet, "/api/v1/whoami", nil)

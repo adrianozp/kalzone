@@ -89,13 +89,10 @@ func (r QueueRepository) Get(ctx context.Context, environment, name string) (ent
 	return r.hydrate(ctx, model)
 }
 
-func (r QueueRepository) List(ctx context.Context, environment, teamID string) ([]entities.Queue, error) {
+func (r QueueRepository) List(ctx context.Context, environment string) ([]entities.Queue, error) {
 	query := r.db.WithContext(ctx).Order("environment, name")
 	if environment != "" {
 		query = query.Where("environment = ?", environment)
-	}
-	if teamID != "" {
-		query = query.Where("team_id = ?", teamID)
 	}
 	var models []queueModel
 	if err := query.Find(&models).Error; err != nil {
@@ -105,7 +102,7 @@ func (r QueueRepository) List(ctx context.Context, environment, teamID string) (
 }
 
 func (r QueueRepository) All(ctx context.Context) ([]entities.Queue, error) {
-	return r.List(ctx, "", "")
+	return r.List(ctx, "")
 }
 
 func (r QueueRepository) Delete(ctx context.Context, queueID string, deletion entities.Command) error {

@@ -17,7 +17,7 @@ import (
 )
 
 var ctx = context.Background()
-var ana = actor.Actor{UserID: "ana", Teams: []string{"t1"}, Login: "ana"}
+var ana = actor.Actor{UserID: "ana", Services: []string{"s1", "s2", "s3"}, Login: "ana"}
 
 type releases map[string]entities.ReleaseRef
 

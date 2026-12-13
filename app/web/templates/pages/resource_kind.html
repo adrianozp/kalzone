@@ -49,7 +49,7 @@
 <div class="card">
   {{if .Databases}}
   <div class="table-scroll"><table class="table">
-    <thead><tr><th>Database</th><th>Env</th><th>Schema</th><th>Attached services</th><th>Team</th></tr></thead>
+    <thead><tr><th>Database</th><th>Env</th><th>Schema</th><th>Attached services</th></tr></thead>
     <tbody>
     {{range .Databases}}
       <tr class="row-linked">
@@ -57,12 +57,11 @@
         <td>{{template "env-badge" .Database.Environment}}</td>
         <td class="mono">{{.Database.Schema}}</td>
         <td class="mono">{{if .Attached}}{{join .Attached ", "}}{{else}}<span class="muted">none</span>{{end}}</td>
-        <td>{{.Team}}</td>
       </tr>
     {{end}}
     </tbody>
   </table></div>
-  {{else}}{{template "empty" dict "Icon" "database" "Title" "No databases yet" "Text" "Create a database and attach it to a service; its credentials arrive on the next deploy." "Href" "/resources/new/database" "Action" "New database"}}{{end}}
+  {{else}}{{template "empty" dict "Icon" "database" "Title" "No databases yet" "Text" "Create a database and attach it to a service; its credentials arrive on the next deploy." "Href" .NewHref "Action" "New database"}}{{end}}
 </div>
 {{end}}
 

@@ -34,7 +34,7 @@ func (u DeploymentsUsecase) propose(ctx context.Context, p plan, o Proposal) err
 	o.Ships = u.shipsFor(ctx, o.Kind, live.ReleaseID, p.release.ID)
 	pending, err := u.requests.Submit(ctx, p.actor, approval.Change{
 		Kind: o.Kind, Subject: "deploy", ServiceID: p.service.ID, ServiceSlug: p.service.Slug,
-		TeamID: p.service.OwnerTeamID, Environment: p.env, Summary: summaryOf(o.Kind, p), Proposal: o,
+		Environment: p.env, Summary: summaryOf(o.Kind, p), Proposal: o,
 	})
 	if err != nil {
 		return err

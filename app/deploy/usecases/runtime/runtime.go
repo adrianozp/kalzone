@@ -60,7 +60,7 @@ func (u RuntimeUsecase) visibleService(ctx context.Context, a actor.Actor, servi
 		return entities.ServiceRef{}, errEnvironmentRequired
 	}
 	service, err := u.services.FindService(ctx, serviceSlug)
-	if err == nil && !a.Sees(service.OwnerTeamID) {
+	if err == nil && !a.Sees(service.ID) {
 		return entities.ServiceRef{}, errServiceNotVisible
 	}
 	return service, err

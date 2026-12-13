@@ -17,7 +17,7 @@ type Event struct {
 	TargetKind  string
 	TargetID    string
 	TargetName  string
-	TeamID      string
+	ServiceID   string
 	Environment string
 	Details     map[string]any
 }
@@ -27,7 +27,6 @@ type Subscriber interface {
 }
 
 const (
-	TargetTeam       = "team"
 	TargetUser       = "user"
 	TargetService    = "service"
 	TargetConfig     = "config"

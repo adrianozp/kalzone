@@ -10,7 +10,6 @@ import (
 	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
 	identity "github.com/klzn-labs/kalzone/app/identity/entities"
 	release "github.com/klzn-labs/kalzone/app/release/entities"
-	team "github.com/klzn-labs/kalzone/app/team/entities"
 	"github.com/klzn-labs/kalzone/app/web"
 	"github.com/klzn-labs/kalzone/internal/httpserver"
 	"github.com/klzn-labs/kalzone/internal/requestctx"
@@ -48,7 +47,6 @@ type Row struct {
 
 type data struct {
 	Service  catalog.Service
-	Team     team.Team
 	Envs     []EnvTab
 	Rows     []Row
 	CanEdit  bool
@@ -104,7 +102,7 @@ func (h ReleasesHandler) build(ctx context.Context, a actor.Actor, slug string) 
 	if d.Rows, err = h.rows(ctx, list); err != nil {
 		return data{}, err
 	}
-	resource := authz.Resource{TeamID: d.Service.OwnerTeamID}
+	resource := authz.Resource{ServiceID: d.Service.ID}
 	d.CanEdit = h.views.Can(ctx, a, authz.EditService, resource)
 	d.CanBuild = h.views.Can(ctx, a, authz.CreateRelease, resource)
 	d.Building = anyBuilding(list)
@@ -117,12 +115,8 @@ func (h ReleasesHandler) frame(ctx context.Context, a actor.Actor, slug string) 
 	if err != nil {
 		return data{}, err
 	}
-	teams, err := h.views.TeamsByID(ctx, []string{service.OwnerTeamID})
-	if err != nil {
-		return data{}, err
-	}
 	envs, err := h.views.Environments(ctx)
-	d := data{Service: service, Team: teams[service.OwnerTeamID], Snippet: callerWorkflow, Uses: buildWorkflowUses}
+	d := data{Service: service, Snippet: callerWorkflow, Uses: buildWorkflowUses}
 	for _, env := range envs {
 		d.Envs = append(d.Envs, EnvTab{Env: env})
 	}

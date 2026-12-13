@@ -22,8 +22,8 @@ type UserReader interface {
 	FindByID(ctx context.Context, id string) (entities.User, error)
 }
 
-type TeamScope interface {
-	VisibleTeamIDs(ctx context.Context, userID string) ([]string, error)
+type ServiceScope interface {
+	ServiceIDsOf(ctx context.Context, userID string) ([]string, error)
 }
 
 var errUnauthenticated = apperror.New(apperror.CodeUnauthenticated, "sign in first")
@@ -31,14 +31,14 @@ var errUnauthenticated = apperror.New(apperror.CodeUnauthenticated, "sign in fir
 type SessionsUsecase struct {
 	sessions    SessionStore
 	users       UserReader
-	teams       TeamScope
+	services    ServiceScope
 	ttl         time.Duration
 	renewWithin time.Duration
 }
 
-func NewSessionsUsecase(cfg config.Config, sessions SessionStore, users UserReader, teams TeamScope) SessionsUsecase {
+func NewSessionsUsecase(cfg config.Config, sessions SessionStore, users UserReader, services ServiceScope) SessionsUsecase {
 	return SessionsUsecase{
-		sessions: sessions, users: users, teams: teams, ttl: cfg.Session.TTL, renewWithin: cfg.Session.RenewWithin,
+		sessions: sessions, users: users, services: services, ttl: cfg.Session.TTL, renewWithin: cfg.Session.RenewWithin,
 	}
 }
 
@@ -55,8 +55,8 @@ func (u SessionsUsecase) Authenticate(ctx context.Context, token string) (entiti
 	if err := u.renewIfDue(ctx, session, user, now); err != nil {
 		return entities.Authenticated{}, err
 	}
-	teams, err := u.teams.VisibleTeamIDs(ctx, user.ID)
-	return entities.Authenticated{User: user, Teams: teams, CSRFToken: session.CSRFToken}, err
+	services, err := u.services.ServiceIDsOf(ctx, user.ID)
+	return entities.Authenticated{User: user, Services: services, CSRFToken: session.CSRFToken}, err
 }
 
 func (u SessionsUsecase) live(ctx context.Context, token string, now time.Time) (entities.Session, error) {

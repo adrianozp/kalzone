@@ -19,7 +19,7 @@ var at = time.Date(2026, 10, 19, 12, 0, 0, 0, time.UTC)
 func database(id, env, name string) entities.Database {
 	schema := entities.SchemaFor(name, env, false)
 	return entities.Database{
-		ID: id, Name: name, Environment: env, TeamID: "team", Schema: schema, Username: "kz_" + schema,
+		ID: id, Name: name, Environment: env, Schema: schema, Username: "kz_" + schema,
 		PasswordCiphertext: []byte("cipher"), PasswordNonce: []byte("nonce"), PasswordKeyID: "k1", MaxConnections: 10,
 		CreatedAt: at, UpdatedAt: at,
 	}
@@ -57,21 +57,19 @@ func Test_Create_DuplicateIsConflict(t *testing.T) {
 	require.ErrorIs(t, err, apperror.Conflict(""))
 }
 
-func Test_List_FiltersByEnvironmentAndTeam(t *testing.T) {
+func Test_List_FiltersByEnvironment(t *testing.T) {
 	repo := mysql.NewDatabaseRepository(testdb.Open(t))
 	other := database("d2", "prod", "billing")
-	other.TeamID = "other"
 	require.NoError(t, repo.Create(ctx, database("d1", "dev", "orders")))
 	require.NoError(t, repo.Create(ctx, other))
 
-	all, err := repo.List(ctx, "", "")
+	all, err := repo.List(ctx, "")
 	require.NoError(t, err)
-	byEnv, _ := repo.List(ctx, "prod", "")
-	byTeam, _ := repo.List(ctx, "", "team")
+	byEnv, _ := repo.List(ctx, "prod")
 
 	require.Len(t, all, 2)
 	require.Len(t, byEnv, 1)
-	require.Equal(t, "d1", byTeam[0].ID)
+	require.Equal(t, "d2", byEnv[0].ID)
 }
 
 func Test_ActiveFor_IgnoresDetached(t *testing.T) {

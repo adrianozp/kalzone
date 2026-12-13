@@ -14,16 +14,15 @@ import (
 )
 
 type ServiceRef struct {
-	ID          string
-	Slug        string
-	OwnerTeamID string
+	ID   string
+	Slug string
 }
 
 type Store interface {
 	Create(ctx context.Context, d entities.Database) error
 	Get(ctx context.Context, environment, name string) (entities.Database, error)
 	GetByID(ctx context.Context, id string) (entities.Database, error)
-	List(ctx context.Context, environment, teamID string) ([]entities.Database, error)
+	List(ctx context.Context, environment string) ([]entities.Database, error)
 	Delete(ctx context.Context, id string) error
 	Attach(ctx context.Context, a entities.Attachment) error
 	Detach(ctx context.Context, databaseID, serviceID string, at time.Time) error
@@ -44,8 +43,6 @@ type Provisioner interface {
 type Catalog interface {
 	FindService(ctx context.Context, slug string) (ServiceRef, error)
 	FindServiceByID(ctx context.Context, id string) (ServiceRef, error)
-	FindTeam(ctx context.Context, slug string) (string, error)
-	TeamSlug(ctx context.Context, id string) (string, error)
 	IsProtected(ctx context.Context, environment string) (bool, error)
 }
 
@@ -108,13 +105,13 @@ func (u DatabasesUsecase) editable(ctx context.Context, a actor.Actor, environme
 }
 
 func resourceOf(db entities.Database) authz.Resource {
-	return authz.Resource{TeamID: db.TeamID, Environment: db.Environment}
+	return authz.Resource{Environment: db.Environment}
 }
 
 func (u DatabasesUsecase) publish(ctx context.Context, a actor.Actor, gate authz.Gate, action string, db entities.Database, details map[string]any) {
 	u.publisher.Publish(ctx, events.Event{
 		ActorID: a.UserID, ActorLogin: a.Login, TokenID: a.Token.ID, TokenName: a.Token.Name, Action: action, TargetKind: events.TargetDatabase,
-		TargetID: db.ID, TargetName: db.Name, TeamID: db.TeamID, Environment: db.Environment, Details: events.WithApproval(a, details),
+		TargetID: db.ID, TargetName: db.Name, Environment: db.Environment, Details: events.WithApproval(a, details),
 	})
 	authz.PublishBypass(ctx, u.publisher, gate, a, authz.EditDatabase, resourceOf(db))
 }

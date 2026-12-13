@@ -13,7 +13,6 @@ import (
 type ServiceRef struct {
 	ID              string
 	Slug            string
-	OwnerTeamID     string
 	Decommissioning bool
 }
 
@@ -22,7 +21,7 @@ type Store interface {
 	Save(ctx context.Context, c entities.Cron) error
 	SetPaused(ctx context.Context, id string, paused bool) error
 	Get(ctx context.Context, environment, name string) (entities.Cron, error)
-	List(ctx context.Context, environment, teamID string) ([]entities.Cron, error)
+	List(ctx context.Context, environment string) ([]entities.Cron, error)
 	ForService(ctx context.Context, serviceID string) ([]entities.Cron, error)
 	Delete(ctx context.Context, id string) error
 	AddCommand(ctx context.Context, c entities.Command) error
@@ -33,7 +32,6 @@ type Catalog interface {
 	FindService(ctx context.Context, slug string) (ServiceRef, error)
 	FindServiceByID(ctx context.Context, id string) (ServiceRef, error)
 	EnvironmentExists(ctx context.Context, slug string) error
-	FindTeam(ctx context.Context, slug string) (string, error)
 }
 
 type Authorizer interface {
@@ -76,13 +74,13 @@ func (u CronsUsecase) operable(ctx context.Context, a actor.Actor, environment, 
 }
 
 func resourceOf(c entities.Cron) authz.Resource {
-	return authz.Resource{TeamID: c.TeamID, Environment: c.Environment}
+	return authz.Resource{ServiceID: c.ServiceID, Environment: c.Environment}
 }
 
 func (u CronsUsecase) publish(ctx context.Context, a actor.Actor, gate authz.Gate, action string, c entities.Cron, details map[string]any) {
 	u.publisher.Publish(ctx, events.Event{
 		ActorID: a.UserID, ActorLogin: a.Login, TokenID: a.Token.ID, TokenName: a.Token.Name, Action: action, TargetKind: events.TargetCron,
-		TargetID: c.ID, TargetName: c.Name, TeamID: c.TeamID, Environment: c.Environment, Details: events.WithApproval(a, details),
+		TargetID: c.ID, TargetName: c.Name, ServiceID: c.ServiceID, Environment: c.Environment, Details: events.WithApproval(a, details),
 	})
 	authz.PublishBypass(ctx, u.publisher, gate, a, authz.EditCron, resourceOf(c))
 }

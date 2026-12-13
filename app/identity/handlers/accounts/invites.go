@@ -17,9 +17,9 @@ import (
 )
 
 type Invites interface {
-	Create(ctx context.Context, a actor.Actor, teamSlug, role string) (usecase.Invite, error)
-	List(ctx context.Context, a actor.Actor, teamSlug string) ([]entities.AccountLink, error)
-	Revoke(ctx context.Context, a actor.Actor, teamSlug, id string) error
+	Create(ctx context.Context, a actor.Actor, serviceSlug, role string) (usecase.Invite, error)
+	List(ctx context.Context, a actor.Actor, serviceSlug string) ([]entities.AccountLink, error)
+	Revoke(ctx context.Context, a actor.Actor, serviceSlug, id string) error
 }
 
 type InvitesHandler struct {
@@ -31,34 +31,34 @@ func NewInvitesHandler(invites Invites) InvitesHandler {
 }
 
 type createInviteDTO struct {
-	Role string `json:"role" binding:"required" enum:"member,maintainer"`
+	Role string `json:"role" binding:"required" enum:"viewer,dev,maintainer"`
 }
 
 type createdInviteDTO struct {
 	ID        string    `json:"id"`
-	Role      string    `json:"role" enum:"member,maintainer"`
+	Role      string    `json:"role" enum:"viewer,dev,maintainer"`
 	ExpiresAt time.Time `json:"expires_at"`
 	URL       string    `json:"url"`
 }
 
 type inviteDTO struct {
 	ID        string    `json:"id"`
-	Role      string    `json:"role" enum:"member,maintainer"`
+	Role      string    `json:"role" enum:"viewer,dev,maintainer"`
 	CreatedBy string    `json:"created_by"`
 	ExpiresAt time.Time `json:"expires_at"`
 }
 
-type teamParams struct {
-	Team string `path:"team"`
+type serviceParams struct {
+	Service string `path:"service"`
 }
 
 type inviteParams struct {
-	Team string `path:"team"`
-	ID   string `path:"id"`
+	Service string `path:"service"`
+	ID      string `path:"id"`
 }
 
 type listInvitesParams struct {
-	Team string `path:"team"`
+	Service string `path:"service"`
 	apispec.ListParams
 }
 
@@ -75,20 +75,20 @@ func (h InvitesHandler) Create(c *gin.Context) {
 	if !httperror.BindStrict(c, &body) {
 		return
 	}
-	invite, err := h.invites.Create(c.Request.Context(), requestctx.ActorFrom(c), c.Param("team"), body.Role)
+	invite, err := h.invites.Create(c.Request.Context(), requestctx.ActorFrom(c), c.Param("service"), body.Role)
 	created := createdInviteDTO{ID: invite.Link.ID, Role: invite.Link.Role, ExpiresAt: invite.Link.ExpiresAt, URL: invite.URL}
 	apispec.Respond(c, http.StatusCreated, created, err)
 }
 
 func (h InvitesHandler) List(c *gin.Context) {
 	load := func() ([]entities.AccountLink, error) {
-		return h.invites.List(c.Request.Context(), requestctx.ActorFrom(c), c.Param("team"))
+		return h.invites.List(c.Request.Context(), requestctx.ActorFrom(c), c.Param("service"))
 	}
 	apispec.RespondWindow(c, load, inviteKey, toInviteDTO)
 }
 
 func (h InvitesHandler) Revoke(c *gin.Context) {
-	if err := h.invites.Revoke(c.Request.Context(), requestctx.ActorFrom(c), c.Param("team"), c.Param("id")); err != nil {
+	if err := h.invites.Revoke(c.Request.Context(), requestctx.ActorFrom(c), c.Param("service"), c.Param("id")); err != nil {
 		httperror.Abort(c, err)
 		return
 	}
@@ -97,11 +97,11 @@ func (h InvitesHandler) Revoke(c *gin.Context) {
 
 func RegisterInvitesRoutes(api httpserver.API, h InvitesHandler) {
 	api.Handle(
-		apispec.Operation{ID: "createInvite", Method: http.MethodPost, Path: "/teams/:team/invites", Summary: "Create a one-time invite link for a team and role; the url is shown only once",
-			Scope: scope.TeamsAdmin, Params: teamParams{}, Body: createInviteDTO{}, Status: http.StatusCreated, Response: createdInviteDTO{}, Handler: h.Create},
-		apispec.Operation{ID: "listInvites", Method: http.MethodGet, Path: "/teams/:team/invites", Summary: "List a team's pending invites, newest first",
-			Scope: scope.TeamsAdmin, Params: listInvitesParams{}, Status: http.StatusOK, Response: apispec.Page[inviteDTO]{}, Handler: h.List},
-		apispec.Operation{ID: "revokeInvite", Method: http.MethodDelete, Path: "/teams/:team/invites/:id", Summary: "Revoke a pending invite so its link stops working",
-			Scope: scope.TeamsAdmin, Params: inviteParams{}, Status: http.StatusNoContent, Handler: h.Revoke},
+		apispec.Operation{ID: "createInvite", Method: http.MethodPost, Path: "/services/:service/invites", Summary: "Create a one-time invite link that signs someone up with a role on the service; the url is shown only once",
+			Scope: scope.ServicesAdmin, Params: serviceParams{}, Body: createInviteDTO{}, Status: http.StatusCreated, Response: createdInviteDTO{}, Handler: h.Create},
+		apispec.Operation{ID: "listInvites", Method: http.MethodGet, Path: "/services/:service/invites", Summary: "List a service's pending invites, newest first",
+			Scope: scope.ServicesAdmin, Params: listInvitesParams{}, Status: http.StatusOK, Response: apispec.Page[inviteDTO]{}, Handler: h.List},
+		apispec.Operation{ID: "revokeInvite", Method: http.MethodDelete, Path: "/services/:service/invites/:id", Summary: "Revoke a pending invite so its link stops working",
+			Scope: scope.ServicesAdmin, Params: inviteParams{}, Status: http.StatusNoContent, Handler: h.Revoke},
 	)
 }

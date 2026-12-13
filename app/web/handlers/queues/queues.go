@@ -19,7 +19,7 @@ type Queues interface {
 	SetPaused(ctx context.Context, a actor.Actor, environment, name string, paused bool) (entities.Queue, error)
 	Delete(ctx context.Context, a actor.Actor, environment, name string, force bool) error
 	GetFor(ctx context.Context, a actor.Actor, environment, name string) (entities.Queue, error)
-	ListFor(ctx context.Context, a actor.Actor, environment, teamSlug string) ([]entities.Queue, error)
+	ListFor(ctx context.Context, a actor.Actor, environment string) ([]entities.Queue, error)
 	Versions(ctx context.Context, environment, name string) ([]entities.Version, error)
 	Stats(ctx context.Context, environment, name string) (entities.Stats, bool, error)
 	Replay(ctx context.Context, a actor.Actor, environment, name, messageID string) error
@@ -36,15 +36,15 @@ type QueuesHandler struct {
 	queues   Queues
 	names    ServiceNames
 	views    web.Views
-	grafana  web.GrafanaOrgs
+	grafana  web.Grafana
 }
 
-func NewQueuesHandler(renderer *web.Renderer, queues Queues, names ServiceNames, views web.Views, grafana web.GrafanaOrgs) QueuesHandler {
+func NewQueuesHandler(renderer *web.Renderer, queues Queues, names ServiceNames, views web.Views, grafana web.Grafana) QueuesHandler {
 	return QueuesHandler{renderer: renderer, queues: queues, names: names, views: views, grafana: grafana}
 }
 
 func (h QueuesHandler) Rows(ctx context.Context, a actor.Actor, environment string) ([]Row, error) {
-	list, err := h.queues.ListFor(ctx, a, environment, "")
+	list, err := h.queues.ListFor(ctx, a, environment)
 	if err != nil {
 		return nil, err
 	}
@@ -66,16 +66,8 @@ func (h QueuesHandler) Show(c *gin.Context) {
 		web.ErrorPage(c, h.renderer, err)
 		return
 	}
-	v := detailView{Row: h.row(c.Request.Context(), q), Tab: tab(c.Query("tab")), Edit: c.Query("edit") == "1", Versions: versions, Charts: h.charts(c.Request.Context(), q)}
+	v := detailView{Row: h.row(c.Request.Context(), q), Tab: tab(c.Query("tab")), Edit: c.Query("edit") == "1", Versions: versions, Charts: web.QueueCharts(h.grafana, requestctx.ActorFrom(c), q.ID)}
 	h.renderer.Render(c, http.StatusOK, "queue", web.Page{Title: q.Name + " · " + q.Environment, Nav: "queues", Data: v})
-}
-
-func (h QueuesHandler) charts(ctx context.Context, q entities.Queue) web.Charts {
-	teams, err := h.views.TeamsByID(ctx, []string{q.TeamID})
-	if err != nil {
-		return web.Charts{}
-	}
-	return web.QueueCharts(h.grafana, teams[q.TeamID].Slug, q.ID)
 }
 
 func (h QueuesHandler) New(c *gin.Context) {

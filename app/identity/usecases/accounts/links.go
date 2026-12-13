@@ -21,7 +21,7 @@ func (l linkIssuer) issue(ctx context.Context, draft entities.AccountLink) (enti
 	if err != nil {
 		return entities.AccountLink{}, "", err
 	}
-	link.TeamID, link.Role, link.UserID, link.CreatedBy = draft.TeamID, draft.Role, draft.UserID, draft.CreatedBy
+	link.ServiceID, link.Role, link.UserID, link.CreatedBy = draft.ServiceID, draft.Role, draft.UserID, draft.CreatedBy
 	if err := l.links.Create(ctx, link); err != nil {
 		return entities.AccountLink{}, "", err
 	}

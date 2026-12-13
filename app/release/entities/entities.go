@@ -71,7 +71,6 @@ func (s ServiceRef) SharesImageWith(other ServiceRef) bool {
 type ServiceRef struct {
 	ID              string
 	Slug            string
-	OwnerTeamID     string
 	GitHubRepo      string
 	ImageRepository string
 	BuildWorkflow   string

@@ -37,7 +37,6 @@ func Test_TheControlPlaneShowsReadOnlyInTheCatalog(t *testing.T) {
 
 	require.Equal(t, http.StatusOK, catalog.Status)
 	require.Contains(t, catalog.Body, `href="/platform/controlplane"`)
-	require.Contains(t, catalog.Body, `data-team="platform"`)
 	require.Equal(t, http.StatusOK, page.Status)
 	require.Contains(t, page.Body, "c63f05e")
 	require.Contains(t, page.Body, "p95 latency 331ms above limit 293ms (baseline 93ms)")

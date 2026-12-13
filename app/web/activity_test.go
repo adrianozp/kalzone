@@ -11,7 +11,7 @@ import (
 func Test_ActivityFrom_PhrasesKnownEvents(t *testing.T) {
 	events := []audit.Event{
 		{ActorLogin: "bob", Action: "config.revised", TargetName: "api", Environment: "prod", Details: map[string]any{"revision": float64(3)}},
-		{ActorLogin: "mia", Action: "team.member_put", TargetName: "places", Details: map[string]any{"login": "bob", "role": "member"}},
+		{ActorLogin: "mia", Action: "service.member_put", TargetName: "places", Details: map[string]any{"login": "bob", "role": "dev"}},
 		{ActorLogin: "x", Action: "something.new", TargetName: "y"},
 	}
 
@@ -20,7 +20,8 @@ func Test_ActivityFrom_PhrasesKnownEvents(t *testing.T) {
 	require.Equal(t, "changed the config of", got[0].Phrase)
 	require.Equal(t, "/services/api/env/prod", got[0].Link)
 	require.Equal(t, "revision 3", got[0].Detail)
-	require.Equal(t, "@bob → member", got[1].Detail)
+	require.Equal(t, "/services/places", got[1].Link)
+	require.Equal(t, "@bob → dev", got[1].Detail)
 	require.Equal(t, "something.new", got[2].Phrase)
 }
 

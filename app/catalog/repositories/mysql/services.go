@@ -47,7 +47,7 @@ func (r ServiceRepository) FindByID(ctx context.Context, id string) (entities.Se
 }
 
 func (r ServiceRepository) List(ctx context.Context, filter entities.ServiceFilter) ([]entities.Service, error) {
-	if filter.OwnerTeamIDs != nil && len(filter.OwnerTeamIDs) == 0 {
+	if filter.IDs != nil && len(filter.IDs) == 0 {
 		return []entities.Service{}, nil
 	}
 	var models []service
@@ -63,20 +63,13 @@ func (r ServiceRepository) List(ctx context.Context, filter entities.ServiceFilt
 
 func filtered(tx *gorm.DB, filter entities.ServiceFilter) *gorm.DB {
 	tx = tx.Where("deleted_at IS NULL")
-	if filter.OwnerTeamIDs != nil {
-		tx = tx.Where("owner_team_id IN ?", filter.OwnerTeamIDs)
+	if filter.IDs != nil {
+		tx = tx.Where("id IN ?", filter.IDs)
 	}
 	if filter.GitHubRepo != "" {
 		tx = tx.Where("github_repo = ?", filter.GitHubRepo)
 	}
 	return tx
-}
-
-func (r ServiceRepository) CountOwnedBy(ctx context.Context, teamID string) (int64, error) {
-	var count int64
-	err := r.db.WithContext(ctx).Model(&service{}).
-		Where("owner_team_id = ? AND deleted_at IS NULL", teamID).Count(&count).Error
-	return count, err
 }
 
 func (r ServiceRepository) findOne(ctx context.Context, query string, arg any) (entities.Service, error) {

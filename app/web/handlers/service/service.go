@@ -9,7 +9,6 @@ import (
 	"github.com/klzn-labs/kalzone/app/authz"
 	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
 	envconfig "github.com/klzn-labs/kalzone/app/envconfig/entities"
-	team "github.com/klzn-labs/kalzone/app/team/entities"
 	"github.com/klzn-labs/kalzone/app/web"
 	"github.com/klzn-labs/kalzone/internal/httpserver"
 	"github.com/klzn-labs/kalzone/internal/requestctx"
@@ -19,15 +18,10 @@ import (
 type Services interface {
 	GetFor(ctx context.Context, a actor.Actor, slug string) (catalog.Service, error)
 	Update(ctx context.Context, a actor.Actor, slug string, c catalog.ServiceChanges) (catalog.Service, error)
-	Transfer(ctx context.Context, a actor.Actor, slug, teamSlug string) (catalog.Service, error)
 }
 
 type Decommissioner interface {
 	Start(ctx context.Context, a actor.Actor, slug string) (catalog.Decommission, error)
-}
-
-type Teams interface {
-	ListFor(ctx context.Context, a actor.Actor) ([]team.Team, error)
 }
 
 type Configs interface {
@@ -45,8 +39,7 @@ type EnvSummary struct {
 
 type data struct {
 	Service     catalog.Service
-	Team        team.Team
-	Teams       []team.Team
+	Access      Access
 	Envs        []EnvSummary
 	Activity    []web.Activity
 	CanEdit     bool
@@ -61,7 +54,10 @@ type ServiceHandler struct {
 	views        web.Views
 	services     Services
 	decommission Decommissioner
-	teams        Teams
+	members      Members
+	users        Users
+	invites      Invites
+	passwords    bool
 	configs      Configs
 	events       Events
 	queues       Queues
@@ -72,7 +68,10 @@ type ServiceHandler struct {
 type Deps struct {
 	Services     Services
 	Decommission Decommissioner
-	Teams        Teams
+	Members      Members
+	Users        Users
+	Invites      Invites
+	Passwords    bool
 	Configs      Configs
 	Events       Events
 	Queues       Queues
@@ -83,16 +82,21 @@ type Deps struct {
 func NewServiceHandler(renderer *web.Renderer, views web.Views, d Deps) ServiceHandler {
 	return ServiceHandler{
 		renderer: renderer, views: views, services: d.Services, decommission: d.Decommission,
-		teams: d.Teams, configs: d.Configs, events: d.Events, queues: d.Queues, databases: d.Databases, statuses: d.Statuses,
+		members: d.Members, users: d.Users, invites: d.Invites, passwords: d.Passwords, configs: d.Configs, events: d.Events, queues: d.Queues, databases: d.Databases, statuses: d.Statuses,
 	}
 }
 
 func (h ServiceHandler) Show(c *gin.Context) {
+	h.show(c, func(*data) {})
+}
+
+func (h ServiceHandler) show(c *gin.Context, decorate func(*data)) {
 	d, err := h.build(c.Request.Context(), requestctx.ActorFrom(c), c.Param("service"))
 	if err != nil {
 		web.ErrorPage(c, h.renderer, err)
 		return
 	}
+	decorate(&d)
 	h.renderer.Render(c, http.StatusOK, "service", web.Page{Title: d.Service.Name, Nav: "services", Data: d})
 }
 
@@ -101,15 +105,14 @@ func (h ServiceHandler) build(ctx context.Context, a actor.Actor, slug string) (
 	if err != nil {
 		return data{}, err
 	}
-	teams, err := h.teams.ListFor(ctx, a)
-	if err != nil {
-		return data{}, err
-	}
 	envs, err := h.envSummaries(ctx, slug)
 	if err != nil {
 		return data{}, err
 	}
-	d := data{Service: service, Team: owner(teams, service.OwnerTeamID), Teams: teams, Envs: envs}
+	d := data{Service: service, Envs: envs}
+	if d.Access, err = h.access(ctx, a, service); err != nil {
+		return data{}, err
+	}
 	if d, err = h.withStatus(ctx, a, d); err != nil {
 		return data{}, err
 	}
@@ -134,7 +137,7 @@ func (h ServiceHandler) withHistory(ctx context.Context, a actor.Actor, d data) 
 	}
 	d.Activity = web.ActivityFrom(events)
 	d.Resources, err = h.resources(ctx, d.Service)
-	resource := authz.Resource{TeamID: d.Service.OwnerTeamID}
+	resource := authz.Resource{ServiceID: d.Service.ID}
 	d.CanEdit = h.views.Can(ctx, a, authz.EditService, resource)
 	d.CanMaintain = h.views.Can(ctx, a, authz.DeleteService, resource)
 	return d, err
@@ -156,18 +159,12 @@ func (h ServiceHandler) envSummaries(ctx context.Context, slug string) ([]EnvSum
 	return summaries, nil
 }
 
-func owner(teams []team.Team, id string) team.Team {
-	for _, t := range teams {
-		if t.ID == id {
-			return t
-		}
-	}
-	return team.Team{}
-}
-
 func RegisterServiceRoutes(routes httpserver.Web, h ServiceHandler) {
 	routes.GET("/services/:service", h.Show)
 	routes.POST("/services/:service/update", h.Update)
-	routes.POST("/services/:service/transfer", h.Transfer)
+	routes.POST("/services/:service/members", h.PutMember)
+	routes.POST("/services/:service/members/:login/remove", h.RemoveMember)
+	routes.POST("/services/:service/invites", h.CreateInvite)
+	routes.POST("/services/:service/invites/:id/revoke", h.RevokeInvite)
 	routes.POST("/services/:service/delete", h.Delete)
 }

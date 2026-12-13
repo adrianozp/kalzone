@@ -19,9 +19,6 @@ import (
 	"github.com/klzn-labs/kalzone/app/observe/usecases/logs"
 	"github.com/klzn-labs/kalzone/app/observe/usecases/orgs"
 	"github.com/klzn-labs/kalzone/app/observe/usecases/telemetry"
-	"github.com/klzn-labs/kalzone/app/queue/usecases/queues"
-	"github.com/klzn-labs/kalzone/app/team/usecases/source"
-	"github.com/klzn-labs/kalzone/app/team/usecases/teams"
 	"github.com/klzn-labs/kalzone/internal/eventbus"
 	"github.com/klzn-labs/kalzone/pkg/config"
 	"go.uber.org/fx"
@@ -68,14 +65,11 @@ func observeTelemetry() fx.Option {
 	return fx.Options(
 		fx.Provide(
 			upstream.NewClient,
-			func(t teams.TeamsUsecase, e environments.EnvironmentsUsecase) observeCatalog.Directory {
-				return observeCatalog.NewDirectory(t, e)
+			func(e environments.EnvironmentsUsecase) observeCatalog.Directory {
+				return observeCatalog.NewDirectory(e)
 			},
-			func(d databases.DatabasesUsecase, q queues.QueuesUsecase) observeCatalog.Resources {
-				return observeCatalog.NewResources(d, q)
-			},
-			func(cfg config.Config, u services.ServicesUsecase, d databases.DatabasesUsecase, r observeCatalog.Resources, dir observeCatalog.Directory, c upstream.Client) telemetry.TelemetryUsecase {
-				return telemetry.NewTelemetryUsecase(cfg.Telemetry.Key, cfg.Telemetry.AllToken, observeCatalog.NewServices(u, d), r, dir, c)
+			func(cfg config.Config, u services.ServicesUsecase, d databases.DatabasesUsecase, dir observeCatalog.Directory, c upstream.Client) telemetry.TelemetryUsecase {
+				return telemetry.NewTelemetryUsecase(cfg.Telemetry.AllToken, observeCatalog.NewServices(u, d), dir, c)
 			},
 			func(u telemetry.TelemetryUsecase) telemetryHandler.Telemetry { return u },
 			telemetryHandler.NewTelemetryHandler,
@@ -86,11 +80,11 @@ func observeTelemetry() fx.Option {
 
 func observeOrgs() fx.Option {
 	return fx.Provide(
-		func(t teams.TeamsUsecase, m source.LocalTeamSource, u users.UsersUsecase) observeCatalog.Roster {
-			return observeCatalog.NewRoster(t, m, u)
+		func(u users.UsersUsecase) observeCatalog.Roster {
+			return observeCatalog.NewRoster(u)
 		},
-		func(g grafana.Client, r observeCatalog.Roster, t telemetry.TelemetryUsecase, cfg config.Config) orgs.OrgsUsecase {
-			return orgs.NewOrgsUsecase(g, r, t, cfg.Telemetry.InternalURL)
+		func(g grafana.Client, r observeCatalog.Roster) orgs.OrgsUsecase {
+			return orgs.NewOrgsUsecase(g, r)
 		},
 		func(u orgs.OrgsUsecase) dashboards.Orgs { return u },
 	)

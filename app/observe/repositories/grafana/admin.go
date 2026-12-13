@@ -27,14 +27,6 @@ func (c Client) Orgs(ctx context.Context) ([]entities.Org, error) {
 	return result, nil
 }
 
-func (c Client) CreateOrg(ctx context.Context, name string) (int, error) {
-	var created struct {
-		OrgID int `json:"orgId"`
-	}
-	status, err := c.call(ctx, entities.MainOrg, http.MethodPost, "/api/orgs", map[string]string{"name": name}, &created)
-	return created.OrgID, expect(status, err, http.StatusOK)
-}
-
 func (c Client) DeleteOrg(ctx context.Context, id int) error {
 	status, err := c.call(ctx, entities.MainOrg, http.MethodDelete, "/api/orgs/"+strconv.Itoa(id), nil, nil)
 	if status == http.StatusNotFound {
@@ -84,37 +76,8 @@ func (c Client) Members(ctx context.Context, org int) ([]entities.OrgMember, err
 	return members, nil
 }
 
-func (c Client) AddMember(ctx context.Context, org int, login, role string) error {
-	body := map[string]string{"loginOrEmail": login, "role": role}
-	status, err := c.call(ctx, org, http.MethodPost, "/api/orgs/"+strconv.Itoa(org)+"/users", body, nil)
-	return expect(status, err, http.StatusOK)
-}
-
 func (c Client) SetRole(ctx context.Context, org, userID int, role string) error {
 	path := "/api/orgs/" + strconv.Itoa(org) + "/users/" + strconv.Itoa(userID)
 	status, err := c.call(ctx, org, http.MethodPatch, path, map[string]string{"role": role}, nil)
-	return expect(status, err, http.StatusOK)
-}
-
-func (c Client) RemoveMember(ctx context.Context, org, userID int) error {
-	path := "/api/orgs/" + strconv.Itoa(org) + "/users/" + strconv.Itoa(userID)
-	status, err := c.call(ctx, org, http.MethodDelete, path, nil, nil)
-	return expect(status, err, http.StatusOK)
-}
-
-func (c Client) UpsertDatasource(ctx context.Context, org int, d entities.Datasource) error {
-	body := map[string]any{
-		"uid": d.UID, "name": d.Name, "type": d.Type, "url": d.URL, "access": "proxy",
-		"isDefault": d.Default, "jsonData": d.JSONData, "secureJsonData": d.Secure,
-	}
-	status, err := c.call(ctx, org, http.MethodGet, "/api/datasources/uid/"+url.PathEscape(d.UID), nil, nil)
-	if err != nil {
-		return err
-	}
-	if status == http.StatusNotFound {
-		status, err = c.call(ctx, org, http.MethodPost, "/api/datasources", body, nil)
-		return expect(status, err, http.StatusOK)
-	}
-	status, err = c.call(ctx, org, http.MethodPut, "/api/datasources/uid/"+url.PathEscape(d.UID), body, nil)
 	return expect(status, err, http.StatusOK)
 }

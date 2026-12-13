@@ -35,7 +35,7 @@ func Test_PageFor_PagesNewestFirstWithinTheService(t *testing.T) {
 
 func Test_PageFor_NeedsAServiceTheCallerSees(t *testing.T) {
 	f := newFixture(t, false)
-	outsider := actor.Actor{UserID: "zed", Token: actor.Token{ID: "k1", TeamIDs: []string{"t9"}}}
+	outsider := actor.Actor{UserID: "zed", Token: actor.Token{ID: "k1"}}
 
 	_, missing := f.usecase.PageFor(ctx, ana, "", page.First(5))
 	_, hidden := f.usecase.PageFor(ctx, outsider, "api", page.First(5))
@@ -46,7 +46,7 @@ func Test_PageFor_NeedsAServiceTheCallerSees(t *testing.T) {
 
 func Test_PageFor_AnswersAHiddenServiceLikeAMissingOne(t *testing.T) {
 	f := newFixture(t, false)
-	outsider := actor.Actor{UserID: "zed", Token: actor.Token{ID: "k1", TeamIDs: []string{"t9"}}}
+	outsider := actor.Actor{UserID: "zed", Token: actor.Token{ID: "k1"}}
 
 	_, hidden := f.usecase.PageFor(ctx, outsider, "api", page.First(5))
 	_, missing := f.usecase.PageFor(ctx, ana, "nope", page.First(5))
@@ -59,7 +59,7 @@ func Test_PageFor_AnswersAHiddenServiceLikeAMissingOne(t *testing.T) {
 func Test_GetFor_AnswersAHiddenReleaseLikeAMissingOne(t *testing.T) {
 	f := newFixture(t, false)
 	_, _ = f.store.Create(ctx, entities.Release{ID: "r1", ServiceID: api.ID})
-	outsider := actor.Actor{UserID: "zed", Token: actor.Token{ID: "k1", TeamIDs: []string{"t9"}}}
+	outsider := actor.Actor{UserID: "zed", Token: actor.Token{ID: "k1"}}
 
 	_, hidden := f.usecase.GetFor(ctx, outsider, "r1")
 	_, missing := f.usecase.GetFor(ctx, ana, "nope")

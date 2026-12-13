@@ -69,11 +69,8 @@ type Grafana struct {
 }
 
 type Telemetry struct {
-	Key           string `mapstructure:"key"`
-	AllToken      string `mapstructure:"all_token"`
-	InternalURL   string `mapstructure:"internal_url" default:"http://controlplane:8080"`
-	PrometheusURL string `mapstructure:"prometheus_url" default:"http://prometheus:9090"`
-	LokiURL       string `mapstructure:"loki_url" default:"http://loki:3100"`
+	AllToken string `mapstructure:"all_token"`
+	LokiURL  string `mapstructure:"loki_url" default:"http://loki:3100"`
 }
 
 type Deploy struct {

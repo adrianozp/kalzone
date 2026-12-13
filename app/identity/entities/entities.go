@@ -43,10 +43,3 @@ func (u User) Disabled() bool {
 func (u User) Local() bool {
 	return u.PasswordHash != ""
 }
-
-type NewTeam struct {
-	ID        string
-	Slug      string
-	Name      string
-	CreatedAt time.Time
-}

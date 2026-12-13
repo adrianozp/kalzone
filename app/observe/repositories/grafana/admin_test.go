@@ -45,20 +45,6 @@ func Test_EnsureUser_CreatesOnlyAMissingLogin(t *testing.T) {
 	require.Len(t, (*calls)[1].body["password"], 48)
 }
 
-func Test_UpsertDatasource_CreatesWhenMissingAndUpdatesInPlaceOtherwise(t *testing.T) {
-	missing, created := recorder(t, map[string]int{"GET /api/datasources/uid/loki": http.StatusNotFound})
-	present, updated := recorder(t, nil)
-	d := entities.Datasource{UID: "loki", Type: "loki", URL: "http://x", Secure: map[string]string{"httpHeaderValue1": "Bearer t"}}
-
-	require.NoError(t, missing.UpsertDatasource(context.Background(), 4, d))
-	require.NoError(t, present.UpsertDatasource(context.Background(), 4, d))
-
-	require.Equal(t, "POST", (*created)[1].method)
-	require.Equal(t, "4", (*created)[1].org)
-	require.Equal(t, "PUT /api/datasources/uid/loki", (*updated)[1].method+" "+(*updated)[1].path)
-	require.Equal(t, map[string]any{"httpHeaderValue1": "Bearer t"}, (*updated)[1].body["secureJsonData"])
-}
-
 func Test_Members_ReadsTheOrgsUsersInsideThatOrg(t *testing.T) {
 	c, calls := recorder(t, nil)
 

@@ -5,11 +5,11 @@ import (
 	"strconv"
 
 	observe "github.com/klzn-labs/kalzone/app/observe/entities"
+	"github.com/klzn-labs/kalzone/pkg/actor"
 )
 
-type GrafanaOrgs interface {
+type Grafana interface {
 	Enabled() bool
-	OrgID(name string) (int, bool)
 }
 
 type Charts struct {
@@ -26,12 +26,11 @@ type ChartPanel struct {
 	Dark  string
 }
 
-func TeamCharts(orgs GrafanaOrgs, teamSlug, uid string, embeds []observe.EmbeddedPanel, vars url.Values) Charts {
-	org, known := orgs.OrgID(observe.TeamOrgName(teamSlug))
-	if !orgs.Enabled() || !known {
+func AdminCharts(grafana Grafana, a actor.Actor, uid string, embeds []observe.EmbeddedPanel, vars url.Values) Charts {
+	if !grafana.Enabled() || !a.Admin {
 		return Charts{}
 	}
-	vars.Set("orgId", strconv.Itoa(org))
+	vars.Set("orgId", strconv.Itoa(observe.MainOrg))
 	panels := make([]ChartPanel, 0, len(embeds))
 	for _, e := range embeds {
 		panel := chartPanel(uid, e.ID, vars)
@@ -65,10 +64,10 @@ func chartPanel(uid string, id int, vars url.Values) ChartPanel {
 	return ChartPanel{Title: "panel " + strconv.Itoa(id), Light: src("light"), Dark: src("dark")}
 }
 
-func DatabaseCharts(orgs GrafanaOrgs, teamSlug, schema, user string) Charts {
-	return TeamCharts(orgs, teamSlug, observe.DatabaseDashboardUID, observe.DatabaseEmbeds, url.Values{"var-schema": {schema}, "var-user": {user}})
+func DatabaseCharts(grafana Grafana, a actor.Actor, schema, user string) Charts {
+	return AdminCharts(grafana, a, observe.DatabaseDashboardUID, observe.DatabaseEmbeds, url.Values{"var-schema": {schema}, "var-user": {user}})
 }
 
-func QueueCharts(orgs GrafanaOrgs, teamSlug, queueID string) Charts {
-	return TeamCharts(orgs, teamSlug, observe.QueueDashboardUID, observe.QueueEmbeds, url.Values{"var-queue_id": {queueID}})
+func QueueCharts(grafana Grafana, a actor.Actor, queueID string) Charts {
+	return AdminCharts(grafana, a, observe.QueueDashboardUID, observe.QueueEmbeds, url.Values{"var-queue_id": {queueID}})
 }

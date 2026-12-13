@@ -49,7 +49,7 @@ func NewOnboardingUsecase(services Services, github GitHub, registry Registry, c
 
 func (u OnboardingUsecase) visible(ctx context.Context, a actor.Actor, slug string) (entities.Service, error) {
 	service, err := u.services.FindService(ctx, slug)
-	if err == nil && !a.Sees(service.OwnerTeamID) {
+	if err == nil && !a.Sees(service.ID) {
 		return entities.Service{}, errServiceNotVisible
 	}
 	return service, err

@@ -602,7 +602,7 @@ a.lane-note { color: var(--accent-text); font-weight: 600; }
   .lanes, .lanes tbody, .lanes tr, .lanes td { display: block; }
   .lanes tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px 16px; border-top: 1px solid var(--rule); }
   .lanes td { height: auto; padding: 0; border: 0; }
-  .lanes td:nth-child(2), .lanes td:nth-child(5) { display: none; }
+  .lanes td:nth-child(2) { display: none; }
   .lanes td:nth-child(4) { grid-row: 1; grid-column: 2; text-align: right; }
   .lanes td.lane-col { grid-column: 1 / -1; width: auto; }
   .bars { padding-left: 36px; padding-right: 16px; }
@@ -613,17 +613,7 @@ a.lane-note { color: var(--accent-text); font-weight: 600; }
 .list-view { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .inline-field { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 13px; }
 .inline-field select { width: auto; }
-.pick { position: relative; }
-.pick > summary { list-style: none; }
-.pick > summary::-webkit-details-marker { display: none; }
-.pick-count { color: var(--accent-text); font-weight: 600; }
-.pick-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 240px; display: flex; flex-direction: column; padding: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--float-shadow); }
-.pick-item { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: var(--radius-sm); cursor: pointer; }
-.pick-item:hover { background: var(--surface-2); }
-.pick-item span:first-of-type { flex: 1; }
-.pick-menu .btn { margin-top: 6px; }
-.team-link { font-weight: 400; color: var(--text-2); }
-.service-rows td.team-col { white-space: nowrap; }
+.service-rows td.role-col { white-space: nowrap; }
 .chev { display: inline-grid; place-items: center; color: var(--muted); transition: transform 0.15s ease; }
 .chev svg { width: 14px; height: 14px; stroke-width: 2.5; }
 .service-rows { table-layout: fixed; }
@@ -631,7 +621,7 @@ a.lane-note { color: var(--accent-text); font-weight: 600; }
 .service-rows .mark-col { width: 44px; padding-right: 0; }
 .service-rows .c-mark { width: 44px; }
 .service-rows .c-svc { width: 24%; }
-.service-rows .c-team { width: 12%; }
+.service-rows .c-role { width: 12%; }
 .service-rows .c-rel { width: 12%; }
 .service-rows .c-build { width: 11%; }
 .service-rows .c-prod { width: 15%; }

@@ -36,7 +36,7 @@ func (u QueuesUsecase) Create(ctx context.Context, a actor.Actor, d Draft) (enti
 	if err != nil {
 		return entities.Queue{}, err
 	}
-	gate, err := u.authz.Gate(ctx, a, authz.EditQueue, authz.Resource{TeamID: consumer.OwnerTeamID, Environment: d.Environment})
+	gate, err := u.authz.Gate(ctx, a, authz.EditQueue, authz.Resource{ServiceID: consumer.ID, Environment: d.Environment})
 	if err != nil {
 		return entities.Queue{}, err
 	}
@@ -76,7 +76,7 @@ func (u QueuesUsecase) newQueue(ctx context.Context, d Draft, consumer ServiceRe
 	publishers, err := u.publisherIDs(ctx, consumer, d.Publishers)
 	now := clock.Now().UTC()
 	return entities.Queue{
-		ID: uuid.NewUUID(), Name: d.Name, Environment: d.Environment, TeamID: consumer.OwnerTeamID,
+		ID: uuid.NewUUID(), Name: d.Name, Environment: d.Environment,
 		ConsumerID: consumer.ID, Version: 1, Settings: settings, Publishers: publishers, CreatedAt: now, UpdatedAt: now,
 	}, err
 }

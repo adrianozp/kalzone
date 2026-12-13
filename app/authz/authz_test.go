@@ -14,8 +14,8 @@ import (
 
 type roles map[string]string
 
-func (r roles) RoleOf(_ context.Context, teamID, userID string) (string, error) {
-	return r[teamID+"/"+userID], nil
+func (r roles) RoleOf(_ context.Context, serviceID, userID string) (string, error) {
+	return r[serviceID+"/"+userID], nil
 }
 
 type protection map[string]bool
@@ -29,14 +29,15 @@ type recorder struct{ events []events.Event }
 func (r *recorder) Publish(_ context.Context, e events.Event) { r.events = append(r.events, e) }
 
 var policy = authz.NewPolicy(
-	roles{"places/member": "member", "places/maintainer": "maintainer"},
+	roles{"api/viewer": "viewer", "api/dev": "dev", "api/maintainer": "maintainer"},
 	protection{"dev": false, "prod": true},
 )
 
 var people = map[string]actor.Actor{
 	"anonymous":  {},
 	"outsider":   {UserID: "outsider", Login: "outsider"},
-	"member":     {UserID: "member", Login: "member"},
+	"viewer":     {UserID: "viewer", Login: "viewer"},
+	"dev":        {UserID: "dev", Login: "dev"},
 	"maintainer": {UserID: "maintainer", Login: "maintainer"},
 	"admin":      {UserID: "admin", Login: "admin", Admin: true},
 }
@@ -48,27 +49,26 @@ type rule struct {
 }
 
 var matrix = []rule{
-	{authz.CreateService, "", []string{"member", "maintainer", "admin"}},
-	{authz.EditService, "", []string{"member", "maintainer", "admin"}},
-	{authz.CreateRelease, "", []string{"member", "maintainer", "admin"}},
-	{authz.EditConfig, "dev", []string{"member", "maintainer", "admin"}},
+	{authz.CreateService, "", []string{"outsider", "viewer", "dev", "maintainer", "admin"}},
+	{authz.ReadLogs, "", []string{"viewer", "dev", "maintainer", "admin"}},
+	{authz.EditService, "", []string{"dev", "maintainer", "admin"}},
+	{authz.CreateRelease, "", []string{"dev", "maintainer", "admin"}},
+	{authz.EditConfig, "dev", []string{"dev", "maintainer", "admin"}},
 	{authz.EditConfig, "prod", []string{"maintainer", "admin"}},
-	{authz.EditSecrets, "dev", []string{"member", "maintainer", "admin"}},
+	{authz.EditSecrets, "dev", []string{"dev", "maintainer", "admin"}},
 	{authz.EditSecrets, "prod", []string{"maintainer", "admin"}},
-	{authz.EditQueue, "dev", []string{"member", "maintainer", "admin"}},
+	{authz.EditQueue, "dev", []string{"dev", "maintainer", "admin"}},
 	{authz.EditQueue, "prod", []string{"maintainer", "admin"}},
-	{authz.EditDatabase, "dev", []string{"member", "maintainer", "admin"}},
+	{authz.EditDatabase, "dev", []string{"dev", "maintainer", "admin"}},
 	{authz.EditDatabase, "prod", []string{"maintainer", "admin"}},
-	{authz.EditCron, "dev", []string{"member", "maintainer", "admin"}},
+	{authz.EditCron, "dev", []string{"dev", "maintainer", "admin"}},
 	{authz.EditCron, "prod", []string{"maintainer", "admin"}},
-	{authz.Deploy, "dev", []string{"member", "maintainer", "admin"}},
+	{authz.Deploy, "dev", []string{"dev", "maintainer", "admin"}},
 	{authz.Deploy, "prod", []string{"maintainer", "admin"}},
 	{authz.DeleteService, "", []string{"maintainer", "admin"}},
-	{authz.TransferService, "", []string{"maintainer", "admin"}},
-	{authz.ManageMembers, "", []string{"maintainer", "admin"}},
+	{authz.ManageAccess, "", []string{"maintainer", "admin"}},
 	{authz.ManageInvites, "", []string{"maintainer", "admin"}},
 	{authz.ManagePeople, "", []string{"admin"}},
-	{authz.ManageTeams, "", []string{"admin"}},
 	{authz.ManageAdmins, "", []string{"admin"}},
 	{authz.ApproveRequest, "", []string{"maintainer", "admin"}},
 	{authz.AdoptDatabase, "dev", []string{"admin"}},
@@ -85,19 +85,27 @@ func Test_Policy_Matrix(t *testing.T) {
 
 func checkRule(r rule, name string, person actor.Actor) func(t *testing.T) {
 	return func(t *testing.T) {
-		err := policy.Can(context.Background(), person, r.action, authz.Resource{TeamID: "places", Environment: r.env})
+		err := policy.Can(context.Background(), person, r.action, authz.Resource{ServiceID: "api", Environment: r.env})
 		assertDecision(t, name, contains(r.allowed, name), err)
 	}
 }
 
-func Test_Policy_RolesInAnotherTeamDoNotCount(t *testing.T) {
-	err := policy.Can(context.Background(), people["maintainer"], authz.EditService, authz.Resource{TeamID: "reviews"})
+func Test_Policy_RolesOnAnotherServiceDoNotCount(t *testing.T) {
+	err := policy.Can(context.Background(), people["maintainer"], authz.EditService, authz.Resource{ServiceID: "web"})
 
 	require.ErrorIs(t, err, apperror.Forbidden(""))
 }
 
+func Test_Policy_InvitesWithoutAServiceAreForAdmins(t *testing.T) {
+	maintainer := policy.Can(context.Background(), people["maintainer"], authz.ManageInvites, authz.Resource{})
+	admin := policy.Can(context.Background(), people["admin"], authz.ManageInvites, authz.Resource{})
+
+	require.ErrorIs(t, maintainer, apperror.Forbidden(""))
+	require.NoError(t, admin)
+}
+
 func Test_Policy_UnknownActionIsForbidden(t *testing.T) {
-	err := policy.Can(context.Background(), people["maintainer"], authz.Action("nope"), authz.Resource{TeamID: "places"})
+	err := policy.Can(context.Background(), people["maintainer"], authz.Action("nope"), authz.Resource{ServiceID: "api"})
 
 	require.ErrorIs(t, err, apperror.Forbidden(""))
 }

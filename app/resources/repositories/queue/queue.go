@@ -9,7 +9,7 @@ import (
 )
 
 type Queues interface {
-	ListFor(ctx context.Context, a actor.Actor, environment, teamSlug string) ([]queueEntities.Queue, error)
+	ListFor(ctx context.Context, a actor.Actor, environment string) ([]queueEntities.Queue, error)
 }
 
 type ServiceNames interface {
@@ -26,7 +26,7 @@ func NewSource(queues Queues, names ServiceNames) Source {
 }
 
 func (s Source) Resources(ctx context.Context, a actor.Actor, environment string) ([]entities.Resource, error) {
-	list, err := s.queues.ListFor(ctx, a, environment, "")
+	list, err := s.queues.ListFor(ctx, a, environment)
 	if err != nil {
 		return nil, err
 	}
@@ -39,7 +39,7 @@ func (s Source) Resources(ctx context.Context, a actor.Actor, environment string
 
 func (s Source) resource(ctx context.Context, q queueEntities.Queue) entities.Resource {
 	return entities.Resource{
-		Kind: entities.KindQueue, Name: q.Name, Environment: q.Environment, TeamID: q.TeamID,
+		Kind: entities.KindQueue, Name: q.Name, Environment: q.Environment,
 		Attached: s.slugs(ctx, q.Attached()), CreatedAt: q.CreatedAt,
 	}
 }

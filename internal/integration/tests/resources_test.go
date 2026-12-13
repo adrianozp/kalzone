@@ -21,8 +21,7 @@ type resourcePage struct {
 func Test_ResourcesListQueuesWithAttachedServices(t *testing.T) {
 	s, p := setupQueue(t)
 	createQueue(t, p.bob, "dev", http.StatusCreated)
-	p.root.MustJSON(t, http.MethodPost, "/api/v1/teams", map[string]string{"slug": "money", "name": "Money"}, http.StatusCreated, nil)
-	outsider := agentFor(t, s, p.root, map[string]any{"name": "money-reader", "scopes": []string{"read"}, "teams": []string{"money"}})
+	outsider := agentFor(t, s, p.eve, map[string]any{"name": "eve-reader", "scopes": []string{"read"}})
 	var mine, theirs resourcePage
 
 	p.bob.MustJSON(t, http.MethodGet, "/api/v1/resources", nil, http.StatusOK, &mine)

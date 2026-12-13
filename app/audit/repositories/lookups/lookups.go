@@ -6,12 +6,7 @@ import (
 	"github.com/klzn-labs/kalzone/app/audit/entities"
 	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
 	identity "github.com/klzn-labs/kalzone/app/identity/entities"
-	team "github.com/klzn-labs/kalzone/app/team/entities"
 )
-
-type TeamFinder interface {
-	Get(ctx context.Context, slug string) (team.Team, error)
-}
 
 type ServiceFinder interface {
 	Get(ctx context.Context, slug string) (catalog.Service, error)
@@ -22,22 +17,18 @@ type UserFinder interface {
 }
 
 type Resolver struct {
-	teams    TeamFinder
 	services ServiceFinder
 	users    UserFinder
 }
 
-func NewResolver(teams TeamFinder, services ServiceFinder, users UserFinder) Resolver {
-	return Resolver{teams: teams, services: services, users: users}
+func NewResolver(services ServiceFinder, users UserFinder) Resolver {
+	return Resolver{services: services, users: users}
 }
 
 func (r Resolver) Resolve(ctx context.Context, q entities.Query) (entities.Filter, error) {
 	filter := entities.Filter{Environment: q.Environment, TokenID: q.Token, Before: q.Before, Limit: q.Limit}
 	var err error
-	if filter.TeamID, err = resolveIf(ctx, q.Team, r.teamID); err != nil {
-		return entities.Filter{}, err
-	}
-	if filter.TargetID, err = resolveIf(ctx, q.Service, r.serviceID); err != nil {
+	if filter.ServiceID, err = resolveIf(ctx, q.Service, r.serviceID); err != nil {
 		return entities.Filter{}, err
 	}
 	filter.ActorID, err = resolveIf(ctx, q.Actor, r.userID)
@@ -49,11 +40,6 @@ func resolveIf(ctx context.Context, value string, resolve func(context.Context, 
 		return "", nil
 	}
 	return resolve(ctx, value)
-}
-
-func (r Resolver) teamID(ctx context.Context, slug string) (string, error) {
-	t, err := r.teams.Get(ctx, slug)
-	return t.ID, err
 }
 
 func (r Resolver) serviceID(ctx context.Context, slug string) (string, error) {

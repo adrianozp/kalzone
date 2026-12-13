@@ -21,7 +21,7 @@ type Queues interface {
 	SetPaused(ctx context.Context, a actor.Actor, environment, name string, paused bool) (entities.Queue, error)
 	Delete(ctx context.Context, a actor.Actor, environment, name string, force bool) error
 	GetFor(ctx context.Context, a actor.Actor, environment, name string) (entities.Queue, error)
-	ListFor(ctx context.Context, a actor.Actor, environment, teamSlug string) ([]entities.Queue, error)
+	ListFor(ctx context.Context, a actor.Actor, environment string) ([]entities.Queue, error)
 	VersionPageFor(ctx context.Context, a actor.Actor, environment, name string, p page.Request) (page.Page[entities.Version], error)
 	StatsFor(ctx context.Context, a actor.Actor, environment, name string) (entities.Stats, bool, error)
 	Replay(ctx context.Context, a actor.Actor, environment, name, messageID string) error
@@ -44,7 +44,7 @@ func NewQueuesHandler(queues Queues, names ServiceNames) QueuesHandler {
 
 func (h QueuesHandler) List(c *gin.Context) {
 	load := func() ([]entities.Queue, error) {
-		return h.queues.ListFor(c.Request.Context(), requestctx.ActorFrom(c), c.Query("environment"), c.Query("team"))
+		return h.queues.ListFor(c.Request.Context(), requestctx.ActorFrom(c), c.Query("environment"))
 	}
 	apispec.RespondWindow(c, load, queueKey, func(q entities.Queue) QueueDTO { return h.toDTO(c.Request.Context(), q) })
 }
@@ -116,7 +116,7 @@ func (h QueuesHandler) respond(c *gin.Context, status int, q entities.Queue, err
 func (h QueuesHandler) toDTO(ctx context.Context, q entities.Queue) QueueDTO {
 	consumer, _ := h.names.SlugOf(ctx, q.ConsumerID)
 	return QueueDTO{
-		ID: q.ID, Name: q.Name, Environment: q.Environment, TeamID: q.TeamID, Consumer: consumer,
+		ID: q.ID, Name: q.Name, Environment: q.Environment, Consumer: consumer,
 		Publishers: h.slugs(ctx, q.Publishers), Version: q.Version, Settings: fromSettings(q.Settings),
 		Paused: q.Paused, CreatedAt: q.CreatedAt, UpdatedAt: q.UpdatedAt,
 	}

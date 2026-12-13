@@ -35,8 +35,8 @@ func (u TokensUsecase) owned(ctx context.Context, t entities.AccessToken) (entit
 	if err != nil || user.Disabled() {
 		return entities.TokenAuthenticated{}, entities.ErrTokenInvalid
 	}
-	teams, err := u.scope.VisibleTeamIDs(ctx, user.ID)
-	return entities.TokenAuthenticated{User: user, Teams: teams, Token: t}, err
+	services, err := u.scope.ServiceIDsOf(ctx, user.ID)
+	return entities.TokenAuthenticated{User: user, Services: services, Token: t}, err
 }
 
 func (u TokensUsecase) touchIfDue(ctx context.Context, t entities.AccessToken, now time.Time, ip string) error {

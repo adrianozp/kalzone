@@ -19,7 +19,6 @@ type AdoptDraft struct {
 	Schema         string   `json:"schema"`
 	Name           string   `json:"name"`
 	Environment    string   `json:"environment"`
-	Team           string   `json:"team"`
 	MaxConnections int      `json:"max_connections"`
 	Services       []string `json:"services"`
 }
@@ -64,12 +63,11 @@ func (u DatabasesUsecase) plannedAdoption(ctx context.Context, d AdoptDraft) (en
 	if err != nil {
 		return entities.Database{}, err
 	}
-	teamID, err := u.catalog.FindTeam(ctx, d.Team)
 	now := clock.Now().UTC()
 	return entities.Database{
-		ID: uuid.NewUUID(), Name: d.Name, Environment: d.Environment, TeamID: teamID, Schema: d.Schema,
+		ID: uuid.NewUUID(), Name: d.Name, Environment: d.Environment, Schema: d.Schema,
 		Username: user, MaxConnections: d.MaxConnections, Adopted: true, CreatedAt: now, UpdatedAt: now,
-	}, err
+	}, nil
 }
 
 func validateAdoption(d AdoptDraft) error {
@@ -92,7 +90,7 @@ func (u DatabasesUsecase) checkAdoptable(ctx context.Context, db entities.Databa
 	if entities.Reserved(db.Schema) {
 		return errAdoptReserved
 	}
-	all, err := u.store.List(ctx, "", "")
+	all, err := u.store.List(ctx, "")
 	if err != nil {
 		return err
 	}
@@ -139,7 +137,7 @@ func (u DatabasesUsecase) adoptableService(ctx context.Context, a actor.Actor, d
 	if err != nil {
 		return ServiceRef{}, err
 	}
-	owner := authz.Resource{TeamID: svc.OwnerTeamID, Environment: db.Environment}
+	owner := authz.Resource{ServiceID: svc.ID, Environment: db.Environment}
 	if _, err := authz.Direct(u.authz.Gate(ctx, a, authz.AdoptDatabase, owner)); err != nil {
 		return ServiceRef{}, err
 	}

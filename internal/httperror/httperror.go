@@ -22,7 +22,6 @@ var statuses = map[apperror.Code]int{
 	apperror.CodeUpstream:         http.StatusBadGateway,
 	apperror.CodeNotConfigured:    http.StatusServiceUnavailable,
 	apperror.CodeMissingScope:     http.StatusForbidden,
-	apperror.CodeTeamNotGranted:   http.StatusForbidden,
 	apperror.CodeApprovalRequired: http.StatusForbidden,
 	apperror.CodeStale:            http.StatusConflict,
 	apperror.CodeMediaType:        http.StatusUnsupportedMediaType,

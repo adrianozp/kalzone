@@ -31,7 +31,7 @@ func (u DatabasesUsecase) Attach(ctx context.Context, a actor.Actor, environment
 		return entities.Database{}, errOtherAttached.WithHint("detach " + current.Name + " first")
 	}
 	if gate == authz.NeedsApproval {
-		return entities.Database{}, u.propose(ctx, a, db, Proposal{Kind: approval.KindDatabaseAttach, Service: svc.Slug})
+		return entities.Database{}, u.propose(ctx, a, db, svc, Proposal{Kind: approval.KindDatabaseAttach, Service: svc.Slug})
 	}
 	attachment := entities.Attachment{DatabaseID: db.ID, ServiceID: svc.ID, Environment: environment, AttachedAt: clock.Now().UTC()}
 	if err := u.store.Attach(ctx, attachment); err != nil {
@@ -50,7 +50,7 @@ func (u DatabasesUsecase) Detach(ctx context.Context, a actor.Actor, environment
 		return entities.Database{}, err
 	}
 	if gate == authz.NeedsApproval {
-		return entities.Database{}, u.propose(ctx, a, db, Proposal{Kind: approval.KindDatabaseDetach, Service: svc.Slug})
+		return entities.Database{}, u.propose(ctx, a, db, svc, Proposal{Kind: approval.KindDatabaseDetach, Service: svc.Slug})
 	}
 	if err := u.store.Detach(ctx, db.ID, svc.ID, clock.Now().UTC()); err != nil {
 		return entities.Database{}, err
@@ -82,7 +82,7 @@ func (u DatabasesUsecase) attachable(ctx context.Context, a actor.Actor, environ
 	if err != nil {
 		return entities.Database{}, ServiceRef{}, "", err
 	}
-	if _, err := u.authz.Gate(ctx, a, authz.EditSecrets, authz.Resource{TeamID: svc.OwnerTeamID, Environment: environment}); err != nil {
+	if _, err := u.authz.Gate(ctx, a, authz.EditSecrets, authz.Resource{ServiceID: svc.ID, Environment: environment}); err != nil {
 		return entities.Database{}, ServiceRef{}, "", err
 	}
 	return db, svc, gate, nil
@@ -107,7 +107,7 @@ func (u DatabasesUsecase) DetachService(ctx context.Context, a actor.Actor, serv
 }
 
 func (u DatabasesUsecase) AttachedTo(ctx context.Context, serviceID string) ([]entities.Database, error) {
-	all, err := u.store.List(ctx, "", "")
+	all, err := u.store.List(ctx, "")
 	if err != nil {
 		return nil, err
 	}

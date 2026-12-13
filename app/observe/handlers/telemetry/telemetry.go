@@ -19,7 +19,6 @@ const (
 )
 
 type Telemetry interface {
-	Prometheus(ctx context.Context, r telemetryUsecase.PrometheusRequest) (entities.TelemetryAnswer, error)
 	Loki(ctx context.Context, r telemetryUsecase.LokiRequest) (entities.TelemetryAnswer, error)
 }
 
@@ -32,19 +31,7 @@ func NewTelemetryHandler(telemetry Telemetry) TelemetryHandler {
 }
 
 func RegisterTelemetryRoutes(public httpserver.Public, h TelemetryHandler) {
-	public.Any(Prefix+"/:team/prometheus/*path", h.Prometheus)
-	public.Any(Prefix+"/:team/loki/*path", h.Loki)
-}
-
-func (h TelemetryHandler) Prometheus(c *gin.Context) {
-	c.Request.Body = io.NopCloser(io.LimitReader(c.Request.Body, requestLimit))
-	if err := c.Request.ParseForm(); err != nil {
-		httperror.Abort(c, apperror.Invalid("the form could not be read"))
-		return
-	}
-	r := telemetryUsecase.PrometheusRequest{Team: c.Param("team"), Token: bearer(c), Path: c.Param("path"), Form: c.Request.Form}
-	answer, err := h.telemetry.Prometheus(c.Request.Context(), r)
-	respond(c, answer, err)
+	public.Any(Prefix+"/all/loki/*path", h.Loki)
 }
 
 func (h TelemetryHandler) Loki(c *gin.Context) {
@@ -57,7 +44,7 @@ func (h TelemetryHandler) Loki(c *gin.Context) {
 		Method: c.Request.Method, Path: c.Param("path"), RawQuery: c.Request.URL.RawQuery,
 		ContentType: c.GetHeader("Content-Type"), Body: body,
 	}
-	answer, err := h.telemetry.Loki(c.Request.Context(), telemetryUsecase.LokiRequest{Team: c.Param("team"), Token: bearer(c), Call: call})
+	answer, err := h.telemetry.Loki(c.Request.Context(), telemetryUsecase.LokiRequest{Token: bearer(c), Call: call})
 	respond(c, answer, err)
 }
 

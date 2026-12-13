@@ -8,9 +8,9 @@ import (
 )
 
 var (
-	API     = entities.ServiceRef{ID: "s1", Slug: "api", OwnerTeamID: "t1"}
-	Worker  = entities.ServiceRef{ID: "s2", Slug: "worker", OwnerTeamID: "t1"}
-	Retired = entities.ServiceRef{ID: "s3", Slug: "retired", OwnerTeamID: "t1", Decommissioning: true}
+	API     = entities.ServiceRef{ID: "s1", Slug: "api"}
+	Worker  = entities.ServiceRef{ID: "s2", Slug: "worker"}
+	Retired = entities.ServiceRef{ID: "s3", Slug: "retired", Decommissioning: true}
 )
 
 type Services struct{}

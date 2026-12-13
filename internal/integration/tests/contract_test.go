@@ -105,9 +105,9 @@ func Test_TheAuditLogPagesWithACursor(t *testing.T) {
 	p.root.MustJSON(t, http.MethodGet, "/api/v1/audit?limit=1", nil, http.StatusOK, &first)
 	p.root.MustJSON(t, http.MethodGet, "/api/v1/audit?limit=1&cursor="+first.NextCursor, nil, http.StatusOK, &second)
 
-	require.Equal(t, "service.created", first.Items[0]["action"])
+	require.Equal(t, "service.member_put", first.Items[0]["action"])
+	require.Equal(t, "service.created", second.Items[0]["action"])
 	require.NotEqual(t, first.Items[0]["id"], second.Items[0]["id"])
-	require.NotEmpty(t, second.NextCursor)
 }
 
 type logLine struct {
@@ -173,18 +173,6 @@ func report(t *testing.T, s *integration.Suite, deploymentID string, steps int) 
 	require.Equal(t, http.StatusNoContent, s.Agent(t, http.MethodPost, agentapi.EventsPath(deploymentID), agentapi.Events{Lines: lines}).Status)
 }
 
-func Test_TokensNameTheirTeamsBySlug(t *testing.T) {
-	_, p := setupPlaces(t)
-	issue(t, p.bob, tokenBody("claude-local", "read"))
-	var tokens page[struct {
-		Teams []string `json:"teams"`
-	}]
-
-	p.bob.MustJSON(t, http.MethodGet, "/api/v1/tokens", nil, http.StatusOK, &tokens)
-
-	require.Equal(t, []string{"places"}, tokens.Items[0].Teams)
-}
-
 func Test_AnUnknownRequestStatusIsRefused(t *testing.T) {
 	_, p := setupPlaces(t)
 	var refused apiError
@@ -217,19 +205,14 @@ func requireRefusedField(t *testing.T, refused apiError, field, hint string) {
 
 func Test_TokenRefusalsHintAtTheFix(t *testing.T) {
 	s, p := setupQueue(t)
-	createReviews(t, p)
-	p.root.MustJSON(t, http.MethodPut, "/api/v1/teams/reviews/members/bob", map[string]string{"role": "member"}, http.StatusOK, nil)
 	createQueue(t, p.mia, "prod", http.StatusCreated)
-	var scopeRefusal, teamRefusal, approvalRefusal apiError
+	var scopeRefusal, approvalRefusal apiError
 
 	agentFor(t, s, p.bob, tokenBody("ro", "read")).MustJSON(t, http.MethodPost, "/api/v1/services", reviewsService(), http.StatusForbidden, &scopeRefusal)
-	agentFor(t, s, p.bob, tokenBody("places-only", "services")).MustJSON(t, http.MethodPost, "/api/v1/services", reviewsService(), http.StatusForbidden, &teamRefusal)
 	agentFor(t, s, p.mia, tokenBody("mia-protected", "services", "protected")).MustJSON(t, http.MethodPost, "/api/v1/queues/prod/place-import/pause", nil, http.StatusForbidden, &approvalRefusal)
 
 	require.Equal(t, "err_missing_scope", scopeRefusal.Error.Code)
 	require.Contains(t, scopeRefusal.Error.Hint, "a token with the services scope")
-	require.Equal(t, "err_team_not_granted", teamRefusal.Error.Code)
-	require.Contains(t, teamRefusal.Error.Hint, "ask for a token granted this team")
 	require.Equal(t, "err_approval_required", approvalRefusal.Error.Code)
 	require.Contains(t, approvalRefusal.Error.Hint, "use a bypass token")
 }
@@ -238,8 +221,7 @@ var listEndpoints = []string{
 	"/api/v1/environments",
 	"/api/v1/users",
 	"/api/v1/services",
-	"/api/v1/teams",
-	"/api/v1/teams/places/members",
+	"/api/v1/services/places-api/members",
 	"/api/v1/releases?service=places-api",
 	"/api/v1/deployments?service=places-api&env=dev",
 	"/api/v1/config/places-api/dev/revisions",

@@ -21,7 +21,7 @@ func deleteService(t *testing.T, c *integration.Client, slug string) {
 
 func Test_ADeletedServiceGivesUpItsHost(t *testing.T) {
 	_, p := setupPlaces(t)
-	p.bob.MustJSON(t, http.MethodPost, "/api/v1/services", map[string]string{"slug": "places-next", "name": "Places next", "owner_team": "places"}, http.StatusCreated, nil)
+	p.bob.MustJSON(t, http.MethodPost, "/api/v1/services", map[string]string{"slug": "places-next", "name": "Places next"}, http.StatusCreated, nil)
 	require.Equal(t, http.StatusCreated, patchConfig(t, p.bob, "dev", hostChange("places.kalz.one")).Status)
 	next := func() integration.Response {
 		return p.bob.Send(t, http.MethodPatch, "/api/v1/config/places-next/dev", mergePatch, hostChange("places.kalz.one"))

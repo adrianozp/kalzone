@@ -20,7 +20,6 @@ const (
 	CodeTokenExpired     Code = "err_token_expired"
 	CodeTokenRevoked     Code = "err_token_revoked"
 	CodeMissingScope     Code = "err_missing_scope"
-	CodeTeamNotGranted   Code = "err_team_not_granted"
 	CodeApprovalRequired Code = "err_approval_required"
 	CodeStale            Code = "err_stale"
 	CodeMediaType        Code = "err_unsupported_media_type"
@@ -34,7 +33,6 @@ type AppError struct {
 	Field         string         `json:"field,omitempty"`
 	Details       map[string]any `json:"details,omitempty"`
 	RequiredScope string         `json:"required_scope,omitempty"`
-	Team          string         `json:"team,omitempty"`
 }
 
 func New(code Code, message string) *AppError {
@@ -95,13 +93,6 @@ func MissingScope(scopeName string) *AppError {
 	return &AppError{
 		Code: CodeMissingScope, Message: "this token lacks " + scopeName, RequiredScope: scopeName,
 		Hint: "ask the token's owner for a token with the " + scopeName + " scope",
-	}
-}
-
-func TeamNotGranted(teamID string) *AppError {
-	return &AppError{
-		Code: CodeTeamNotGranted, Message: "this token is not granted team " + teamID, Team: teamID,
-		Hint: "this token is limited to other teams; ask for a token granted this team",
 	}
 }
 

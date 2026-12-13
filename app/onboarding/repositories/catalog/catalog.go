@@ -22,7 +22,7 @@ func NewLookup(services ServiceFinder) Lookup {
 func (l Lookup) FindService(ctx context.Context, slug string) (entities.Service, error) {
 	s, err := l.services.Get(ctx, slug)
 	return entities.Service{
-		ID: s.ID, Slug: s.Slug, OwnerTeamID: s.OwnerTeamID, Repository: s.GitHubRepo,
+		ID: s.ID, Slug: s.Slug, Repository: s.GitHubRepo,
 		ImageRepository: s.ImageRepository, BuildWorkflow: s.BuildWorkflow,
 	}, err
 }

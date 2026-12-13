@@ -28,7 +28,6 @@ type CronDTO struct {
 	ID          string          `json:"id"`
 	Name        string          `json:"name"`
 	Environment string          `json:"environment"`
-	TeamID      string          `json:"team_id"`
 	Service     string          `json:"service"`
 	Schedule    string          `json:"schedule"`
 	Path        string          `json:"path"`
@@ -49,7 +48,7 @@ type runRequestedDTO struct {
 type createDTO struct {
 	Name        string          `json:"name" binding:"required"`
 	Environment string          `json:"environment" binding:"required"`
-	Service     string          `json:"service" binding:"required" description:"the service to call; the cron belongs to its owner team"`
+	Service     string          `json:"service" binding:"required" description:"the service to call; the cron belongs to it"`
 	Schedule    string          `json:"schedule" binding:"required" description:"five cron fields in UTC, minute hour day-of-month month day-of-week, or @hourly, @daily, @weekly, @monthly"`
 	Path        string          `json:"path" binding:"required" description:"path the platform POSTs to on the service's internal address, starting with /"`
 	Payload     json.RawMessage `json:"payload,omitempty" description:"fixed JSON body of every call, at most 64 KiB; {} when left out"`
@@ -105,7 +104,7 @@ func parseTimeout(raw string) (time.Duration, error) {
 func toDTO(d described, now time.Time) CronDTO {
 	c := d.cron
 	return CronDTO{
-		ID: c.ID, Name: c.Name, Environment: c.Environment, TeamID: c.TeamID, Service: d.service, Schedule: c.Schedule,
+		ID: c.ID, Name: c.Name, Environment: c.Environment, Service: d.service, Schedule: c.Schedule,
 		Path: c.Path, Payload: c.Body(), Timeout: c.Timeout.String(), Paused: c.Paused, NextRunAt: nextRun(c, now),
 		LastRun: lastRunDTO(d.lastRun), CreatedAt: c.CreatedAt, UpdatedAt: c.UpdatedAt,
 	}

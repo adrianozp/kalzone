@@ -4,23 +4,23 @@ import (
 	"context"
 	"log"
 
+	"github.com/klzn-labs/kalzone/app/access/usecases/source"
 	"github.com/klzn-labs/kalzone/app/authz"
+	"github.com/klzn-labs/kalzone/app/catalog/usecases/services"
 	accountsHandler "github.com/klzn-labs/kalzone/app/identity/handlers/accounts"
 	"github.com/klzn-labs/kalzone/app/identity/handlers/auth"
 	"github.com/klzn-labs/kalzone/app/identity/handlers/guard"
 	"github.com/klzn-labs/kalzone/app/identity/handlers/me"
 	tokensHandler "github.com/klzn-labs/kalzone/app/identity/handlers/tokens"
 	usersHandler "github.com/klzn-labs/kalzone/app/identity/handlers/users"
+	identityCatalog "github.com/klzn-labs/kalzone/app/identity/repositories/catalog"
 	"github.com/klzn-labs/kalzone/app/identity/repositories/github"
 	"github.com/klzn-labs/kalzone/app/identity/repositories/mysql"
-	identityTeams "github.com/klzn-labs/kalzone/app/identity/repositories/teams"
 	"github.com/klzn-labs/kalzone/app/identity/usecases/accounts"
 	"github.com/klzn-labs/kalzone/app/identity/usecases/sessions"
 	"github.com/klzn-labs/kalzone/app/identity/usecases/signin"
 	"github.com/klzn-labs/kalzone/app/identity/usecases/tokens"
 	"github.com/klzn-labs/kalzone/app/identity/usecases/users"
-	"github.com/klzn-labs/kalzone/app/team/usecases/source"
-	"github.com/klzn-labs/kalzone/app/team/usecases/teams"
 	"github.com/klzn-labs/kalzone/internal/eventbus"
 	"github.com/klzn-labs/kalzone/internal/sweeper"
 	"go.uber.org/fx"
@@ -31,7 +31,7 @@ func Identity() fx.Option {
 		fx.Provide(
 			mysql.NewUserRepository, mysql.NewSessionRepository, mysql.NewTokenRepository, github.NewClient,
 			signin.NewSignInUsecase, sessions.NewSessionsUsecase, users.NewUsersUsecase, tokens.NewTokensUsecase,
-			identityTeams.NewLookup, auth.NewAuthHandler, usersHandler.NewUsersHandler, guard.NewGuards,
+			identityCatalog.NewServices, auth.NewAuthHandler, usersHandler.NewUsersHandler, guard.NewGuards,
 			tokensHandler.NewTokensHandler,
 		),
 		identityInjections(),
@@ -66,7 +66,8 @@ func accountStoreInjections() fx.Option {
 		func(r mysql.UserRepository) accounts.PeopleUsers { return r },
 		func(r mysql.SessionRepository) accounts.SessionStore { return r },
 		func(u tokens.TokensUsecase) accounts.TokenIssuer { return u },
-		func(l identityTeams.Lookup) accounts.TeamLookup { return l },
+		func(s identityCatalog.Services) accounts.ServiceLookup { return s },
+		func(u services.ServicesUsecase) identityCatalog.ServiceGetter { return u },
 		func(p authz.Policy) accounts.Authorizer { return p },
 		func(b *eventbus.Bus) accounts.Publisher { return b },
 		func(p accounts.PasswordSignIn) accounts.FailureClearer { return p },
@@ -91,11 +92,8 @@ func tokenInjections() fx.Option {
 	return fx.Provide(
 		func(r mysql.TokenRepository) tokens.TokenStore { return r },
 		func(r mysql.UserRepository) tokens.UserReader { return r },
-		func(l identityTeams.Lookup) tokens.TeamLookup { return l },
-		func(l identityTeams.Lookup) tokens.TeamScope { return l },
-		func(l identityTeams.Lookup) sessions.TeamScope { return l },
-		func(s source.LocalTeamSource) identityTeams.MemberTeams { return s },
-		func(u teams.TeamsUsecase) identityTeams.TeamFinder { return u },
+		func(s source.RoleSource) tokens.ServiceScope { return s },
+		func(s source.RoleSource) sessions.ServiceScope { return s },
 		func(p authz.Policy) tokens.Authorizer { return p },
 		func(b *eventbus.Bus) tokens.Publisher { return b },
 		func(u tokens.TokensUsecase) guard.TokenAuthenticator { return u },
@@ -112,7 +110,7 @@ func identityInjections() fx.Option {
 		func(r mysql.SessionRepository) sessions.SessionStore { return r },
 		func(r mysql.UserRepository) sessions.UserReader { return r },
 		func(r mysql.UserRepository) users.UserStore { return r },
-		func(l identityTeams.Lookup) users.CoMembers { return l },
+		func(s source.RoleSource) users.CoMembers { return s },
 		func(p authz.Policy) users.Authorizer { return p },
 		func(b *eventbus.Bus) users.Publisher { return b },
 		func(u signin.SignInUsecase) auth.SignIner { return u },

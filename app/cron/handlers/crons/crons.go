@@ -22,7 +22,7 @@ type Crons interface {
 	Run(ctx context.Context, a actor.Actor, environment, name string) (entities.Command, error)
 	Delete(ctx context.Context, a actor.Actor, environment, name string) error
 	GetFor(ctx context.Context, a actor.Actor, environment, name string) (entities.Cron, error)
-	ListFor(ctx context.Context, a actor.Actor, environment, teamSlug string) ([]entities.Cron, error)
+	ListFor(ctx context.Context, a actor.Actor, environment string) ([]entities.Cron, error)
 	RunsFor(ctx context.Context, a actor.Actor, environment, name string) ([]entities.Run, error)
 	LatestRun(ctx context.Context, c entities.Cron) (entities.Run, bool, error)
 }
@@ -42,14 +42,14 @@ func NewCronsHandler(crons Crons, names ServiceNames) CronsHandler {
 
 func (h CronsHandler) List(c *gin.Context) {
 	load := func() ([]described, error) {
-		return h.list(c.Request.Context(), requestctx.ActorFrom(c), c.Query("environment"), c.Query("team"))
+		return h.list(c.Request.Context(), requestctx.ActorFrom(c), c.Query("environment"))
 	}
 	now := clock.Now().UTC()
 	apispec.RespondWindow(c, load, describedKey, func(d described) CronDTO { return toDTO(d, now) })
 }
 
-func (h CronsHandler) list(ctx context.Context, a actor.Actor, environment, teamSlug string) ([]described, error) {
-	all, err := h.crons.ListFor(ctx, a, environment, teamSlug)
+func (h CronsHandler) list(ctx context.Context, a actor.Actor, environment string) ([]described, error) {
+	all, err := h.crons.ListFor(ctx, a, environment)
 	if err != nil {
 		return nil, err
 	}

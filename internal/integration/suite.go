@@ -43,7 +43,7 @@ const (
 	QueuedToken   = "queued-test-token"
 	BuildWorkflow = "klzn-labs/kalzone-actions/.github/workflows/build.yml"
 	RegistryToken = "dckr_pat_test"
-	TelemetryKey  = "telemetry-key"
+	TelemetryAll  = "telemetry-all-token"
 )
 
 type Suite struct {
@@ -146,7 +146,7 @@ func testConfig(t *testing.T, s *Suite) config.Config {
 	cfg.Grafana = config.Grafana{URL: s.Grafana.URL + "/grafana", AdminUser: fakegrafana.AdminUser, AdminPassword: fakegrafana.AdminPassword, PrometheusUID: "prometheus", LokiUID: "loki", JWTKey: fakegrafana.SigningKey()}
 	cfg.Databases = testDatabases(t)
 	cfg.Metrics = config.Metrics{PushgatewayURL: s.Pushgateway.URL}
-	cfg.Telemetry = config.Telemetry{Key: TelemetryKey, InternalURL: "http://controlplane:8080", PrometheusURL: s.Telemetry.URL, LokiURL: s.Telemetry.URL + "/loki-root"}
+	cfg.Telemetry = config.Telemetry{AllToken: TelemetryAll, LokiURL: s.Telemetry.URL + "/loki-root"}
 	cfg.Health = config.Health{ResponseMS: 300, CPUPercent: 70, DBCPUPercent: 70}
 	return cfg
 }

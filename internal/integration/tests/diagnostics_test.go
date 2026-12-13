@@ -132,7 +132,7 @@ func Test_LogsComeFromLokiOldestFirst(t *testing.T) {
 	require.Equal(t, `{container=~"places-api-dev-(blue|green)"} |= "boom"`, s.Grafana.LokiQueries()[0])
 }
 
-func Test_LogsNeedTheLogsScopeAndTheOwningTeam(t *testing.T) {
+func Test_LogsNeedTheLogsScopeAndARoleOnTheService(t *testing.T) {
 	s, p := setupPlaces(t)
 	path := "/api/v1/logs/places-api/dev"
 

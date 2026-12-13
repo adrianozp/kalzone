@@ -24,9 +24,9 @@ func adoptedPage(t *testing.T) (string, *adoptedFixture) {
 
 func Test_DatabasePageLabelsAnAdoptedDatabase(t *testing.T) {
 	_, f := adoptedPage(t)
-	f.p.bob.MustJSON(t, http.MethodDelete, oldPath+"/attachments/places-api", nil, http.StatusOK, nil)
+	f.p.root.MustJSON(t, http.MethodDelete, oldPath+"/attachments/places-api", nil, http.StatusOK, nil)
 
-	page := f.p.bob.Do(t, http.MethodGet, oldPage, nil)
+	page := f.p.root.Do(t, http.MethodGet, oldPage, nil)
 
 	require.Equal(t, http.StatusOK, page.Status, page.Body)
 	require.Contains(t, page.Body, `<span class="badge">Adopted</span>`)
@@ -39,13 +39,13 @@ func Test_DatabasePageLabelsAnAdoptedDatabase(t *testing.T) {
 
 func Test_DatabaseReleaseKeepsTheSchema(t *testing.T) {
 	releaseID, f := adoptedPage(t)
-	f.p.bob.MustJSON(t, http.MethodDelete, oldPath+"/attachments/places-api", nil, http.StatusOK, nil)
+	f.p.root.MustJSON(t, http.MethodDelete, oldPath+"/attachments/places-api", nil, http.StatusOK, nil)
 	deployPlaces(t, f.p.bob, releaseID)
 	runToSuccess(t, f.s)
 
-	released := f.p.bob.Form(t, oldPage+"/delete", url.Values{"_csrf": {f.p.bob.CSRFToken}, "confirm": {oldDatabase}})
-	list := f.p.bob.Do(t, http.MethodGet, "/resources/databases", nil)
-	gone := f.p.bob.Do(t, http.MethodGet, oldPage, nil)
+	released := f.p.root.Form(t, oldPage+"/delete", url.Values{"_csrf": {f.p.root.CSRFToken}, "confirm": {oldDatabase}})
+	list := f.p.root.Do(t, http.MethodGet, "/resources/databases", nil)
+	gone := f.p.root.Do(t, http.MethodGet, oldPage, nil)
 
 	require.Equal(t, http.StatusNoContent, released.Status, released.Body)
 	require.Equal(t, http.StatusNotFound, gone.Status, gone.Body)

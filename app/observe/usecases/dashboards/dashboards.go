@@ -15,7 +15,7 @@ type Grafana interface {
 }
 
 type Orgs interface {
-	Sync(ctx context.Context, services []entities.Service) error
+	Sync(ctx context.Context) error
 }
 
 type Catalog interface {
@@ -63,6 +63,15 @@ func (u DashboardsUsecase) WritePlatform(ctx context.Context) error {
 	for _, name := range entities.PlatformComponents {
 		if err := u.grafana.UpsertDashboard(ctx, entities.MainOrg, entities.PlatformDashboard(name)); err != nil {
 			return fmt.Errorf("dashboard for %s: %w", name, err)
+		}
+	}
+	return u.writeResourceDashboards(ctx)
+}
+
+func (u DashboardsUsecase) writeResourceDashboards(ctx context.Context) error {
+	for _, dashboard := range []map[string]any{entities.DatabaseDashboard(), entities.QueueDashboard()} {
+		if err := u.grafana.UpsertDashboard(ctx, entities.MainOrg, dashboard); err != nil {
+			return fmt.Errorf("dashboard %s: %w", dashboard["uid"], err)
 		}
 	}
 	return nil

@@ -103,11 +103,11 @@ func Test_StateChangesNeedTheCSRFToken(t *testing.T) {
 	token := root.CSRFToken
 
 	root.CSRFToken = ""
-	missing := root.Do(t, http.MethodPost, "/api/v1/teams", map[string]string{"slug": "places", "name": "Places"})
+	missing := root.Do(t, http.MethodPost, "/api/v1/services", map[string]string{"slug": "places-api", "name": "Places API"})
 	root.CSRFToken = "wrong"
-	wrong := root.Do(t, http.MethodPost, "/api/v1/teams", map[string]string{"slug": "places", "name": "Places"})
+	wrong := root.Do(t, http.MethodPost, "/api/v1/services", map[string]string{"slug": "places-api", "name": "Places API"})
 	root.CSRFToken = token
-	right := root.Do(t, http.MethodPost, "/api/v1/teams", map[string]string{"slug": "places", "name": "Places"})
+	right := root.Do(t, http.MethodPost, "/api/v1/services", map[string]string{"slug": "places-api", "name": "Places API"})
 
 	require.Equal(t, http.StatusForbidden, missing.Status)
 	require.Contains(t, missing.Body, "err_invalid_csrf_token")

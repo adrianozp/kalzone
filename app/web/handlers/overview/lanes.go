@@ -5,7 +5,6 @@ import (
 	"time"
 
 	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
-	team "github.com/klzn-labs/kalzone/app/team/entities"
 )
 
 type Stage struct {
@@ -15,7 +14,6 @@ type Stage struct {
 
 type Lane struct {
 	Service catalog.Service
-	Team    team.Team
 	From    Stage
 	To      Stage
 }

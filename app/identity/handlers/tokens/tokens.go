@@ -74,7 +74,7 @@ func (h TokensHandler) Revoke(c *gin.Context) {
 
 func RegisterTokensRoutes(api httpserver.API, h TokensHandler) {
 	api.Handle(
-		apispec.Operation{ID: "getWhoami", Method: http.MethodGet, Path: "/whoami", Summary: "Who this token or session acts for, with its scopes and teams",
+		apispec.Operation{ID: "getWhoami", Method: http.MethodGet, Path: "/whoami", Summary: "Who this token or session acts for, with its scopes",
 			Status: http.StatusOK, Response: whoamiDTO{}, Handler: h.Whoami},
 		apispec.Operation{ID: "listTokens", Method: http.MethodGet, Path: "/tokens", Summary: "List your access tokens, newest first",
 			Scope: scope.TokensAdmin, Params: listParams{}, Status: http.StatusOK, Response: apispec.Page[TokenDTO]{}, Handler: h.List},

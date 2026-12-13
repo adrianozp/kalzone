@@ -31,7 +31,6 @@ func Test_EmptyHelpFieldsStayOutOfTheJSON(t *testing.T) {
 	require.JSONEq(t, `{"code":"err_not_found","message":"gone","hint":"list it","field":"id"}`, string(helped))
 }
 
-func Test_ScopeAndTeamErrorsSayHowToFixThem(t *testing.T) {
+func Test_ScopeErrorsSayHowToFixThem(t *testing.T) {
 	require.Contains(t, apperror.MissingScope("deploy").Hint, "deploy scope")
-	require.Contains(t, apperror.TeamNotGranted("t1").Hint, "granted this team")
 }

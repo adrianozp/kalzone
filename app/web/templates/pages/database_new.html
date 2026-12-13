@@ -6,7 +6,6 @@
   <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" class="mono" placeholder="shop" required pattern="[a-z][a-z0-9-]{1,19}"><span class="hint">2–20 lowercase letters, digits or dashes. The schema is named after it, with the environment added outside protected environments.</span></div>
   <div class="form-row">
     <div class="field"><label for="environment">Environment</label><select id="environment" name="environment"><option value="dev">dev</option><option value="prod">prod</option></select></div>
-    <div class="field"><label for="team">Team</label><select id="team" name="team" required>{{range .Data.Teams}}<option value="{{.Slug}}">{{.Name}}</option>{{end}}</select></div>
     <div class="field"><label for="max_connections">Max connections</label><input id="max_connections" name="max_connections" type="number" min="1" max="30" value="{{.Data.MaxConnections}}"></div>
   </div>
   <div class="field"><span class="hint">Connections are shared by every attached service, across blue-green overlap. 1–30.</span></div>

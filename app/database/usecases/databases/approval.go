@@ -24,10 +24,10 @@ var (
 	errNotApproved     = apperror.Forbidden("only an approved request can apply this change")
 )
 
-func (u DatabasesUsecase) propose(ctx context.Context, a actor.Actor, db entities.Database, o Proposal) error {
+func (u DatabasesUsecase) propose(ctx context.Context, a actor.Actor, db entities.Database, svc ServiceRef, o Proposal) error {
 	o.Environment, o.Name = db.Environment, db.Name
 	pending, err := u.requests.Submit(ctx, a, approval.Change{
-		Kind: o.Kind, Subject: subjectOf(o), Resource: "database " + db.Name, TeamID: db.TeamID,
+		Kind: o.Kind, Subject: subjectOf(o), Resource: "database " + db.Name, ServiceID: svc.ID, ServiceSlug: svc.Slug,
 		Environment: db.Environment, Summary: summaryFor(o, db), Proposal: o,
 	})
 	if err != nil {
@@ -81,12 +81,12 @@ func (u DatabasesUsecase) approved(ctx context.Context, a actor.Actor, o Proposa
 }
 
 func (u DatabasesUsecase) gateOf(ctx context.Context, a actor.Actor, o Proposal) (authz.Gate, error) {
-	if o.Kind == approval.KindDatabaseCreate && o.Draft != nil {
-		teamID, err := u.catalog.FindTeam(ctx, o.Draft.Team)
-		if err != nil {
-			return "", err
-		}
-		return u.authz.Gate(ctx, a, authz.EditDatabase, authz.Resource{TeamID: teamID, Environment: o.Draft.Environment})
+	switch {
+	case o.Kind == approval.KindDatabaseCreate && o.Draft != nil:
+		return u.authz.Gate(ctx, a, authz.EditDatabase, authz.Resource{Environment: o.Draft.Environment})
+	case o.Service != "":
+		_, _, gate, err := u.attachable(ctx, a, o.Environment, o.Name, o.Service)
+		return gate, err
 	}
 	_, gate, err := u.editable(ctx, a, o.Environment, o.Name)
 	return gate, err
@@ -127,7 +127,7 @@ func (u DatabasesUsecase) previewCreate(ctx context.Context, d Draft) (approval.
 	}
 	return approval.Preview{Lines: []approval.Line{
 		{Key: "database", After: d.Name}, {Key: "schema", After: schema},
-		{Key: "team", After: d.Team}, {Key: "max_connections", After: strconv.Itoa(d.MaxConnections)},
+		{Key: "max_connections", After: strconv.Itoa(d.MaxConnections)},
 	}}, nil
 }
 
@@ -142,14 +142,9 @@ func (u DatabasesUsecase) previewDelete(ctx context.Context, o Proposal) (approv
 	if err != nil {
 		return approval.Preview{}, err
 	}
-	team, err := u.catalog.TeamSlug(ctx, db.TeamID)
-	if err != nil {
-		return approval.Preview{}, err
-	}
 	database, schema := removalOf(db)
 	return approval.Preview{Lines: []approval.Line{
 		{Key: "database", Before: db.Name, After: database}, {Key: "schema", Before: db.Schema, After: schema},
-		{Key: "team", Before: team},
 	}}, nil
 }
 

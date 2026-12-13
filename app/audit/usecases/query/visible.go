@@ -9,7 +9,7 @@ import (
 )
 
 func (u QueryUsecase) ListFor(ctx context.Context, a actor.Actor, filter entities.Filter) ([]entities.Event, error) {
-	filter.TeamIDs, filter.AllTeams = a.TeamScope()
+	filter.ServiceIDs, filter.AllServices = a.ServiceScope()
 	filter.ViewerID = a.UserID
 	return u.List(ctx, filter)
 }

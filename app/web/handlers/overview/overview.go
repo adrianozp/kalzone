@@ -10,7 +10,6 @@ import (
 	audit "github.com/klzn-labs/kalzone/app/audit/entities"
 	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
 	deploy "github.com/klzn-labs/kalzone/app/deploy/entities"
-	team "github.com/klzn-labs/kalzone/app/team/entities"
 	"github.com/klzn-labs/kalzone/app/web"
 	"github.com/klzn-labs/kalzone/internal/httpserver"
 	"github.com/klzn-labs/kalzone/internal/requestctx"
@@ -26,10 +25,6 @@ const (
 
 type Services interface {
 	List(ctx context.Context, filter catalog.ServiceFilter) ([]catalog.Service, error)
-}
-
-type Teams interface {
-	ListFor(ctx context.Context, a actor.Actor) ([]team.Team, error)
 }
 
 type Events interface {
@@ -52,7 +47,6 @@ type Agents interface {
 
 type Deps struct {
 	Services    Services
-	Teams       Teams
 	Events      Events
 	Requests    Requests
 	Deployments Deployments
@@ -78,7 +72,6 @@ type data struct {
 	Agents       []AgentState
 	Environments []catalog.Environment
 	Services     int
-	Teams        int
 	IsAdmin      bool
 	Newcomer     bool
 	Login        string
@@ -105,7 +98,7 @@ func (h OverviewHandler) Show(c *gin.Context) {
 
 func (h OverviewHandler) build(ctx context.Context, a actor.Actor) (data, error) {
 	d := data{IsAdmin: a.Admin, Login: a.Login}
-	for _, step := range []func(context.Context, actor.Actor, *data) error{h.addNewcomer, h.addRequests, h.addActivity, h.addLanes, h.addDeploys, h.addPlatform} {
+	for _, step := range []func(context.Context, actor.Actor, *data) error{h.addNewcomer, h.addRequests, h.addActivity, h.addLanes, h.addDeploys, h.addAgents} {
 		if err := step(ctx, a, &d); err != nil {
 			return data{}, err
 		}
@@ -113,13 +106,9 @@ func (h OverviewHandler) build(ctx context.Context, a actor.Actor) (data, error)
 	return d, nil
 }
 
-func (h OverviewHandler) addNewcomer(ctx context.Context, a actor.Actor, d *data) error {
-	if a.Admin {
-		return nil
-	}
-	mine, err := h.views.MyTeams(ctx, a.UserID)
-	d.Newcomer = len(mine) == 0
-	return err
+func (h OverviewHandler) addNewcomer(_ context.Context, a actor.Actor, d *data) error {
+	d.Newcomer = !a.Admin && len(a.Services) == 0
+	return nil
 }
 
 func (h OverviewHandler) addRequests(ctx context.Context, a actor.Actor, d *data) error {
@@ -178,7 +167,7 @@ func (h OverviewHandler) visibleServices(ctx context.Context, a actor.Actor) ([]
 	all, err := h.deps.Services.List(ctx, catalog.ServiceFilter{})
 	visible := []catalog.Service{}
 	for _, s := range all {
-		if a.Sees(s.OwnerTeamID) {
+		if a.Sees(s.ID) {
 			visible = append(visible, s)
 		}
 	}
@@ -186,13 +175,10 @@ func (h OverviewHandler) visibleServices(ctx context.Context, a actor.Actor) ([]
 }
 
 func (h OverviewHandler) lanes(ctx context.Context, services []catalog.Service, from, to string) ([]Lane, error) {
-	teams, err := h.views.TeamsByID(ctx, ownerIDs(services))
-	if err != nil {
-		return nil, err
-	}
 	lanes := make([]Lane, 0, len(services))
 	for _, s := range services {
-		l := Lane{Service: s, Team: teams[s.OwnerTeamID]}
+		l := Lane{Service: s}
+		var err error
 		if l.From, err = h.stage(ctx, s.Slug, from); err != nil {
 			return nil, err
 		}
@@ -212,14 +198,6 @@ func (h OverviewHandler) stage(ctx context.Context, slug, env string) (Stage, er
 	return Stage{Release: live.ReleaseNumber, At: live.FinishedAt}, nil
 }
 
-func ownerIDs(services []catalog.Service) []string {
-	ids := make([]string, 0, len(services))
-	for _, s := range services {
-		ids = append(ids, s.OwnerTeamID)
-	}
-	return ids
-}
-
 func (h OverviewHandler) addDeploys(ctx context.Context, a actor.Actor, d *data) error {
 	if d.To.Slug == "" {
 		return nil
@@ -227,15 +205,6 @@ func (h OverviewHandler) addDeploys(ctx context.Context, a actor.Actor, d *data)
 	now := clock.Now()
 	finished, err := h.deps.Deployments.FinishedFor(ctx, a, d.To.Slug, midnight(now).AddDate(0, 0, 1-chartDays))
 	d.Deploys = chartOf(finished, now)
-	return err
-}
-
-func (h OverviewHandler) addPlatform(ctx context.Context, a actor.Actor, d *data) error {
-	if err := h.addAgents(ctx, a, d); err != nil {
-		return err
-	}
-	teams, err := h.deps.Teams.ListFor(ctx, a)
-	d.Teams = len(teams)
 	return err
 }
 

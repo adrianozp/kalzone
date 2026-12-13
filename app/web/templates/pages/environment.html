@@ -85,16 +85,16 @@
 {{define "content"}}
 {{$d := .Data}}{{$csrf := .Viewer.CSRFToken}}
 {{$base := printf "/services/%s/env/%s" $d.Service.Slug $d.Env.Slug}}
-{{template "service-header" dict "Service" $d.Service "Team" $d.Team "Envs" $d.Envs "Tab" $d.Env.Slug}}
+{{template "service-header" dict "Service" $d.Service "Envs" $d.Envs "Tab" $d.Env.Slug}}
 
 {{if $d.Env.Protected}}
-<div class="lock-banner">{{icon "lock"}}<span><b>{{$d.Env.Name}} is protected.</b> Only maintainers of {{$d.Team.Name}} and platform admins can change its config.</span></div>
+<div class="lock-banner">{{icon "lock"}}<span><b>{{$d.Env.Name}} is protected.</b> Only its maintainers and platform admins can change its config.</span></div>
 {{end}}
 
 <div class="split">
   <div class="stack">
     {{template "deploy-panel" dict "Data" $d "CSRF" $csrf}}
-    {{if $d.Grafana.Enabled}}{{template "observability" $d.Grafana}}{{else}}{{template "observability-off"}}{{end}}
+    {{if $d.Grafana.Enabled}}{{template "observability" $d.Grafana}}{{end}}
     <div class="card">
       <div class="card-header">
         <div><h2>Runtime</h2><p>{{if $d.Revision.Number}}Config c{{$d.Revision.Number}} · saved {{ago $d.Revision.CreatedAt}}{{else}}Defaults · nothing saved yet{{end}}</p></div>
@@ -231,13 +231,6 @@
       {{end}}
     {{else}}{{template "empty" dict "Icon" "history" "Title" "No revisions yet" "Text" "The first change you save becomes c1." "Href" "" "Action" ""}}{{end}}
   </div>
-</div>
-{{end}}
-
-{{define "observability-off"}}
-<div class="card">
-  <div class="card-header"><div><h2>Observability</h2></div></div>
-  {{template "empty" dict "Icon" "activity" "Title" "Observability isn't connected" "Text" "Grafana has no org for this team yet. It appears within five minutes of the team's creation." "Href" "" "Action" ""}}
 </div>
 {{end}}
 

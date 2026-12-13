@@ -19,7 +19,6 @@ type Store interface {
 
 type Directory interface {
 	Services(ctx context.Context) ([]entities.ServiceRef, error)
-	TeamID(ctx context.Context, teamSlug string) (string, error)
 }
 
 type EnvironmentLookup interface {
@@ -29,7 +28,6 @@ type EnvironmentLookup interface {
 type Query struct {
 	Key         string
 	Environment string
-	Team        string
 }
 
 type SearchUsecase struct {
@@ -46,7 +44,7 @@ func (u SearchUsecase) Find(ctx context.Context, a actor.Actor, q Query) ([]enti
 	if err := u.check(ctx, q); err != nil {
 		return nil, err
 	}
-	visible, err := u.visibleServices(ctx, a, q.Team)
+	visible, err := u.visibleServices(ctx, a)
 	if err != nil {
 		return nil, err
 	}
@@ -67,36 +65,18 @@ func (u SearchUsecase) check(ctx context.Context, q Query) error {
 	return u.environments.EnvironmentExists(ctx, q.Environment)
 }
 
-func (u SearchUsecase) visibleServices(ctx context.Context, a actor.Actor, teamSlug string) (map[string]entities.ServiceRef, error) {
-	teamID, err := u.grantedTeam(ctx, a, teamSlug)
-	if err != nil {
-		return nil, err
-	}
+func (u SearchUsecase) visibleServices(ctx context.Context, a actor.Actor) (map[string]entities.ServiceRef, error) {
 	services, err := u.directory.Services(ctx)
 	if err != nil {
 		return nil, err
 	}
 	visible := map[string]entities.ServiceRef{}
 	for _, s := range services {
-		if a.Sees(s.OwnerTeamID) && (teamID == "" || s.OwnerTeamID == teamID) {
+		if a.Sees(s.ID) {
 			visible[s.ID] = s
 		}
 	}
 	return visible, nil
-}
-
-func (u SearchUsecase) grantedTeam(ctx context.Context, a actor.Actor, teamSlug string) (string, error) {
-	if teamSlug == "" {
-		return "", nil
-	}
-	teamID, err := u.directory.TeamID(ctx, teamSlug)
-	if err != nil {
-		return "", err
-	}
-	if !a.Sees(teamID) {
-		return "", apperror.TeamNotGranted(teamSlug)
-	}
-	return teamID, nil
 }
 
 func within(matches []entities.Match, visible map[string]entities.ServiceRef) []entities.Match {

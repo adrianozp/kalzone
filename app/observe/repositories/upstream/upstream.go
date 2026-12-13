@@ -5,7 +5,6 @@ import (
 	"context"
 	"io"
 	"net/http"
-	"net/url"
 	"strings"
 	"time"
 
@@ -19,25 +18,14 @@ const answerLimit = 64 << 20
 var errUnreachable = apperror.New(apperror.CodeUpstream, "the telemetry store did not answer").WithHint("try again in a minute")
 
 type Client struct {
-	prometheus string
-	loki       string
-	http       *http.Client
+	loki string
+	http *http.Client
 }
 
 func NewClient(cfg config.Config) Client {
 	return Client{
-		prometheus: strings.TrimRight(cfg.Telemetry.PrometheusURL, "/"), loki: strings.TrimRight(cfg.Telemetry.LokiURL, "/"),
-		http: &http.Client{Timeout: 60 * time.Second},
+		loki: strings.TrimRight(cfg.Telemetry.LokiURL, "/"), http: &http.Client{Timeout: 60 * time.Second},
 	}
-}
-
-func (c Client) Prometheus(ctx context.Context, path string, form url.Values) (entities.TelemetryAnswer, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.prometheus+path, strings.NewReader(form.Encode()))
-	if err != nil {
-		return entities.TelemetryAnswer{}, err
-	}
-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	return c.do(req)
 }
 
 func (c Client) Loki(ctx context.Context, call entities.LokiCall) (entities.TelemetryAnswer, error) {

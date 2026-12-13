@@ -24,7 +24,7 @@ func (u DatabasesUsecase) Delete(ctx context.Context, a actor.Actor, environment
 		return err
 	}
 	if gate == authz.NeedsApproval {
-		return u.propose(ctx, a, db, Proposal{Kind: approval.KindDatabaseDelete})
+		return u.propose(ctx, a, db, ServiceRef{}, Proposal{Kind: approval.KindDatabaseDelete})
 	}
 	return u.drop(ctx, a, gate, db)
 }

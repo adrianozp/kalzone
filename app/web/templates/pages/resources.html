@@ -52,7 +52,7 @@
         <li>Live Grafana charts on its page</li>
       </ul>
       <div class="offering-foot">
-        <a class="btn btn-primary btn-sm" href="/resources/new/database">{{icon "plus"}}New database</a>
+        {{if $.Viewer.Actor.Admin}}<a class="btn btn-primary btn-sm" href="/resources/new/database">{{icon "plus"}}New database</a>{{end}}
         <a class="offering-link" href="/resources/databases">View databases{{icon "arrow"}}</a>
       </div>
     </article>

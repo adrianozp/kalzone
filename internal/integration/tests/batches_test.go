@@ -85,7 +85,7 @@ func Test_ABatchIsAllOrNothing(t *testing.T) {
 func Test_ABatchToProtectedTargetsNeedsABypass(t *testing.T) {
 	s, p := setupPlaces(t)
 	sharedBuild(t, s, p)
-	bypass := agentFor(t, s, p.root, map[string]any{"name": "root-bypass", "scopes": []string{"deploy", "protected"}, "teams": []string{"places"}, "bypass": true})
+	bypass := agentFor(t, s, p.root, map[string]any{"name": "root-bypass", "scopes": []string{"deploy", "protected"}, "bypass": true})
 	var refused apiError
 	var history, created page[deploymentView]
 

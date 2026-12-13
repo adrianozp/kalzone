@@ -52,15 +52,16 @@ func Test_ADeployRefusesAnotherServicesReleaseID(t *testing.T) {
 	require.Equal(t, "list releases with GET /api/v1/releases?service=places-worker", refused.Error.Hint)
 }
 
-func Test_AReferenceStaysWithinTheTokensTeams(t *testing.T) {
+func Test_AReferenceStaysWithinTheOwnersServices(t *testing.T) {
 	s, p := setupPlaces(t)
 	sharedBuild(t, s, p)
-	otherTeamsService(t, p)
-	moneyReader := agentFor(t, s, p.root, map[string]any{"name": "money-reader", "scopes": []string{"read"}, "teams": []string{"money"}})
-	placesReader := agentFor(t, s, p.root, map[string]any{"name": "places-reader", "scopes": []string{"read"}, "teams": []string{"places"}})
+	billingService(t, p)
+	grant(t, p.root, "billing", "eve", "dev")
+	billingReader := agentFor(t, s, p.eve, map[string]any{"name": "billing-reader", "scopes": []string{"read"}})
+	placesReader := agentFor(t, s, p.bob, map[string]any{"name": "places-reader", "scopes": []string{"read"}})
 	var hidden apiError
 
-	moneyReader.MustJSON(t, http.MethodGet, "/api/v1/releases/latest?service=places-api", nil, http.StatusNotFound, &hidden)
+	billingReader.MustJSON(t, http.MethodGet, "/api/v1/releases/latest?service=places-api", nil, http.StatusNotFound, &hidden)
 	placesReader.MustJSON(t, http.MethodGet, "/api/v1/releases/latest?service=places-api", nil, http.StatusOK, nil)
 
 	require.Equal(t, "err_not_found", hidden.Error.Code)

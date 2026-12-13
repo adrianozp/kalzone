@@ -48,7 +48,7 @@ func (u ReleasesUsecase) registrable(ctx context.Context, a actor.Actor, service
 	if err != nil {
 		return entities.ServiceRef{}, err
 	}
-	if err := u.authz.Can(ctx, a, authz.CreateRelease, authz.Resource{TeamID: service.OwnerTeamID}); err != nil {
+	if err := u.authz.Can(ctx, a, authz.CreateRelease, authz.Resource{ServiceID: service.ID}); err != nil {
 		return entities.ServiceRef{}, err
 	}
 	if err := buildable(service); err != nil {

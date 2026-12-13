@@ -16,7 +16,6 @@ func Test_Create_FillsDefaultsOwnerAndConsumerAsPublisher(t *testing.T) {
 	q, err := f.usecase.Create(ctx, ana, draft())
 
 	require.NoError(t, err)
-	require.Equal(t, "t-orders", q.TeamID)
 	require.Equal(t, "s-worker", q.ConsumerID)
 	require.Equal(t, entities.DefaultSettings("/hooks/place-import"), q.Settings)
 	require.ElementsMatch(t, []string{"s-worker", "s-importer"}, q.Publishers)

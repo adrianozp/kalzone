@@ -66,7 +66,7 @@ func Test_Resolve_RefusesNonHexCommitPrefixBeforeTouchingTheStore(t *testing.T) 
 func Test_ResolveFor_HidesServicesOfOtherTeams(t *testing.T) {
 	f := newFixture(t, false)
 	stored(f, "a1", api.ID, entities.StatusBuilt, shaA, "")
-	outsider := actor.Actor{UserID: "zed", Token: actor.Token{ID: "k1", TeamIDs: []string{"t9"}}}
+	outsider := actor.Actor{UserID: "zed", Token: actor.Token{ID: "k1"}}
 
 	_, hidden := f.usecase.ResolveFor(ctx, outsider, "api", "latest")
 	rel, err := f.usecase.ResolveFor(ctx, ana, "api", "latest")

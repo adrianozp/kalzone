@@ -37,7 +37,7 @@ func (u ReleasesUsecase) visibleService(ctx context.Context, a actor.Actor, serv
 		return entities.ServiceRef{}, errServiceRequired
 	}
 	service, err := u.services.FindService(ctx, serviceSlug)
-	if err == nil && !a.Sees(service.OwnerTeamID) {
+	if err == nil && !a.Sees(service.ID) {
 		return entities.ServiceRef{}, errServiceNotVisible
 	}
 	return service, err
@@ -56,7 +56,7 @@ func (u ReleasesUsecase) GetFor(ctx context.Context, a actor.Actor, id string) (
 	if err != nil {
 		return entities.Release{}, err
 	}
-	if !a.Sees(service.OwnerTeamID) {
+	if !a.Sees(service.ID) {
 		return entities.Release{}, errNotVisible
 	}
 	return rel, nil

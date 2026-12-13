@@ -34,7 +34,7 @@ func (u CronsUsecase) propose(ctx context.Context, a actor.Actor, c entities.Cro
 	o.Environment, o.Name = c.Environment, c.Name
 	pending, err := u.requests.Submit(ctx, a, approval.Change{
 		Kind: o.Kind, Subject: "cron." + c.Name, ServiceID: c.ServiceID, ServiceSlug: service.Slug,
-		TeamID: c.TeamID, Environment: c.Environment, Summary: summaries[o.Kind] + c.Name, Proposal: o,
+		Environment: c.Environment, Summary: summaries[o.Kind] + c.Name, Proposal: o,
 	})
 	if err != nil {
 		return err
@@ -66,7 +66,7 @@ func (u CronsUsecase) gateOf(ctx context.Context, a actor.Actor, o Proposal) (au
 		if err != nil {
 			return "", err
 		}
-		return u.authz.Gate(ctx, a, authz.EditCron, authz.Resource{TeamID: service.OwnerTeamID, Environment: o.Draft.Environment})
+		return u.authz.Gate(ctx, a, authz.EditCron, authz.Resource{ServiceID: service.ID, Environment: o.Draft.Environment})
 	}
 	_, gate, err := u.editable(ctx, a, o.Environment, o.Name)
 	return gate, err

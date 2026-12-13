@@ -36,7 +36,7 @@ func (u QueuesUsecase) propose(ctx context.Context, a actor.Actor, q entities.Qu
 	o.Environment, o.Name = q.Environment, q.Name
 	pending, err := u.requests.Submit(ctx, a, approval.Change{
 		Kind: o.Kind, Subject: "queue." + q.Name, ServiceID: q.ConsumerID, ServiceSlug: consumer.Slug,
-		TeamID: q.TeamID, Environment: q.Environment, Summary: summaryOf(o, q.Name), Proposal: o,
+		Environment: q.Environment, Summary: summaryOf(o, q.Name), Proposal: o,
 	})
 	if err != nil {
 		return err
@@ -76,7 +76,7 @@ func (u QueuesUsecase) gateOf(ctx context.Context, a actor.Actor, o Proposal) (a
 		if err != nil {
 			return "", err
 		}
-		return u.authz.Gate(ctx, a, authz.EditQueue, authz.Resource{TeamID: consumer.OwnerTeamID, Environment: o.Draft.Environment})
+		return u.authz.Gate(ctx, a, authz.EditQueue, authz.Resource{ServiceID: consumer.ID, Environment: o.Draft.Environment})
 	}
 	_, gate, err := u.editable(ctx, a, o.Environment, o.Name)
 	return gate, err

@@ -30,7 +30,7 @@
     <p class="fine">Then open this link again.</p>
     {{else}}
     {{if eq $d.Kind "setup"}}<h1>Create the owner</h1><p class="lead">Choose the username and password of the first person on this Kalzone. They can do anything, including inviting others.</p>
-    {{else if eq $d.Kind "invite"}}<h1>Join Kalzone</h1><p class="lead">Choose a username and a password to join the team you were invited to.</p>
+    {{else if eq $d.Kind "invite"}}<h1>Join Kalzone</h1>
     {{else}}<h1>Choose a new password</h1><p class="lead">Your other sessions are signed out once it is set.</p>{{end}}
     {{with $d.Error}}<div class="alert alert-danger">{{icon "alert"}}<span>{{.}}</span></div>{{end}}
     <form class="join-form" method="post">

@@ -11,10 +11,9 @@ import (
 )
 
 type ServiceRef struct {
-	ID          string
-	Slug        string
-	OwnerTeamID string
-	Port        int
+	ID   string
+	Slug string
+	Port int
 }
 
 type Store interface {
@@ -22,7 +21,7 @@ type Store interface {
 	InsertVersion(ctx context.Context, q entities.Queue, v entities.Version) error
 	SetPaused(ctx context.Context, queueID string, paused bool) error
 	Get(ctx context.Context, environment, name string) (entities.Queue, error)
-	List(ctx context.Context, environment, teamID string) ([]entities.Queue, error)
+	List(ctx context.Context, environment string) ([]entities.Queue, error)
 	Delete(ctx context.Context, queueID string, deletion entities.Command) error
 	Versions(ctx context.Context, queueID string, before, limit int) ([]entities.Version, error)
 	AddCommand(ctx context.Context, c entities.Command) error
@@ -36,10 +35,6 @@ type ServiceLookup interface {
 
 type EnvironmentLookup interface {
 	EnvironmentExists(ctx context.Context, slug string) error
-}
-
-type TeamLookup interface {
-	FindTeam(ctx context.Context, slug string) (string, error)
 }
 
 type StatsReader interface {
@@ -62,16 +57,15 @@ type QueuesUsecase struct {
 	store        Store
 	services     ServiceLookup
 	environments EnvironmentLookup
-	teams        TeamLookup
 	stats        StatsReader
 	authz        Authorizer
 	publisher    Publisher
 	requests     Requests
 }
 
-func NewQueuesUsecase(store Store, services ServiceLookup, environments EnvironmentLookup, teams TeamLookup, stats StatsReader, authz Authorizer, publisher Publisher, requests Requests) QueuesUsecase {
+func NewQueuesUsecase(store Store, services ServiceLookup, environments EnvironmentLookup, stats StatsReader, authz Authorizer, publisher Publisher, requests Requests) QueuesUsecase {
 	return QueuesUsecase{
-		store: store, services: services, environments: environments, teams: teams,
+		store: store, services: services, environments: environments,
 		stats: stats, authz: authz, publisher: publisher, requests: requests,
 	}
 }
@@ -80,15 +74,8 @@ func (u QueuesUsecase) Get(ctx context.Context, environment, name string) (entit
 	return u.store.Get(ctx, environment, name)
 }
 
-func (u QueuesUsecase) List(ctx context.Context, environment, teamSlug string) ([]entities.Queue, error) {
-	if teamSlug == "" {
-		return u.store.List(ctx, environment, "")
-	}
-	teamID, err := u.teams.FindTeam(ctx, teamSlug)
-	if err != nil {
-		return nil, err
-	}
-	return u.store.List(ctx, environment, teamID)
+func (u QueuesUsecase) List(ctx context.Context, environment string) ([]entities.Queue, error) {
+	return u.store.List(ctx, environment)
 }
 
 func (u QueuesUsecase) Versions(ctx context.Context, environment, name string) ([]entities.Version, error) {
@@ -124,13 +111,13 @@ func (u QueuesUsecase) operable(ctx context.Context, a actor.Actor, environment,
 }
 
 func resourceOf(q entities.Queue) authz.Resource {
-	return authz.Resource{TeamID: q.TeamID, Environment: q.Environment}
+	return authz.Resource{ServiceID: q.ConsumerID, Environment: q.Environment}
 }
 
 func (u QueuesUsecase) publish(ctx context.Context, a actor.Actor, gate authz.Gate, action string, q entities.Queue, details map[string]any) {
 	u.publisher.Publish(ctx, events.Event{
 		ActorID: a.UserID, ActorLogin: a.Login, TokenID: a.Token.ID, TokenName: a.Token.Name, Action: action, TargetKind: events.TargetQueue,
-		TargetID: q.ID, TargetName: q.Name, TeamID: q.TeamID, Environment: q.Environment, Details: events.WithApproval(a, details),
+		TargetID: q.ID, TargetName: q.Name, ServiceID: q.ConsumerID, Environment: q.Environment, Details: events.WithApproval(a, details),
 	})
 	authz.PublishBypass(ctx, u.publisher, gate, a, authz.EditQueue, resourceOf(q))
 }

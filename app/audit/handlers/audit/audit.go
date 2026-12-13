@@ -49,7 +49,6 @@ func toDTO(e entities.Event) eventDTO {
 }
 
 type listParams struct {
-	Team        string `query:"team" description:"team slug"`
 	Service     string `query:"service" description:"service slug"`
 	Actor       string `query:"actor" description:"login of the person who acted"`
 	Environment string `query:"env" description:"environment slug"`
@@ -70,12 +69,12 @@ func (h AuditHandler) list(c *gin.Context, p page.Request) (page.Page[entities.E
 }
 
 func queryFrom(c *gin.Context) entities.Query {
-	return entities.Query{Team: c.Query("team"), Service: c.Query("service"), Actor: c.Query("actor"), Environment: c.Query("env"), Token: c.Query("token")}
+	return entities.Query{Service: c.Query("service"), Actor: c.Query("actor"), Environment: c.Query("env"), Token: c.Query("token")}
 }
 
 func RegisterAuditRoutes(api httpserver.API, h AuditHandler) {
 	api.Handle(apispec.Operation{
-		ID: "listAuditEvents", Method: http.MethodGet, Path: "/audit", Summary: "List what happened, newest first, limited to the token's teams",
+		ID: "listAuditEvents", Method: http.MethodGet, Path: "/audit", Summary: "List what happened, newest first, limited to the services you have a role on",
 		Scope: scope.Read, Params: listParams{}, Status: http.StatusOK, Response: apispec.Page[eventDTO]{}, Handler: h.List,
 	})
 }

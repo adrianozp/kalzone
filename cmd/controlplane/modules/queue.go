@@ -14,7 +14,6 @@ import (
 	"github.com/klzn-labs/kalzone/app/queue/usecases/credentials"
 	"github.com/klzn-labs/kalzone/app/queue/usecases/gateway"
 	"github.com/klzn-labs/kalzone/app/queue/usecases/queues"
-	"github.com/klzn-labs/kalzone/app/team/usecases/teams"
 	"github.com/klzn-labs/kalzone/internal/eventbus"
 	"github.com/klzn-labs/kalzone/internal/secretbox"
 	"go.uber.org/fx"
@@ -37,7 +36,6 @@ func queueAdapterInjections() fx.Option {
 	return fx.Provide(
 		func(u services.ServicesUsecase) queueCatalog.ServiceFinder { return u },
 		func(u environments.EnvironmentsUsecase) queueCatalog.EnvironmentFinder { return u },
-		func(u teams.TeamsUsecase) queueCatalog.TeamFinder { return u },
 		func(u services.ServicesUsecase) queueConfig.ServiceFinder { return u },
 		func(u configs.ConfigUsecase) queueConfig.Configs { return u },
 		func(l queueCatalog.Lookup) queuesHandler.ServiceNames { return l },
@@ -51,7 +49,6 @@ func queueUsecaseInjections() fx.Option {
 		func(r mysql.QueueRepository) gateway.QueueSource { return r },
 		func(l queueCatalog.Lookup) queues.ServiceLookup { return l },
 		func(l queueCatalog.Lookup) queues.EnvironmentLookup { return l },
-		func(l queueCatalog.Lookup) queues.TeamLookup { return l },
 		func(l queueCatalog.Lookup) gateway.ServiceLookup { return l },
 		func(p queueConfig.Ports) gateway.PortLookup { return p },
 		func(s *gateway.StatsStore) queues.StatsReader { return s },

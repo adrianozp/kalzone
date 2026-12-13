@@ -21,7 +21,6 @@ type Cron struct {
 	ID          string
 	Name        string
 	Environment string
-	TeamID      string
 	ServiceID   string
 	Schedule    string
 	Path        string

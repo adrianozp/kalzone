@@ -24,7 +24,7 @@ type Authorizer interface {
 }
 
 type CoMembers interface {
-	UserIDsIn(ctx context.Context, teamIDs []string) ([]string, error)
+	UserIDsOn(ctx context.Context, serviceIDs []string) ([]string, error)
 }
 
 type Publisher interface {

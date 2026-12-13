@@ -11,7 +11,6 @@ import (
 	envconfig "github.com/klzn-labs/kalzone/app/envconfig/entities"
 	identity "github.com/klzn-labs/kalzone/app/identity/entities"
 	observe "github.com/klzn-labs/kalzone/app/observe/entities"
-	team "github.com/klzn-labs/kalzone/app/team/entities"
 	"github.com/klzn-labs/kalzone/app/web"
 	"github.com/klzn-labs/kalzone/internal/httpserver"
 	"github.com/klzn-labs/kalzone/internal/requestctx"
@@ -54,7 +53,6 @@ type RevisionView struct {
 
 type data struct {
 	Service   catalog.Service
-	Team      team.Team
 	Envs      []EnvTab
 	Env       catalog.Environment
 	Revision  envconfig.Revision
@@ -75,7 +73,6 @@ type GrafanaView struct {
 
 type Grafana interface {
 	Enabled() bool
-	OrgID(name string) (int, bool)
 }
 
 type EnvironmentHandler struct {
@@ -120,15 +117,15 @@ func (h EnvironmentHandler) build(ctx context.Context, a actor.Actor, serviceSlu
 	if d.History, err = h.history(ctx, serviceSlug, envSlug); err != nil {
 		return data{}, err
 	}
-	d.CanEdit = h.views.Can(ctx, a, authz.EditConfig, authz.Resource{TeamID: d.Service.OwnerTeamID, Environment: envSlug})
+	d.CanEdit = h.views.Can(ctx, a, authz.EditConfig, authz.Resource{ServiceID: d.Service.ID, Environment: envSlug})
 	d.Deploy, err = h.deployView(ctx, a, d)
-	d.Grafana = h.grafanaView(d, envSlug)
+	d.Grafana = h.grafanaView(a, d, envSlug)
 	return d, err
 }
 
-func (h EnvironmentHandler) grafanaView(d data, envSlug string) GrafanaView {
-	org, known := h.grafana.OrgID(observe.TeamOrgName(d.Team.Slug))
-	return GrafanaView{Enabled: h.grafana.Enabled() && known, Org: org, UID: observe.DashboardUID(d.Service.Slug), Env: envSlug}
+func (h EnvironmentHandler) grafanaView(a actor.Actor, d data, envSlug string) GrafanaView {
+	enabled := h.grafana.Enabled() && a.Admin
+	return GrafanaView{Enabled: enabled, Org: observe.MainOrg, UID: observe.DashboardUID(d.Service.Slug), Env: envSlug}
 }
 
 func (h EnvironmentHandler) frame(ctx context.Context, a actor.Actor, serviceSlug, envSlug string) (data, error) {
@@ -136,12 +133,8 @@ func (h EnvironmentHandler) frame(ctx context.Context, a actor.Actor, serviceSlu
 	if err != nil {
 		return data{}, err
 	}
-	teams, err := h.views.TeamsByID(ctx, []string{service.OwnerTeamID})
-	if err != nil {
-		return data{}, err
-	}
 	envs, err := h.views.Environments(ctx)
-	d := data{Service: service, Team: teams[service.OwnerTeamID]}
+	d := data{Service: service}
 	for _, env := range envs {
 		d.Envs = append(d.Envs, EnvTab{Env: env})
 		if env.Slug == envSlug {

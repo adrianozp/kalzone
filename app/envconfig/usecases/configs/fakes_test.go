@@ -98,9 +98,9 @@ type services struct{}
 func (services) FindService(_ context.Context, slug string) (entities.ServiceRef, error) {
 	switch slug {
 	case "api":
-		return entities.ServiceRef{ID: "s1", Slug: "api", OwnerTeamID: "t1"}, nil
+		return entities.ServiceRef{ID: "s1", Slug: "api"}, nil
 	case "retired":
-		return entities.ServiceRef{ID: "s9", Slug: "retired", OwnerTeamID: "t1", Decommissioning: true}, nil
+		return entities.ServiceRef{ID: "s9", Slug: "retired", Decommissioning: true}, nil
 	}
 	return entities.ServiceRef{}, apperror.NotFound("service not found")
 }
@@ -185,4 +185,4 @@ func newFixtureAuthorizedBy(t *testing.T, authorizer configs.Authorizer) fixture
 	return f
 }
 
-var ana = actor.Actor{UserID: "ana", Teams: []string{"t1"}, Login: "ana"}
+var ana = actor.Actor{UserID: "ana", Services: []string{"s1"}, Login: "ana"}

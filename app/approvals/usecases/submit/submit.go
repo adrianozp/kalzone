@@ -21,7 +21,7 @@ import (
 
 type Store interface {
 	Create(ctx context.Context, r entities.Request) error
-	PendingFor(ctx context.Context, serviceID, resource, teamID, environment, subject string) ([]entities.Request, error)
+	PendingFor(ctx context.Context, serviceID, resource, environment, subject string) ([]entities.Request, error)
 	Transition(ctx context.Context, r entities.Request, from entities.Status) error
 }
 
@@ -66,14 +66,14 @@ func newRequest(a actor.Actor, c approval.Change) (entities.Request, error) {
 	now := clock.Now().UTC().Truncate(time.Millisecond)
 	return entities.Request{
 		ID: uuid.NewUUID(), Kind: c.Kind, Subject: c.Subject, ServiceID: c.ServiceID, ServiceSlug: c.ServiceSlug, Resource: c.Resource,
-		TeamID: c.TeamID, Environment: c.Environment, Summary: entities.Clip(c.Summary, entities.SummaryLimit),
+		Environment: c.Environment, Summary: entities.Clip(c.Summary, entities.SummaryLimit),
 		Payload: payload, RequestedBy: a.UserID, RequesterLogin: a.Login, TokenID: a.Token.ID, TokenName: a.Token.Name,
 		Status: entities.StatusPending, CreatedAt: now, ExpiresAt: now.Add(entities.Lifetime),
 	}, nil
 }
 
 func (u SubmitUsecase) supersede(ctx context.Context, a actor.Actor, newer entities.Request) {
-	older, err := u.store.PendingFor(ctx, newer.ServiceID, newer.Resource, newer.TeamID, newer.Environment, newer.Subject)
+	older, err := u.store.PendingFor(ctx, newer.ServiceID, newer.Resource, newer.Environment, newer.Subject)
 	if err != nil {
 		log.Printf("change request %s: could not look for older requests to supersede: %v", newer.ID, err)
 		return

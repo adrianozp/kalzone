@@ -25,15 +25,11 @@ func Test_PagesRedirectAnonymousVisitorsToLogin(t *testing.T) {
 var pages = map[string]string{
 	"/":                             "Places API",
 	"/services":                     "places-api",
-	"/services?filter=mine":         "places-api",
 	"/services/new":                 "Register a service",
 	"/services/places-api":          "Danger zone",
 	"/services/places-api/env/dev":  "LOG_LEVEL",
 	"/services/places-api/releases": "Workflow snippet",
-	"/teams":                        "Places",
-	"/teams/places":                 "@bob",
 	"/audit":                        "changed the config of",
-	"/audit?team=places":            "created service",
 	"/people":                       "@bob",
 }
 
@@ -127,56 +123,45 @@ func Test_GrafanaKeysServeTheSigningKeysPublicHalf(t *testing.T) {
 	require.NotContains(t, keys.Body, `"d"`)
 }
 
-func Test_TheCatalogListsServicesInOneTableWithTheirTeam(t *testing.T) {
+func Test_TheCatalogShowsTheViewersRoleOnEachService(t *testing.T) {
 	_, p := setupPlaces(t)
-	createReviews(t, p)
 	p.root.MustJSON(t, http.MethodPost, "/api/v1/services", reviewsService(), http.StatusCreated, nil)
 
-	body := p.root.Do(t, http.MethodGet, "/services", nil).Body
+	admin := p.root.Do(t, http.MethodGet, "/services", nil).Body
+	dev := p.bob.Do(t, http.MethodGet, "/services", nil).Body
 
-	require.Equal(t, 1, strings.Count(body, `<table class="table service-rows">`))
-	require.Contains(t, body, `<a class="team-link" href="/teams/places">`)
-	require.Contains(t, body, `<a class="team-link" href="/teams/reviews">`)
-	require.Contains(t, body, `<input type="checkbox" name="team" value="reviews" checked>`)
+	require.Equal(t, 1, strings.Count(admin, `<table class="table service-rows">`))
+	require.Contains(t, admin, `href="/services/places-api"`)
+	require.Contains(t, admin, `href="/services/reviews-api"`)
+	require.Equal(t, 1, strings.Count(admin, `<span class="badge badge-accent">`))
+	require.Contains(t, dev, `<span class="badge">dev</span>`)
+	require.NotContains(t, dev, `href="/services/reviews-api"`)
 }
 
-func Test_TheCatalogRemembersTheSortAndTheTeamsPickedInACookie(t *testing.T) {
+func Test_TheCatalogRemembersTheSortInACookie(t *testing.T) {
 	_, p := setupPlaces(t)
-	createReviews(t, p)
-	p.root.MustJSON(t, http.MethodPost, "/api/v1/services", reviewsService(), http.StatusCreated, nil)
 
-	saved := p.root.Do(t, http.MethodGet, "/services?view=1&sort=deploy&team=places", nil)
+	saved := p.root.Do(t, http.MethodGet, "/services?view=1&sort=deploy", nil)
 	body := p.root.Do(t, http.MethodGet, "/services", nil).Body
 
 	require.Equal(t, http.StatusSeeOther, saved.Status)
 	require.Equal(t, "/services", saved.Location)
 	require.Contains(t, body, `<option value="deploy" selected>`)
 	require.Contains(t, body, `href="/services/places-api"`)
-	require.NotContains(t, body, `href="/services/reviews-api"`)
-	require.Contains(t, body, `<input type="checkbox" name="team" value="reviews">`)
-	require.Contains(t, body, `<span class="pick-count">1 of 2</span>`)
 }
 
-func Test_TheCatalogSaysSoWhenNoTeamIsPicked(t *testing.T) {
+func Test_TheAccessCardSuggestsOnlyPeopleWhoShareAService(t *testing.T) {
 	_, p := setupPlaces(t)
 
-	p.root.Do(t, http.MethodGet, "/services?view=1&sort=name", nil)
-	body := p.root.Do(t, http.MethodGet, "/services", nil).Body
-
-	require.Contains(t, body, "No team selected")
-	require.NotContains(t, body, `href="/services/places-api"`)
-}
-
-func Test_TeamPageSuggestsOnlyPeopleWhoShareATeam(t *testing.T) {
-	_, p := setupPlaces(t)
-
-	page := p.mia.Do(t, http.MethodGet, "/teams/places", nil)
-	everyone := p.root.Do(t, http.MethodGet, "/teams/places", nil)
+	page := p.mia.Do(t, http.MethodGet, "/services/places-api", nil)
+	everyone := p.root.Do(t, http.MethodGet, "/services/places-api", nil)
+	dev := p.bob.Do(t, http.MethodGet, "/services/places-api", nil)
 
 	require.Contains(t, page.Body, `list="member-logins"`)
 	require.Contains(t, page.Body, `<option value="bob">`)
 	require.NotContains(t, page.Body, `<option value="eve">`)
 	require.Contains(t, everyone.Body, `<option value="eve">`)
+	require.NotContains(t, dev.Body, `list="member-logins"`)
 }
 
 func Test_EveryPageCanSwitchTheme(t *testing.T) {

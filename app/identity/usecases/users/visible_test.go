@@ -38,9 +38,9 @@ func (s store) Save(context.Context, entities.User) error { return nil }
 
 type coMembers map[string][]string
 
-func (c coMembers) UserIDsIn(_ context.Context, teamIDs []string) ([]string, error) {
+func (c coMembers) UserIDsOn(_ context.Context, serviceIDs []string) ([]string, error) {
 	ids := []string{}
-	for _, id := range teamIDs {
+	for _, id := range serviceIDs {
 		ids = append(ids, c[id]...)
 	}
 	return ids, nil
@@ -56,11 +56,11 @@ func (discard) Publish(context.Context, events.Event) {}
 
 func usecase() users.UsersUsecase {
 	people := store{{ID: "u1", Login: "ana"}, {ID: "u2", Login: "bob"}, {ID: "u3", Login: "zed"}}
-	return users.NewUsersUsecase(people, coMembers{"t1": {"u1", "u2"}}, allow{}, discard{})
+	return users.NewUsersUsecase(people, coMembers{"s1": {"u1", "u2"}}, allow{}, discard{})
 }
 
-func Test_ListFor_ShowsPeopleWhoShareATeam(t *testing.T) {
-	ana := actor.Actor{UserID: "u1", Teams: []string{"t1"}}
+func Test_ListFor_ShowsPeopleWhoShareAService(t *testing.T) {
+	ana := actor.Actor{UserID: "u1", Services: []string{"s1"}}
 
 	shared, err := usecase().ListFor(ctx, ana)
 	all, _ := usecase().ListFor(ctx, actor.Actor{UserID: "u9", Admin: true})
@@ -72,8 +72,8 @@ func Test_ListFor_ShowsPeopleWhoShareATeam(t *testing.T) {
 	require.Equal(t, []string{"zed"}, logins(alone))
 }
 
-func Test_GetFor_HidesSomeoneWhoSharesNoTeam(t *testing.T) {
-	ana := actor.Actor{UserID: "u1", Teams: []string{"t1"}}
+func Test_GetFor_HidesSomeoneWhoSharesNoService(t *testing.T) {
+	ana := actor.Actor{UserID: "u1", Services: []string{"s1"}}
 
 	bob, err := usecase().GetFor(ctx, ana, "bob")
 	_, hidden := usecase().GetFor(ctx, ana, "zed")

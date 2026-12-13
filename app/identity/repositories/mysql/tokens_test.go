@@ -18,7 +18,7 @@ var created = time.Date(2026, 10, 12, 9, 0, 0, 0, time.UTC)
 func token(id, owner, name string) entities.AccessToken {
 	return entities.AccessToken{
 		ID: id, OwnerID: owner, Name: name, Hash: "hash-" + id, Prefix: "abcd1234",
-		Scopes: []scope.Scope{scope.Read, scope.Deploy}, TeamIDs: []string{"t1", "t2"},
+		Scopes:    []scope.Scope{scope.Read, scope.Deploy},
 		CreatedAt: created, ExpiresAt: created.Add(90 * 24 * time.Hour),
 	}
 }

@@ -22,7 +22,7 @@ func (h DatabasesHandler) Create(c *gin.Context) {
 	}
 	db, err := h.databases.Create(c.Request.Context(), requestctx.ActorFrom(c), databases.Draft{
 		Name: strings.TrimSpace(c.PostForm("name")), Environment: c.PostForm("environment"),
-		Team: c.PostForm("team"), MaxConnections: connections,
+		MaxConnections: connections,
 	})
 	h.finish(c, err, "/resources/databases/"+db.Environment+"/"+db.Name, "Database "+db.Name+" created")
 }

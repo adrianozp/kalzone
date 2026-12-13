@@ -24,7 +24,7 @@ func (u OnboardingUsecase) OpenPullRequest(ctx context.Context, a actor.Actor, s
 	if err != nil {
 		return entities.OpenedPullRequest{}, err
 	}
-	if err := u.authz.Can(ctx, a, authz.EditService, authz.Resource{TeamID: service.OwnerTeamID}); err != nil {
+	if err := u.authz.Can(ctx, a, authz.EditService, authz.Resource{ServiceID: service.ID}); err != nil {
 		return entities.OpenedPullRequest{}, err
 	}
 	if u.workflowCheck(ctx, service).Status == entities.StatusOK {

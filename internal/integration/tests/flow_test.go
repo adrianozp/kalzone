@@ -19,16 +19,22 @@ func setupPlaces(t *testing.T, tweaks ...integration.Option) (*integration.Suite
 	t.Helper()
 	suite := integration.NewSuite(t, tweaks...)
 	p := people{root: suite.SignIn(t, "root"), mia: suite.SignIn(t, "mia"), bob: suite.SignIn(t, "bob"), eve: suite.SignIn(t, "eve")}
-	p.root.MustJSON(t, http.MethodPost, "/api/v1/teams", map[string]string{"slug": "places", "name": "Places"}, http.StatusCreated, nil)
-	p.root.MustJSON(t, http.MethodPut, "/api/v1/teams/places/members/mia", map[string]string{"role": "maintainer"}, http.StatusOK, nil)
-	p.mia.MustJSON(t, http.MethodPut, "/api/v1/teams/places/members/bob", map[string]string{"role": "member"}, http.StatusOK, nil)
-	p.bob.MustJSON(t, http.MethodPost, "/api/v1/services", map[string]string{
-		"slug": "places-api", "name": "Places API", "owner_team": "places", "image_repository": "docker.io/adrianozdp/places-api",
-	}, http.StatusCreated, nil)
+	placesService(t, p, map[string]string{"slug": "places-api", "name": "Places API", "image_repository": "docker.io/adrianozdp/places-api"})
 	return suite, p
 }
 
-func Test_MembersEditDevButOnlyMaintainersEditProd(t *testing.T) {
+func placesService(t *testing.T, p people, body map[string]string) {
+	t.Helper()
+	p.mia.MustJSON(t, http.MethodPost, "/api/v1/services", body, http.StatusCreated, nil)
+	grant(t, p.mia, body["slug"], "bob", "dev")
+}
+
+func grant(t *testing.T, c *integration.Client, service, login, role string) {
+	t.Helper()
+	c.MustJSON(t, http.MethodPut, "/api/v1/services/"+service+"/members/"+login, map[string]string{"role": role}, http.StatusOK, nil)
+}
+
+func Test_DevsEditDevButOnlyMaintainersEditProd(t *testing.T) {
 	_, p := setupPlaces(t)
 	change := map[string]any{"set_env": map[string]string{"LOG_LEVEL": "debug"}}
 
@@ -83,7 +89,7 @@ func Test_ASecretValueNeverComesBack(t *testing.T) {
 
 func Test_TwoServicesCannotShareAHost(t *testing.T) {
 	_, p := setupPlaces(t)
-	p.bob.MustJSON(t, http.MethodPost, "/api/v1/services", map[string]string{"slug": "places-web", "name": "Web", "owner_team": "places"}, http.StatusCreated, nil)
+	p.bob.MustJSON(t, http.MethodPost, "/api/v1/services", map[string]string{"slug": "places-web", "name": "Web"}, http.StatusCreated, nil)
 	spec := func(host string) map[string]any {
 		return map[string]any{"spec": map[string]any{"port": 8080, "health_path": "/healthz", "host": host, "memory_mb": 256, "cpu_millis": 250, "replicas": 1}}
 	}
@@ -100,8 +106,8 @@ func Test_TwoServicesCannotShareAHost(t *testing.T) {
 func Test_TheLastMaintainerCannotLeave(t *testing.T) {
 	_, p := setupPlaces(t)
 
-	demote := p.mia.Do(t, http.MethodPut, "/api/v1/teams/places/members/mia", map[string]string{"role": "member"})
-	bobPromotes := p.bob.Do(t, http.MethodPut, "/api/v1/teams/places/members/bob", map[string]string{"role": "maintainer"})
+	demote := p.mia.Do(t, http.MethodPut, "/api/v1/services/places-api/members/mia", map[string]string{"role": "dev"})
+	bobPromotes := p.bob.Do(t, http.MethodPut, "/api/v1/services/places-api/members/bob", map[string]string{"role": "maintainer"})
 
 	require.Equal(t, http.StatusConflict, demote.Status, demote.Body)
 	require.Contains(t, demote.Body, "err_last_maintainer")
@@ -119,25 +125,14 @@ func Test_TheAuditLogRecordsWhoDidWhat(t *testing.T) {
 		} `json:"items"`
 	}
 
-	p.bob.MustJSON(t, http.MethodGet, "/api/v1/audit?team=places", nil, http.StatusOK, &audit)
+	p.bob.MustJSON(t, http.MethodGet, "/api/v1/audit?service=places-api", nil, http.StatusOK, &audit)
 
 	actions := []string{}
 	for _, e := range audit.Events {
 		actions = append(actions, e.Actor+":"+e.Action)
 	}
 	require.Equal(t, "bob:config.revised", actions[0])
-	require.Contains(t, strings.Join(actions, ","), "root:team.created")
-	require.Contains(t, strings.Join(actions, ","), "bob:service.created")
+	require.Contains(t, strings.Join(actions, ","), "mia:service.member_put")
+	require.Contains(t, strings.Join(actions, ","), "mia:service.created")
 	require.Equal(t, "dev", audit.Events[0].Environment)
-}
-
-func Test_ATeamWithServicesCannotBeDeleted(t *testing.T) {
-	_, p := setupPlaces(t)
-
-	busy := p.root.Do(t, http.MethodDelete, "/api/v1/teams/places", nil)
-	p.mia.MustJSON(t, http.MethodDelete, "/api/v1/services/places-api", nil, http.StatusAccepted, nil)
-	idle := p.root.Do(t, http.MethodDelete, "/api/v1/teams/places", nil)
-
-	require.Equal(t, http.StatusConflict, busy.Status)
-	require.Equal(t, http.StatusNoContent, idle.Status, idle.Body)
 }

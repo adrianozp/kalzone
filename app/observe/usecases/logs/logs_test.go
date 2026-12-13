@@ -26,7 +26,7 @@ func (services) FindService(_ context.Context, slug string) (entities.LogSource,
 	if slug != "api" {
 		return entities.LogSource{}, apperror.NotFound("service not found")
 	}
-	return entities.LogSource{ID: "s1", Slug: "api", OwnerTeamID: "t1"}, nil
+	return entities.LogSource{ID: "s1", Slug: "api"}, nil
 }
 
 type policy struct {
@@ -102,7 +102,7 @@ func Test_Read_EscapesTheEnvironmentInTheSelector(t *testing.T) {
 	require.Equal(t, `loki {container=~"api-dev\"\\}\\|x-(blue|green)"}`, l.query)
 }
 
-func Test_Read_AsksForTheLogsPermissionOnTheOwningTeam(t *testing.T) {
+func Test_Read_AsksForTheLogsPermissionOnTheService(t *testing.T) {
 	p := &policy{err: apperror.Forbidden("no")}
 	_, u := setup(p)
 	t.Cleanup(func() { clock.Clock = nil })
@@ -111,7 +111,7 @@ func Test_Read_AsksForTheLogsPermissionOnTheOwningTeam(t *testing.T) {
 
 	require.ErrorIs(t, err, apperror.Forbidden(""))
 	require.Equal(t, authz.ReadLogs, p.action)
-	require.Equal(t, authz.Resource{TeamID: "t1", Environment: "dev"}, p.resource)
+	require.Equal(t, authz.Resource{ServiceID: "s1", Environment: "dev"}, p.resource)
 }
 
 func Test_ParseQuery_RefusesWrongValues(t *testing.T) {

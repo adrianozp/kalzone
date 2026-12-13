@@ -14,7 +14,6 @@ type Resource struct {
 	Kind        Kind
 	Name        string
 	Environment string
-	TeamID      string
 	Attached    []string
 	CreatedAt   time.Time
 }

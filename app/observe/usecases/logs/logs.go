@@ -41,7 +41,7 @@ func (u LogsUsecase) Read(ctx context.Context, a actor.Actor, serviceSlug, envir
 		return nil, err
 	}
 	end := clock.Now()
-	if err := u.authz.Can(ctx, a, authz.ReadLogs, authz.Resource{TeamID: service.OwnerTeamID, Environment: environment}); err != nil {
+	if err := u.authz.Can(ctx, a, authz.ReadLogs, authz.Resource{ServiceID: service.ID, Environment: environment}); err != nil {
 		return nil, err
 	}
 	return u.loki.LogLines(ctx, u.uid, logQL(service.Slug, environment, q), end.Add(-q.Since), end, q.Limit)

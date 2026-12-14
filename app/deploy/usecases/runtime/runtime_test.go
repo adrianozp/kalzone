@@ -10,6 +10,7 @@ import (
 	"github.com/klzn-labs/kalzone/app/deploy/usecases/runtime"
 	"github.com/klzn-labs/kalzone/pkg/actor"
 	"github.com/klzn-labs/kalzone/pkg/apperror"
+	"github.com/klzn-labs/kalzone/pkg/config"
 	"github.com/stretchr/testify/require"
 )
 
@@ -36,7 +37,7 @@ func setup(m *meter, observed time.Time) runtime.RuntimeUsecase {
 		ServiceID: "s1", Environment: "dev", Container: "api-dev-blue", Found: true, State: "running",
 		MemoryLimitMB: 128, CPULimitMillis: 250, ObservedAt: observed,
 	}
-	return runtime.NewRuntimeUsecase(store, fakestore.Services{}, m)
+	return newUsecase(store, m, config.Workload{}, &specs{}, policy{}, &published{})
 }
 
 func Test_StatusFor_MergesUsageWithTheLimits(t *testing.T) {

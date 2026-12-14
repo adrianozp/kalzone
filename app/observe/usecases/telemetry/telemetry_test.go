@@ -15,7 +15,7 @@ var ctx = context.Background()
 type catalog struct{}
 
 func (catalog) Services(context.Context) ([]entities.Service, error) {
-	return []entities.Service{{Slug: "api"}, {Slug: "other"}}, nil
+	return []entities.Service{{ID: "s-api", Slug: "api"}, {ID: "s-other", Slug: "other"}}, nil
 }
 
 type directory struct{}

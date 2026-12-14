@@ -190,3 +190,76 @@ func Test_Policy_AFailedProtectionLookupIsAnErrorNotOpen(t *testing.T) {
 	require.Error(t, err)
 	require.NotEqual(t, authz.Open, gate)
 }
+
+var remediations = []authz.Action{authz.Rollback, authz.PauseQueue, authz.RestartWorkload, authz.ResizeWorkload}
+
+func Test_TokenGate_RemediateAllowsRollbackPauseRestartResize(t *testing.T) {
+	prod := authz.Resource{ServiceID: "api", Environment: "prod"}
+	a := via("maintainer", only(scope.Remediate, scope.Protected), true)
+
+	for _, action := range remediations {
+		gate, err := policy.Gate(context.Background(), a, action, prod)
+
+		require.NoError(t, err, action)
+		require.Equal(t, authz.Bypassed, gate, action)
+	}
+}
+
+func Test_TokenGate_RemediateRefusesDeployConfigSecretsServices(t *testing.T) {
+	dev := authz.Resource{ServiceID: "api", Environment: "dev"}
+	a := via("dev", only(scope.Remediate), true)
+
+	for _, action := range []authz.Action{authz.Deploy, authz.EditConfig, authz.EditSecrets, authz.CreateService, authz.EditQueue} {
+		err := policy.Can(context.Background(), a, action, dev)
+
+		requireCode(t, apperror.CodeMissingScope, err)
+	}
+}
+
+func Test_TokenGate_DeployScopeStillRollsBack(t *testing.T) {
+	a := via("maintainer", only(scope.Deploy, scope.Protected), false)
+
+	gate, err := policy.Gate(context.Background(), a, authz.Rollback, authz.Resource{ServiceID: "api", Environment: "prod"})
+
+	require.NoError(t, err)
+	require.Equal(t, authz.NeedsApproval, gate)
+}
+
+func Test_TokenGate_RemediationNeedsTheProtectedScopeOnProd(t *testing.T) {
+	a := via("maintainer", only(scope.Remediate), true)
+
+	err := policy.Can(context.Background(), a, authz.Rollback, authz.Resource{ServiceID: "api", Environment: "prod"})
+
+	require.Equal(t, "protected", asAppError(t, err).RequiredScope)
+}
+
+func Test_Policy_RemediationFollowsTheDeployRoleRule(t *testing.T) {
+	prod := authz.Resource{ServiceID: "api", Environment: "prod"}
+
+	for _, action := range remediations {
+		require.NoError(t, policy.Can(context.Background(), people["maintainer"], action, prod), action)
+		requireCode(t, apperror.CodeForbidden, policy.Can(context.Background(), people["dev"], action, prod))
+	}
+}
+
+func Test_TokenGate_RecordIncidentNeedsRemediateAndIsNeverGated(t *testing.T) {
+	prod := authz.Resource{ServiceID: "api", Environment: "prod"}
+	healer := via("maintainer", only(scope.Remediate), false)
+	deployer := via("maintainer", only(scope.Deploy, scope.Services, scope.Read), false)
+
+	gate, err := policy.Gate(context.Background(), healer, authz.RecordIncident, prod)
+	refused := policy.Can(context.Background(), deployer, authz.RecordIncident, prod)
+
+	require.NoError(t, err)
+	require.Equal(t, authz.Open, gate)
+	require.Equal(t, "remediate", asAppError(t, refused).RequiredScope)
+}
+
+func Test_Policy_RecordIncidentFollowsTheDeployRoleRule(t *testing.T) {
+	prod := authz.Resource{ServiceID: "api", Environment: "prod"}
+	dev := authz.Resource{ServiceID: "api", Environment: "dev"}
+
+	require.NoError(t, policy.Can(context.Background(), people["maintainer"], authz.RecordIncident, prod))
+	require.NoError(t, policy.Can(context.Background(), people["dev"], authz.RecordIncident, dev))
+	requireCode(t, apperror.CodeForbidden, policy.Can(context.Background(), people["dev"], authz.RecordIncident, prod))
+}

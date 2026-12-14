@@ -11,17 +11,18 @@ import (
 )
 
 type Store struct {
-	ByID      map[string]entities.Deployment
-	Lines     map[string][]string
-	Seen      map[string]entities.Agent
-	Runtimes  map[string]entities.RuntimeStatus
-	Platforms map[string]entities.PlatformComponent
+	ByID       map[string]entities.Deployment
+	Lines      map[string][]string
+	Seen       map[string]entities.Agent
+	Runtimes   map[string]entities.RuntimeStatus
+	Platforms  map[string]entities.PlatformComponent
+	Operations map[string]entities.Operation
 }
 
 func New() *Store {
 	return &Store{
 		ByID: map[string]entities.Deployment{}, Lines: map[string][]string{}, Seen: map[string]entities.Agent{},
-		Runtimes: map[string]entities.RuntimeStatus{}, Platforms: map[string]entities.PlatformComponent{},
+		Runtimes: map[string]entities.RuntimeStatus{}, Platforms: map[string]entities.PlatformComponent{}, Operations: map[string]entities.Operation{},
 	}
 }
 

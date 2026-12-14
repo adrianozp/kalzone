@@ -2,6 +2,7 @@ package authz
 
 import (
 	"context"
+	"slices"
 
 	"github.com/klzn-labs/kalzone/pkg/actor"
 	"github.com/klzn-labs/kalzone/pkg/apperror"
@@ -9,14 +10,29 @@ import (
 	"github.com/klzn-labs/kalzone/pkg/scope"
 )
 
-var scopeOf = map[Action]scope.Scope{
-	CreateService: scope.Services, EditService: scope.Services, EditQueue: scope.Services, EditDatabase: scope.Services, EditCron: scope.Services,
-	DeleteService: scope.ServicesAdmin, AdoptDatabase: scope.ServicesAdmin, ManageAccess: scope.ServicesAdmin, ManageInvites: scope.ServicesAdmin,
-	CreateRelease: scope.Builds, EditConfig: scope.Config, EditSecrets: scope.Secrets, Deploy: scope.Deploy, ReadLogs: scope.Logs,
-	ManageTokens: scope.TokensAdmin,
+var scopeOf = map[Action][]scope.Scope{
+	CreateService: {scope.Services}, EditService: {scope.Services}, EditQueue: {scope.Services}, EditDatabase: {scope.Services}, EditCron: {scope.Services},
+	DeleteService: {scope.ServicesAdmin}, AdoptDatabase: {scope.ServicesAdmin}, ManageAccess: {scope.ServicesAdmin}, ManageInvites: {scope.ServicesAdmin},
+	CreateRelease: {scope.Builds}, EditConfig: {scope.Config}, EditSecrets: {scope.Secrets}, Deploy: {scope.Deploy}, ReadLogs: {scope.Logs},
+	ManageTokens: {scope.TokensAdmin},
+	Rollback:     {scope.Deploy, scope.Remediate}, PauseQueue: {scope.Services, scope.Remediate},
+	RestartWorkload: {scope.Deploy, scope.Remediate}, ResizeWorkload: {scope.Deploy, scope.Remediate},
+	RecordIncident: {scope.Remediate},
 }
 
-var protectable = map[Action]bool{EditConfig: true, EditSecrets: true, EditQueue: true, EditDatabase: true, EditCron: true, Deploy: true}
+func RemediationActions() []Action {
+	var actions []Action
+	for action, scopes := range scopeOf {
+		if slices.Contains(scopes, scope.Remediate) {
+			actions = append(actions, action)
+		}
+	}
+	return actions
+}
+
+var protectable = map[Action]bool{EditConfig: true, EditSecrets: true, EditQueue: true, EditDatabase: true, EditCron: true, Deploy: true,
+	Rollback: true, PauseQueue: true, RestartWorkload: true, ResizeWorkload: true,
+}
 
 var (
 	errNeverForTokens   = apperror.Forbidden("no token can do this, sign in to the website")
@@ -29,13 +45,17 @@ func (p Policy) tokenGate(ctx context.Context, a actor.Actor, action Action, r R
 	if !allowed {
 		return "", errNeverForTokens
 	}
-	if !a.Token.Has(needed) {
-		return "", apperror.MissingScope(string(needed))
+	if !hasAny(a.Token, needed) {
+		return "", apperror.MissingScope(string(needed[0]))
 	}
 	if !protectable[action] {
 		return Open, nil
 	}
 	return p.protectedRule(ctx, a, r)
+}
+
+func hasAny(t actor.Token, scopes []scope.Scope) bool {
+	return slices.ContainsFunc(scopes, t.Has)
 }
 
 func (p Policy) protectedRule(ctx context.Context, a actor.Actor, r Resource) (Gate, error) {

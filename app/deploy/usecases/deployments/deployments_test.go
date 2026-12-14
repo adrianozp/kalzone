@@ -53,10 +53,14 @@ type policy struct {
 	denyEnv string
 	gate    authz.Gate
 	gates   map[string]authz.Gate
+	asked   *[]authz.Action
 }
 
 func (p policy) Gate(_ context.Context, _ actor.Actor, action authz.Action, r authz.Resource) (authz.Gate, error) {
-	if action != authz.Deploy || r.Environment == p.denyEnv {
+	if p.asked != nil {
+		*p.asked = append(*p.asked, action)
+	}
+	if (action != authz.Deploy && action != authz.Rollback) || r.Environment == p.denyEnv {
 		return "", apperror.Forbidden("no")
 	}
 	if gate, set := p.gates[r.Environment]; set {

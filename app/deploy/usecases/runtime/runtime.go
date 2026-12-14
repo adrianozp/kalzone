@@ -7,6 +7,7 @@ import (
 	"github.com/klzn-labs/kalzone/pkg/actor"
 	"github.com/klzn-labs/kalzone/pkg/apperror"
 	"github.com/klzn-labs/kalzone/pkg/clock"
+	"github.com/klzn-labs/kalzone/pkg/config"
 )
 
 var (
@@ -22,6 +23,7 @@ type Store interface {
 
 type ServiceLookup interface {
 	FindService(ctx context.Context, slug string) (entities.ServiceRef, error)
+	FindServiceByID(ctx context.Context, id string) (entities.ServiceRef, error)
 }
 
 type Meter interface {
@@ -29,13 +31,24 @@ type Meter interface {
 }
 
 type RuntimeUsecase struct {
-	store    Store
-	services ServiceLookup
-	meter    Meter
+	store       Store
+	services    ServiceLookup
+	meter       Meter
+	operations  Operations
+	deployments Deployments
+	specs       Specs
+	authz       Authorizer
+	publisher   Publisher
+	authors     Authors
+	limits      Ceiling
 }
 
-func NewRuntimeUsecase(store Store, services ServiceLookup, meter Meter) RuntimeUsecase {
-	return RuntimeUsecase{store: store, services: services, meter: meter}
+func NewRuntimeUsecase(cfg config.Config, store Store, services ServiceLookup, meter Meter, operations Operations, deployments Deployments, specs Specs, authz Authorizer, publisher Publisher, authors Authors) RuntimeUsecase {
+	return RuntimeUsecase{
+		store: store, services: services, meter: meter, operations: operations, deployments: deployments, specs: specs,
+		authz: authz, publisher: publisher, authors: authors,
+		limits: Ceiling{MemoryBudgetMB: cfg.Workload.MemoryBudgetMB, MaxCPUMillis: cfg.Workload.MaxCPUMillis},
+	}
 }
 
 func (u RuntimeUsecase) StatusFor(ctx context.Context, a actor.Actor, serviceSlug, environment string) (entities.RuntimeView, error) {

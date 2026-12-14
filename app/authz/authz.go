@@ -11,24 +11,29 @@ import (
 type Action string
 
 const (
-	CreateService  Action = "service.create"
-	EditService    Action = "service.edit"
-	DeleteService  Action = "service.delete"
-	EditConfig     Action = "config.edit"
-	EditSecrets    Action = "secrets.edit"
-	EditQueue      Action = "queue.edit"
-	EditDatabase   Action = "database.edit"
-	EditCron       Action = "cron.edit"
-	AdoptDatabase  Action = "database.adopt"
-	CreateRelease  Action = "release.create"
-	Deploy         Action = "deploy"
-	ManageAccess   Action = "service.access"
-	ManageInvites  Action = "invites.manage"
-	ManagePeople   Action = "people.manage"
-	ManageAdmins   Action = "admins.manage"
-	ManageTokens   Action = "tokens.manage"
-	ApproveRequest Action = "request.approve"
-	ReadLogs       Action = "logs.read"
+	CreateService   Action = "service.create"
+	EditService     Action = "service.edit"
+	DeleteService   Action = "service.delete"
+	EditConfig      Action = "config.edit"
+	EditSecrets     Action = "secrets.edit"
+	EditQueue       Action = "queue.edit"
+	EditDatabase    Action = "database.edit"
+	EditCron        Action = "cron.edit"
+	AdoptDatabase   Action = "database.adopt"
+	CreateRelease   Action = "release.create"
+	Deploy          Action = "deploy"
+	Rollback        Action = "deploy.rollback"
+	PauseQueue      Action = "queue.pause"
+	RestartWorkload Action = "runtime.restart"
+	ResizeWorkload  Action = "runtime.resize"
+	ManageAccess    Action = "service.access"
+	ManageInvites   Action = "invites.manage"
+	ManagePeople    Action = "people.manage"
+	RecordIncident  Action = "incident.record"
+	ManageAdmins    Action = "admins.manage"
+	ManageTokens    Action = "tokens.manage"
+	ApproveRequest  Action = "request.approve"
+	ReadLogs        Action = "logs.read"
 )
 
 type Gate string
@@ -134,7 +139,7 @@ func (p Policy) requiredRole(ctx context.Context, action Action, r Resource) (Ro
 		return RoleDev, nil
 	case DeleteService, ManageAccess, ManageInvites, ApproveRequest:
 		return RoleMaintainer, nil
-	case EditConfig, EditSecrets, EditQueue, EditDatabase, EditCron, Deploy:
+	case EditConfig, EditSecrets, EditQueue, EditDatabase, EditCron, Deploy, Rollback, PauseQueue, RestartWorkload, ResizeWorkload, RecordIncident:
 		return p.roleForEnvironment(ctx, r.Environment)
 	}
 	return RoleNone, nil

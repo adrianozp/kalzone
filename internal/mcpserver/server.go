@@ -13,7 +13,7 @@ import (
 const instructions = "Kalzone, the internal developer platform: services, their config and secrets, releases, deployments, queues and change requests. " +
 	"Every tool acts as the token's owner, limited to the token's scopes and the services its owner has a role on. " +
 	"On a protected environment such as prod a change answers a change request: a human approves it at approve_url, and the wait tool with kind request follows it. " +
-	"Builds and deployments take wait: true to answer once they are final, and the wait tool waits on a release, deployment or change request by id. " +
+	"Builds and deployments take wait: true to answer once they are final, and the wait tool waits on a release, deployment, restart or resize operation, or change request by id. " +
 	"An error carries a hint that says how to fix the call."
 
 var options = &mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true}

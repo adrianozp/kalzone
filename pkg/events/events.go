@@ -35,6 +35,7 @@ const (
 	TargetQueue      = "queue"
 	TargetDatabase   = "database"
 	TargetCron       = "cron"
+	TargetIncident   = "incident"
 	TargetToken      = "token"
 	TargetRequest    = "request"
 )

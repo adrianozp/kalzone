@@ -17,15 +17,15 @@ const (
 	longestSeconds = 120
 )
 
-var waitPaths = map[string]string{"release": "/releases/:id", "deployment": "/deployments/:id", "request": "/requests/:id"}
+var waitPaths = map[string]string{"release": "/releases/:id", "deployment": "/deployments/:id", "request": "/requests/:id", "operation": "/operations/:id"}
 
 var waitArguments = []string{"kind", "id", "seconds"}
 
 var waitInputSchema = map[string]any{
 	"type": "object",
 	"properties": map[string]any{
-		"kind":    map[string]any{"type": "string", "enum": []any{"release", "deployment", "request"}, "description": "what the id names"},
-		"id":      map[string]any{"type": "string", "description": "the release, deployment or change request id"},
+		"kind":    map[string]any{"type": "string", "enum": []any{"release", "deployment", "request", "operation"}, "description": "what the id names"},
+		"id":      map[string]any{"type": "string", "description": "the release, deployment, operation or change request id"},
 		"seconds": map[string]any{"type": "integer", "minimum": 1, "maximum": longestSeconds, "default": longestSeconds, "description": "how long to wait at most"},
 	},
 	"required":             []string{"kind", "id"},
@@ -36,7 +36,7 @@ func waitTool() Tool {
 	readOnly := &mcp.ToolAnnotations{ReadOnlyHint: true, OpenWorldHint: new(bool)}
 	definition := &mcp.Tool{
 		Name:        waitName,
-		Description: "Wait until a release is built, a deployment finishes or a change request is decided, then answer with it. Needs scope read.",
+		Description: "Wait until a release is built, a deployment finishes, a restart or resize finishes or a change request is decided, then answer with it. Needs scope read.",
 		InputSchema: waitInputSchema, Annotations: readOnly,
 	}
 	return Tool{Definition: definition, Scope: scope.Read, run: runWait}
@@ -48,7 +48,7 @@ func runWait(ctx context.Context, engine http.Handler, origin *http.Request, arg
 	}
 	path, ok := waitPaths[stringOf(args["kind"])]
 	if !ok {
-		return failure(apperror.Invalid("kind must be release, deployment or request").WithField("kind"))
+		return failure(apperror.Invalid("kind must be release, deployment, request or operation").WithField("kind"))
 	}
 	id := stringOf(args["id"])
 	if id == "" {

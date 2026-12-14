@@ -62,3 +62,14 @@ func Test_LoadConfig_PublishesMetricsToTheStackPushgateway(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "http://pushgateway:9091", cfg.Metrics.PushgatewayURL)
 }
+
+func Test_LoadConfig_ReadsTheWorkloadCeilings(t *testing.T) {
+	t.Setenv("PLATFORM_WORKLOAD_MEMORY_BUDGET_MB", "3500")
+	t.Setenv("PLATFORM_WORKLOAD_MAX_CPU_MILLIS", "3000")
+
+	cfg, err := config.LoadConfig()
+
+	require.NoError(t, err)
+	require.Equal(t, 3500, cfg.Workload.MemoryBudgetMB)
+	require.Equal(t, 3000, cfg.Workload.MaxCPUMillis)
+}

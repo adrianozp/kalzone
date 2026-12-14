@@ -20,9 +20,10 @@ const (
 	Deploy        Scope = "deploy"
 	Protected     Scope = "protected"
 	TokensAdmin   Scope = "tokens:admin"
+	Remediate     Scope = "remediate"
 )
 
-var All = []Scope{Read, Logs, Services, ServicesAdmin, Builds, Config, Secrets, Deploy, Protected, TokensAdmin}
+var All = []Scope{Read, Logs, Services, ServicesAdmin, Builds, Config, Secrets, Deploy, Protected, TokensAdmin, Remediate}
 
 func Parse(names []string) ([]Scope, error) {
 	result := make([]Scope, 0, len(names))

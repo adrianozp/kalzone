@@ -32,6 +32,12 @@ type Config struct {
 	Databases      Databases `mapstructure:"databases"`
 	Metrics        Metrics   `mapstructure:"metrics"`
 	Health         Health    `mapstructure:"health"`
+	Workload       Workload  `mapstructure:"workload"`
+}
+
+type Workload struct {
+	MemoryBudgetMB int `mapstructure:"memory_budget_mb" validate:"gte=0"`
+	MaxCPUMillis   int `mapstructure:"max_cpu_millis" validate:"gte=0"`
 }
 
 type Health struct {
@@ -69,8 +75,10 @@ type Grafana struct {
 }
 
 type Telemetry struct {
-	AllToken string `mapstructure:"all_token"`
-	LokiURL  string `mapstructure:"loki_url" default:"http://loki:3100"`
+	AllToken      string `mapstructure:"all_token"`
+	PrometheusURL string `mapstructure:"prometheus_url" default:"http://prometheus:9090"`
+	LokiURL       string `mapstructure:"loki_url" default:"http://loki:3100"`
+	TempoURL      string `mapstructure:"tempo_url" default:"http://tempo:3200"`
 }
 
 type Deploy struct {
@@ -170,10 +178,11 @@ var envKeys = []string{
 	"session.ttl", "session.renew_within",
 	"github.app_id", "github.app_private_key", "github.webhook_secret",
 	"oidc.issuer", "oidc.audience", "build.timeout", "build.workflow", "registry.username", "registry.token", "registry.auth_url", "deploy.timeout", "agent.token", "grafana.url", "grafana.admin_user", "grafana.admin_password", "grafana.prometheus_uid", "grafana.loki_uid", "grafana.jwt_key",
-	"telemetry.key", "telemetry.all_token", "telemetry.internal_url", "telemetry.prometheus_url", "telemetry.loki_url",
+	"telemetry.all_token", "telemetry.prometheus_url", "telemetry.loki_url", "telemetry.tempo_url",
 	"queues.gateway_url", "queues.token", "approvals.webhook_url", "metrics.pushgateway_url",
 	"databases.admin_dsn", "databases.host", "databases.port",
 	"health.response_ms", "health.cpu_percent", "health.db_cpu_percent",
+	"workload.memory_budget_mb", "workload.max_cpu_millis",
 }
 
 func bindEnvVars() {

@@ -9,6 +9,8 @@ const (
 	DesiredPath   = "/agent/v1/desired"
 	DriftPath     = "/agent/v1/drift"
 	StatusPath    = "/agent/v1/status"
+
+	OperationsClaimPath = "/agent/v1/operations/claim"
 )
 
 const StrategyRemove = "remove"
@@ -19,6 +21,22 @@ func EventsPath(deploymentID string) string {
 
 func FinishPath(deploymentID string) string {
 	return "/agent/v1/deployments/" + deploymentID + "/finish"
+}
+
+func OperationFinishPath(operationID string) string {
+	return "/agent/v1/operations/" + operationID + "/finish"
+}
+
+type Operation struct {
+	ID        string `json:"id"`
+	Workload  string `json:"workload"`
+	Kind      string `json:"kind"`
+	CPUMillis *int   `json:"cpu_millis,omitempty"`
+	MemoryMB  *int   `json:"memory_mb,omitempty"`
+}
+
+type OperationFinish struct {
+	Error string `json:"error"`
 }
 
 type Spec struct {

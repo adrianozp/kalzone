@@ -96,16 +96,24 @@ func (u QueuesUsecase) Stats(ctx context.Context, environment, name string) (ent
 }
 
 func (u QueuesUsecase) editable(ctx context.Context, a actor.Actor, environment, name string) (entities.Queue, authz.Gate, error) {
+	return u.gatedAs(ctx, a, authz.EditQueue, environment, name)
+}
+
+func (u QueuesUsecase) gatedAs(ctx context.Context, a actor.Actor, action authz.Action, environment, name string) (entities.Queue, authz.Gate, error) {
 	q, err := u.store.Get(ctx, environment, name)
 	if err != nil {
 		return entities.Queue{}, "", err
 	}
-	gate, err := u.authz.Gate(ctx, a, authz.EditQueue, resourceOf(q))
+	gate, err := u.authz.Gate(ctx, a, action, resourceOf(q))
 	return q, gate, err
 }
 
 func (u QueuesUsecase) operable(ctx context.Context, a actor.Actor, environment, name string) (entities.Queue, authz.Gate, error) {
-	q, gate, err := u.editable(ctx, a, environment, name)
+	return u.operableAs(ctx, a, authz.EditQueue, environment, name)
+}
+
+func (u QueuesUsecase) operableAs(ctx context.Context, a actor.Actor, action authz.Action, environment, name string) (entities.Queue, authz.Gate, error) {
+	q, gate, err := u.gatedAs(ctx, a, action, environment, name)
 	gate, err = authz.Direct(gate, err)
 	return q, gate, err
 }
@@ -115,9 +123,13 @@ func resourceOf(q entities.Queue) authz.Resource {
 }
 
 func (u QueuesUsecase) publish(ctx context.Context, a actor.Actor, gate authz.Gate, action string, q entities.Queue, details map[string]any) {
+	u.publishAs(ctx, a, gate, authz.EditQueue, action, q, details)
+}
+
+func (u QueuesUsecase) publishAs(ctx context.Context, a actor.Actor, gate authz.Gate, gated authz.Action, action string, q entities.Queue, details map[string]any) {
 	u.publisher.Publish(ctx, events.Event{
 		ActorID: a.UserID, ActorLogin: a.Login, TokenID: a.Token.ID, TokenName: a.Token.Name, Action: action, TargetKind: events.TargetQueue,
 		TargetID: q.ID, TargetName: q.Name, ServiceID: q.ConsumerID, Environment: q.Environment, Details: events.WithApproval(a, details),
 	})
-	authz.PublishBypass(ctx, u.publisher, gate, a, authz.EditQueue, resourceOf(q))
+	authz.PublishBypass(ctx, u.publisher, gate, a, gated, resourceOf(q))
 }

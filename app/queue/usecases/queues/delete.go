@@ -18,7 +18,7 @@ var errAttached = apperror.Conflict("the queue still has attached services")
 var errNotEmpty = apperror.Conflict("the queue still holds messages; empty it or delete with force")
 
 func (u QueuesUsecase) SetPaused(ctx context.Context, a actor.Actor, environment, name string, paused bool) (entities.Queue, error) {
-	q, gate, err := u.operable(ctx, a, environment, name)
+	q, gate, err := u.operableAs(ctx, a, authz.PauseQueue, environment, name)
 	if err != nil {
 		return entities.Queue{}, err
 	}
@@ -26,7 +26,7 @@ func (u QueuesUsecase) SetPaused(ctx context.Context, a actor.Actor, environment
 		return entities.Queue{}, err
 	}
 	q.Paused = paused
-	u.publish(ctx, a, gate, map[bool]string{true: "queue.paused", false: "queue.resumed"}[paused], q, nil)
+	u.publishAs(ctx, a, gate, authz.PauseQueue, map[bool]string{true: "queue.paused", false: "queue.resumed"}[paused], q, nil)
 	return q, nil
 }
 

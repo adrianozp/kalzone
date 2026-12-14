@@ -34,6 +34,10 @@ func (g gated) per(gates map[string]authz.Gate) deployments.DeploymentsUsecase {
 	return deployments.NewDeploymentsUsecase(g.store, fakestore.Services{}, rels, configs{"dev": 4, "prod": 2}, environments{}, policy{gates: gates}, g.events, g.requests, g.shipments)
 }
 
+func (g gated) asking(gate authz.Gate, asked *[]authz.Action) deployments.DeploymentsUsecase {
+	return deployments.NewDeploymentsUsecase(g.store, fakestore.Services{}, rels, configs{"dev": 4, "prod": 2}, environments{}, policy{gate: gate, asked: asked}, g.events, g.requests, g.shipments)
+}
+
 func (g gated) live(t *testing.T, env, releaseID string) entities.Deployment {
 	t.Helper()
 	d, err := g.as(authz.Open).Deploy(ctx, ana, deployments.Request{Service: "api", Environment: env, ReleaseID: releaseID})
@@ -106,6 +110,20 @@ func Test_ApplyApproved_RollsBackToThePinnedDeployment(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, 1, d.ReleaseNumber)
 	require.Equal(t, entities.TriggerRollback, d.Trigger)
+}
+
+func Test_Rollback_IsAuthorizedAsARollbackAndReplayedAsOne(t *testing.T) {
+	g := newGated()
+	first := g.live(t, "prod", "r1")
+	g.live(t, "prod", "r2")
+	var asked []authz.Action
+
+	_, _ = g.asking(authz.NeedsApproval, &asked).Rollback(ctx, ana, first.ID)
+	_, err := g.asking(authz.Approved, &asked).ApplyApproved(ctx, approvedAna, g.proposal(t))
+
+	require.NoError(t, err)
+	require.NotEmpty(t, asked)
+	require.NotContains(t, asked, authz.Deploy)
 }
 
 func Test_ApplyApproved_RefusesAnActorWithoutAnApprovalAndProposesNothing(t *testing.T) {

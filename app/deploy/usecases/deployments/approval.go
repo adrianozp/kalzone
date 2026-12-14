@@ -67,7 +67,7 @@ func (u DeploymentsUsecase) ApplyApproved(ctx context.Context, a actor.Actor, o 
 }
 
 func (u DeploymentsUsecase) approved(ctx context.Context, a actor.Actor, o Proposal) error {
-	p, err := u.authorizeAny(ctx, a, o.Service, o.Environment)
+	p, err := u.authorizeAnyAs(ctx, a, actionOf(o), o.Service, o.Environment)
 	if err != nil {
 		return err
 	}
@@ -75,6 +75,13 @@ func (u DeploymentsUsecase) approved(ctx context.Context, a actor.Actor, o Propo
 		return errNotApproved
 	}
 	return nil
+}
+
+func actionOf(o Proposal) authz.Action {
+	if o.Kind == approval.KindRollback {
+		return authz.Rollback
+	}
+	return authz.Deploy
 }
 
 func (u DeploymentsUsecase) replay(ctx context.Context, a actor.Actor, o Proposal) (entities.Deployment, error) {

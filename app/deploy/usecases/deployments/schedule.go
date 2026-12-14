@@ -24,6 +24,7 @@ var (
 
 type plan struct {
 	actor    actor.Actor
+	action   authz.Action
 	gate     authz.Gate
 	service  entities.ServiceRef
 	env      string
@@ -38,7 +39,11 @@ func (p plan) resource() authz.Resource {
 }
 
 func (u DeploymentsUsecase) authorize(ctx context.Context, a actor.Actor, serviceSlug, environment string) (plan, error) {
-	p, err := u.authorizeAny(ctx, a, serviceSlug, environment)
+	return u.authorizeAs(ctx, a, authz.Deploy, serviceSlug, environment)
+}
+
+func (u DeploymentsUsecase) authorizeAs(ctx context.Context, a actor.Actor, action authz.Action, serviceSlug, environment string) (plan, error) {
+	p, err := u.authorizeAnyAs(ctx, a, action, serviceSlug, environment)
 	if err == nil && p.service.Decommissioning {
 		return plan{}, errDecommissioning
 	}
@@ -46,6 +51,10 @@ func (u DeploymentsUsecase) authorize(ctx context.Context, a actor.Actor, servic
 }
 
 func (u DeploymentsUsecase) authorizeAny(ctx context.Context, a actor.Actor, serviceSlug, environment string) (plan, error) {
+	return u.authorizeAnyAs(ctx, a, authz.Deploy, serviceSlug, environment)
+}
+
+func (u DeploymentsUsecase) authorizeAnyAs(ctx context.Context, a actor.Actor, action authz.Action, serviceSlug, environment string) (plan, error) {
 	service, err := u.services.FindService(ctx, serviceSlug)
 	if err != nil {
 		return plan{}, err
@@ -53,8 +62,8 @@ func (u DeploymentsUsecase) authorizeAny(ctx context.Context, a actor.Actor, ser
 	if err := u.environments.EnvironmentExists(ctx, environment); err != nil {
 		return plan{}, err
 	}
-	p := plan{actor: a, service: service, env: environment}
-	p.gate, err = u.authz.Gate(ctx, a, authz.Deploy, p.resource())
+	p := plan{actor: a, action: action, service: service, env: environment}
+	p.gate, err = u.authz.Gate(ctx, a, action, p.resource())
 	return p, err
 }
 
@@ -102,7 +111,7 @@ func newDeployment(p plan) entities.Deployment {
 
 func (u DeploymentsUsecase) announce(ctx context.Context, p plan, d entities.Deployment) {
 	publish(ctx, u.publisher, p.actor, "deploy.requested", p.service, d)
-	authz.PublishBypass(ctx, u.publisher, p.gate, p.actor, authz.Deploy, p.resource())
+	authz.PublishBypass(ctx, u.publisher, p.gate, p.actor, p.action, p.resource())
 }
 
 func (u DeploymentsUsecase) idle(ctx context.Context, serviceID, environment string) ([]entities.Deployment, error) {

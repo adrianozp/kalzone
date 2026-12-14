@@ -3,6 +3,7 @@ package deployments
 import (
 	"context"
 
+	"github.com/klzn-labs/kalzone/app/authz"
 	"github.com/klzn-labs/kalzone/app/deploy/entities"
 	"github.com/klzn-labs/kalzone/pkg/actor"
 	"github.com/klzn-labs/kalzone/pkg/apperror"
@@ -107,7 +108,7 @@ func (u DeploymentsUsecase) Rollback(ctx context.Context, a actor.Actor, deploym
 	if err != nil {
 		return entities.Deployment{}, err
 	}
-	p, err := u.authorize(ctx, a, service.Slug, target.Environment)
+	p, err := u.authorizeAs(ctx, a, authz.Rollback, service.Slug, target.Environment)
 	if err != nil {
 		return entities.Deployment{}, err
 	}

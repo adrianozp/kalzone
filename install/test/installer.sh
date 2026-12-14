@@ -54,8 +54,8 @@ test_size_settings_print_each_size() {
 }
 
 test_compose_url_for_edge_and_a_release() {
-  expect edge "$(compose_url_for edge)" https://raw.githubusercontent.com/klzn-labs/kalzone/main/install/compose.yml
-  expect 0.2.0 "$(compose_url_for 0.2.0)" https://github.com/klzn-labs/kalzone/releases/download/v0.2.0/compose.yml
+  expect edge "$(compose_url_for edge)" https://raw.githubusercontent.com/adrianozp/kalzone/main/install/compose.yml
+  expect 0.2.0 "$(compose_url_for 0.2.0)" https://github.com/adrianozp/kalzone/releases/download/v0.2.0/compose.yml
 }
 
 test_valid_domain_takes_bare_lowercase_names_only() {
@@ -93,10 +93,10 @@ test_a_pinned_version_in_env_picks_the_compose_file() {
   lines KALZONE_DOMAIN=acme.dev KALZONE_VERSION=0.3.0 >"$INSTALL_DIR/.env"
   contains "pin note" "$(choose_release)" "--version moves it"
   choose_release >/dev/null
-  expect "pinned" "$(compose_url)" https://github.com/klzn-labs/kalzone/releases/download/v0.3.0/compose.yml
+  expect "pinned" "$(compose_url)" https://github.com/adrianozp/kalzone/releases/download/v0.3.0/compose.yml
   lines KALZONE_VERSION=edge >"$INSTALL_DIR/.env"
   choose_release >/dev/null
-  expect "edge pin" "$(compose_url)" https://raw.githubusercontent.com/klzn-labs/kalzone/main/install/compose.yml
+  expect "edge pin" "$(compose_url)" https://raw.githubusercontent.com/adrianozp/kalzone/main/install/compose.yml
 }
 
 test_the_version_flag_beats_the_pin_and_moves_it() {
@@ -104,7 +104,7 @@ test_the_version_flag_beats_the_pin_and_moves_it() {
   lines KALZONE_VERSION=0.3.0 GITHUB_CLIENT_ID=x >"$INSTALL_DIR/.env"
   FLAGS=([version]=0.4.0)
   choose_release >/dev/null
-  expect "flag" "$(compose_url)" https://github.com/klzn-labs/kalzone/releases/download/v0.4.0/compose.yml
+  expect "flag" "$(compose_url)" https://github.com/adrianozp/kalzone/releases/download/v0.4.0/compose.yml
   ANSWERS[KALZONE_DOMAIN]=acme.dev
   contains "moved pin" "$(merged_env "$INSTALL_DIR/.env")" $'KALZONE_VERSION=0.4.0\nGITHUB_CLIENT_ID=x\n'
   lines GITHUB_CLIENT_ID=x >"$INSTALL_DIR/.env"

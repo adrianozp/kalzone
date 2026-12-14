@@ -6,7 +6,7 @@
 
 **Architecture:** Two one-shot containers run before the stack: `prepare` (the controlplane binary's new subcommand, as root) generates missing secrets, hands each container its own secret files and renders the stack's config files under `KALZONE_ROOT`; `init` (a `mysql:8.0` container) runs today's MySQL bootstrap SQL. deployctl and the stack files are copied from kalzone-infra into this repo; the agent image ships deployctl. The live server (kalzone-infra, `platform-*` images, `release.yml`) is not touched.
 
-**Tech Stack:** Go 1.26 (module `github.com/klzn-labs/kalzone`), `embed`, `text/template`, Docker Compose v2 (≥ 2.24), bash, GitHub Actions.
+**Tech Stack:** Go 1.26 (module `github.com/adrianozp/kalzone`), `embed`, `text/template`, Docker Compose v2 (≥ 2.24), bash, GitHub Actions.
 
 **Spec:** `docs/superpowers/specs/2026-12-09-self-hosted-design.md`, section 5.2 and step 2 of section 6.
 
@@ -136,7 +136,7 @@ Expected: PASS.
 
 - [ ] **Step 1: Copy and re-path**
 
-Copy the files; replace the import prefix `github.com/klzn-labs/kalzone-infra/deployctl/internal/` with `github.com/klzn-labs/kalzone/internal/deployctl/`; `go mod tidy` (adds `github.com/joho/godotenv`).
+Copy the files; replace the import prefix `github.com/adrianozp/kalzone-infra/deployctl/internal/` with `github.com/adrianozp/kalzone/internal/deployctl/`; `go mod tidy` (adds `github.com/joho/godotenv`).
 
 - [ ] **Step 2: Run the copied tests as they are**
 
@@ -427,7 +427,7 @@ Expected: no findings.
 
 - [ ] **Step 3: Write the docs**
 
-`README.md` quick start becomes the five lines of spec 5.1 with the asset URL `https://github.com/klzn-labs/kalzone/releases/latest/download/compose.yml`; the MySQL-container quick start moves to `docs/development.md`. `docs/self-hosting.md`: what the person needs (a VPS with Docker, a domain, two DNS records), every `KALZONE_*` setting with its default, upgrading (`docker compose pull && docker compose up -d`), where things live under `KALZONE_ROOT`, trying it locally with `KALZONE_DOMAIN=localtest.me KALZONE_HTTPS=off`.
+`README.md` quick start becomes the five lines of spec 5.1 with the asset URL `https://github.com/adrianozp/kalzone/releases/latest/download/compose.yml`; the MySQL-container quick start moves to `docs/development.md`. `docs/self-hosting.md`: what the person needs (a VPS with Docker, a domain, two DNS records), every `KALZONE_*` setting with its default, upgrading (`docker compose pull && docker compose up -d`), where things live under `KALZONE_ROOT`, trying it locally with `KALZONE_DOMAIN=localtest.me KALZONE_HTTPS=off`.
 
 - [ ] **Step 4: Commit**
 

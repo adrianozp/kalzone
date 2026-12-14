@@ -79,7 +79,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          repository: klzn-labs/kalzone-infra
+          repository: adrianozp/kalzone-infra
           ssh-key: ${{ secrets.INFRA_DEPLOY_KEY }}
       - uses: ./.github/actions/install-deployctl
         with:
@@ -98,7 +98,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          repository: klzn-labs/kalzone-infra
+          repository: adrianozp/kalzone-infra
           ssh-key: ${{ secrets.INFRA_DEPLOY_KEY }}
       - uses: ./.github/actions/deploy
         with:

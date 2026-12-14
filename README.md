@@ -1,6 +1,6 @@
 # Kalzone
 
-[![CI](https://github.com/klzn-labs/kalzone/actions/workflows/ci.yml/badge.svg)](https://github.com/klzn-labs/kalzone/actions/workflows/ci.yml)
+[![CI](https://github.com/adrianozp/kalzone/actions/workflows/ci.yml/badge.svg)](https://github.com/adrianozp/kalzone/actions/workflows/ci.yml)
 
 Kalzone is a small internal developer platform made for AI agents as much as for people.
 You register a service, and from then on Kalzone builds it, configures it, deploys it
@@ -65,7 +65,7 @@ You need an x86-64 (amd64) Linux server and a domain. Point `kalzone.example.com
 `*.example.com` at the server's IP, then run on the server:
 
 ```
-curl -fsSL https://github.com/klzn-labs/kalzone/releases/latest/download/install.sh | sudo bash
+curl -fsSL https://github.com/adrianozp/kalzone/releases/latest/download/install.sh | sudo bash
 ```
 
 The installer offers to install Docker when it is missing, asks for your domain and the
@@ -77,7 +77,7 @@ password to create the owner account, and the page shows an agent token with the
 A script or an agent installs without questions:
 
 ```
-curl -fsSL https://github.com/klzn-labs/kalzone/releases/latest/download/install.sh | sudo bash -s -- --domain example.com --size medium --yes
+curl -fsSL https://github.com/adrianozp/kalzone/releases/latest/download/install.sh | sudo bash -s -- --domain example.com --size medium --yes
 ```
 
 The questions have options, `--domain`, `--host`, `--email`, `--size` and `--webhook`, and

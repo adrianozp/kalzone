@@ -17,8 +17,8 @@ import (
 
 const (
 	graphWindowMs   = 10 * 60 * 1000
-	repository      = "klzn-labs/kalzone"
-	deployedFromRef = "klzn-labs/kalzone-infra"
+	repository      = "adrianozp/kalzone"
+	deployedFromRef = "adrianozp/kalzone-infra"
 )
 
 var panels = []int{

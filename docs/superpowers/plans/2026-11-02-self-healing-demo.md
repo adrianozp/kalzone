@@ -50,7 +50,7 @@
 ### Task 2: images and wrappers
 
 **Files:**
-- Create repo `klzn-labs/otel-demo-kalzone` (public): `flagd/Dockerfile`, `flagd/entrypoint.sh`, `postgres/Dockerfile`, `postgres/init.sql` (copied verbatim from upstream `src/postgresql/init.sql` at 3.1.0), `flagd/demo.flagd.json` (upstream `src/flagd/demo.flagd.json` at 3.1.0, as the default), `scripts/mirror.sh`, `README.md`
+- Create repo `adrianozp/otel-demo-kalzone` (public): `flagd/Dockerfile`, `flagd/entrypoint.sh`, `postgres/Dockerfile`, `postgres/init.sql` (copied verbatim from upstream `src/postgresql/init.sql` at 3.1.0), `flagd/demo.flagd.json` (upstream `src/flagd/demo.flagd.json` at 3.1.0, as the default), `scripts/mirror.sh`, `README.md`
 
 **Interfaces:**
 - Produces Docker Hub tags `adrianozdp/otel-<service>:3.1.0` for: `ad cart checkout currency email frontend frontend-proxy image-provider payment product-catalog quote recommendation shipping load-generator`, plus `adrianozdp/otel-flagd:3.1.0-k1`, `adrianozdp/otel-astronomy-db:3.1.0-k1`, `adrianozdp/otel-valkey-cart:3.1.0`.

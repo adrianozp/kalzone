@@ -1,6 +1,6 @@
 package releases
 
-const buildWorkflowUses = "klzn-labs/kalzone-actions/.github/workflows/build.yml@main"
+const buildWorkflowUses = "adrianozp/kalzone/.github/workflows/build.yml@main"
 
 const callerWorkflow = `name: Platform build
 run-name: platform release ${{ inputs.release_id }}

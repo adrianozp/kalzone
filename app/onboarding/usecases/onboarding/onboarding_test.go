@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-const buildWorkflow = "klzn-labs/kalzone-actions/.github/workflows/build.yml"
+const buildWorkflow = "adrianozp/kalzone/.github/workflows/build.yml"
 
 var (
 	ctx      = context.Background()

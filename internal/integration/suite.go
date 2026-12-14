@@ -41,7 +41,7 @@ const (
 	WebhookSecret = "webhook-secret"
 	AgentToken    = "agent-token"
 	QueuedToken   = "queued-test-token"
-	BuildWorkflow = "klzn-labs/kalzone-actions/.github/workflows/build.yml"
+	BuildWorkflow = "adrianozp/kalzone/.github/workflows/build.yml"
 	RegistryToken = "dckr_pat_test"
 	TelemetryAll  = "telemetry-all-token"
 )

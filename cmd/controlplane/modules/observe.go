@@ -19,6 +19,7 @@ import (
 	"github.com/klzn-labs/kalzone/app/observe/usecases/logs"
 	"github.com/klzn-labs/kalzone/app/observe/usecases/orgs"
 	"github.com/klzn-labs/kalzone/app/observe/usecases/telemetry"
+	queues "github.com/klzn-labs/kalzone/app/queue/usecases/queues"
 	"github.com/klzn-labs/kalzone/internal/eventbus"
 	"github.com/klzn-labs/kalzone/pkg/config"
 	"go.uber.org/fx"
@@ -40,6 +41,7 @@ func Observe() fx.Option {
 		),
 		observeLogs(),
 		observeTelemetry(),
+		observeQueries(),
 		observeOrgs(),
 		fx.Invoke(proxy.RegisterProxyRoutes, sync.OnStart, logsHandler.RegisterLogsRoutes, subscribeDashboards),
 	)
@@ -75,6 +77,20 @@ func observeTelemetry() fx.Option {
 			telemetryHandler.NewTelemetryHandler,
 		),
 		fx.Invoke(telemetryHandler.RegisterTelemetryRoutes),
+	)
+}
+
+func observeQueries() fx.Option {
+	return fx.Options(queryProviders(), fx.Invoke(telemetryHandler.RegisterQueriesRoutes))
+}
+
+func queryProviders() fx.Option {
+	return fx.Provide(
+		func(u services.ServicesUsecase, d databases.DatabasesUsecase, q queues.QueuesUsecase, dir observeCatalog.Directory, c upstream.Client) telemetry.QueryUsecase {
+			return telemetry.NewQueryUsecase(observeCatalog.NewServices(u, d), dir, observeCatalog.NewQueues(q), c, c)
+		},
+		func(u telemetry.QueryUsecase) telemetryHandler.Queries { return u },
+		telemetryHandler.NewQueriesHandler,
 	)
 }
 

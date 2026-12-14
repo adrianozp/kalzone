@@ -73,3 +73,15 @@ func Test_AMergePatchOnProdBecomesAChangeRequest(t *testing.T) {
 	require.Equal(t, "change_request", pending.Kind)
 	require.Equal(t, "pending", poll(t, agent, pending).Status)
 }
+
+func Test_PatchConfig_AcceptsZeroCPU(t *testing.T) {
+	_, p := setupPlaces(t)
+	var rev revisionView
+	require.Equal(t, http.StatusCreated, patchConfig(t, p.bob, "dev", map[string]any{"spec": map[string]any{"cpu_millis": 500}}).Status)
+
+	resp := patchConfig(t, p.bob, "dev", map[string]any{"spec": map[string]any{"cpu_millis": 0}})
+
+	require.Equal(t, http.StatusCreated, resp.Status, resp.Body)
+	require.NoError(t, json.Unmarshal([]byte(resp.Body), &rev))
+	require.Equal(t, float64(0), rev.Spec["cpu_millis"])
+}

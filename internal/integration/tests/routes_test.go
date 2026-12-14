@@ -51,3 +51,16 @@ func Test_OnlyOneServicePerEnvironmentIsInternal(t *testing.T) {
 	require.Equal(t, http.StatusConflict, second.Status, second.Body)
 	require.Equal(t, http.StatusCreated, otherEnv.Status, otherEnv.Body)
 }
+
+func Test_TheRuntimeFormSavesZeroCPUAsNoLimit(t *testing.T) {
+	_, p := setupPlaces(t)
+	base := "/services/places-api/env/dev"
+	form := runtimeForm(p.bob.CSRFToken, url.Values{"host": {"web.kalz.one"}})
+	form.Set("cpu_millis", "0")
+
+	saved := p.bob.Form(t, base+"/spec", form)
+	page := p.bob.Do(t, http.MethodGet, base, nil)
+
+	require.Equal(t, http.StatusNoContent, saved.Status, saved.Body)
+	require.Contains(t, page.Body, `name="cpu_millis" type="number" min="0"`)
+}

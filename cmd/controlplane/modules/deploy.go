@@ -8,6 +8,7 @@ import (
 	"github.com/klzn-labs/kalzone/app/deploy/handlers/agentapi"
 	deploymentsHandler "github.com/klzn-labs/kalzone/app/deploy/handlers/deployments"
 	runtimeHandler "github.com/klzn-labs/kalzone/app/deploy/handlers/runtime"
+	deployAuthor "github.com/klzn-labs/kalzone/app/deploy/repositories/author"
 	deployCatalog "github.com/klzn-labs/kalzone/app/deploy/repositories/catalog"
 	deployChangelog "github.com/klzn-labs/kalzone/app/deploy/repositories/changelog"
 	deployDatabase "github.com/klzn-labs/kalzone/app/deploy/repositories/database"
@@ -23,6 +24,7 @@ import (
 	"github.com/klzn-labs/kalzone/app/deploy/usecases/platform"
 	"github.com/klzn-labs/kalzone/app/deploy/usecases/runtime"
 	"github.com/klzn-labs/kalzone/app/envconfig/usecases/configs"
+	"github.com/klzn-labs/kalzone/app/identity/usecases/users"
 	"github.com/klzn-labs/kalzone/app/observe/repositories/grafana"
 	"github.com/klzn-labs/kalzone/app/queue/usecases/credentials"
 	"github.com/klzn-labs/kalzone/app/release/usecases/changelogs"
@@ -38,7 +40,7 @@ import (
 func Deploy() fx.Option {
 	return fx.Options(
 		fx.Provide(
-			mysql.NewDeploymentRepository, deployCatalog.NewLookup, deployRelease.NewLookup, deployConfig.NewSource, deployChangelog.NewShipments,
+			mysql.NewDeploymentRepository, mysql.NewOperationRepository, deployAuthor.NewNames, deployCatalog.NewLookup, deployRelease.NewLookup, deployConfig.NewSource, deployChangelog.NewShipments,
 			deployments.NewDeploymentsUsecase, agents.NewAgentsUsecase,
 			deploymentsHandler.NewDeploymentsHandler, agentapi.NewAgentAPIHandler,
 			runtime.NewRuntimeUsecase, runtimeHandler.NewRuntimeHandler, autodeploy.NewAutoDeployUsecase, platform.NewPlatformUsecase,
@@ -47,8 +49,9 @@ func Deploy() fx.Option {
 		deployAdapterInjections(),
 		deployUsecaseInjections(),
 		deployRuntimeInjections(),
+		runtimeOperationInjections(),
 		shipmentInjections(),
-		fx.Invoke(deploymentsHandler.RegisterDeploymentsRoutes, agentapi.RegisterAgentAPIRoutes, runtimeHandler.RegisterRuntimeRoutes, startDeploySweeper, subscribeAutoDeploy),
+		fx.Invoke(deploymentsHandler.RegisterDeploymentsRoutes, agentapi.RegisterAgentAPIRoutes, runtimeHandler.RegisterRuntimeRoutes, startDeploySweeper, startOperationsSweeper, subscribeAutoDeploy),
 	)
 }
 
@@ -87,6 +90,7 @@ func deployUsecaseInjections() fx.Option {
 		func(b *eventbus.Bus) agents.Publisher { return b },
 		func(u deployments.DeploymentsUsecase) deploymentsHandler.Deployments { return u },
 		func(u agents.AgentsUsecase) agentapi.Agents { return u },
+		func(u runtime.RuntimeUsecase) agentapi.Operations { return u },
 	)
 }
 
@@ -104,12 +108,28 @@ func deployRuntimeInjections() fx.Option {
 	)
 }
 
+func runtimeOperationInjections() fx.Option {
+	return fx.Provide(
+		func(r mysql.OperationRepository) runtime.Operations { return r },
+		func(r mysql.DeploymentRepository) runtime.Deployments { return r },
+		func(s deployConfig.Source) runtime.Specs { return s },
+		func(p authz.Policy) runtime.Authorizer { return p },
+		func(b *eventbus.Bus) runtime.Publisher { return b },
+		func(n deployAuthor.Names) runtime.Authors { return n },
+		func(u users.UsersUsecase) deployAuthor.Users { return u },
+	)
+}
+
 func subscribeAutoDeploy(b *eventbus.Bus, u autodeploy.AutoDeployUsecase) {
 	b.Subscribe(u)
 }
 
 func startDeploySweeper(lc fx.Lifecycle, u agents.AgentsUsecase) {
 	sweeper.Start(lc, "deploy", u)
+}
+
+func startOperationsSweeper(lc fx.Lifecycle, u runtime.RuntimeUsecase) {
+	sweeper.Start(lc, "operations", u)
 }
 
 func shipmentInjections() fx.Option {

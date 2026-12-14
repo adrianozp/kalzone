@@ -57,6 +57,8 @@ var phrasings = map[string]phrasing{
 	"cron.paused":            {"paused cron", nil, nil},
 	"cron.resumed":           {"resumed cron", nil, nil},
 	"cron.run_requested":     {"asked to run cron", nil, nil},
+	"incident.created":       {"opened incident", nil, nil},
+	"incident.finished":      {"closed incident", nil, nil},
 	"request.created":        {"asked for approval on", requestLink, requestDetail},
 	"request.approved":       {"approved a request on", requestLink, requestDetail},
 	"request.rejected":       {"rejected a request on", requestLink, requestDetail},

@@ -122,7 +122,7 @@
             </div>
             <div class="form-row" style="margin-top:12px">
               <div class="field"><label>Memory (MB)</label><input name="memory_mb" type="number" min="32" max="4096" value="{{$d.Revision.Spec.MemoryMB}}" required></div>
-              <div class="field"><label>CPU (millicores)</label><input name="cpu_millis" type="number" min="50" max="4000" step="50" value="{{$d.Revision.Spec.CPUMillis}}" required></div>
+              <div class="field"><label>CPU (millicores)</label><input name="cpu_millis" type="number" min="0" max="4000" step="50" value="{{$d.Revision.Spec.CPUMillis}}" required></div>
               <div class="field"><label>Public host</label><input name="host" type="text" class="mono" value="{{$d.Revision.Spec.Host}}" placeholder="api.kalz.one"></div>
             </div>
             <div class="field"><label>Aliases <span class="muted">(more public hosts, comma-separated)</span></label><input name="aliases" type="text" class="mono" value="{{join $d.Revision.Spec.Aliases ", "}}" placeholder="www.kalz.one"></div>

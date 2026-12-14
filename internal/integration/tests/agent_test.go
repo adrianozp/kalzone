@@ -6,7 +6,10 @@ import (
 	"io"
 	"net/http"
 	"testing"
+	"time"
 
+	"github.com/klzn-labs/kalzone/app/deploy/entities"
+	"github.com/klzn-labs/kalzone/app/deploy/repositories/mysql"
 	"github.com/klzn-labs/kalzone/internal/agent"
 	"github.com/klzn-labs/kalzone/internal/integration"
 	"github.com/klzn-labs/kalzone/pkg/agentapi"
@@ -73,4 +76,33 @@ func Test_TheAgentDeploysAndThenHealsDrift(t *testing.T) {
 	require.Equal(t, "reconcile", history.Deployments[0].Trigger)
 	require.Equal(t, "succeeded", history.Deployments[0].Status)
 	require.Equal(t, "succeeded", history.Deployments[1].Status)
+}
+
+func Test_TheAgentClaimsAndFinishesARestart(t *testing.T) {
+	s, p := setupPlaces(t)
+	liveOnDev(t, s, p)
+	var op, got operationView
+	p.bob.MustJSON(t, http.MethodPost, "/api/v1/runtime/places-api/dev/restart", nil, http.StatusAccepted, &op)
+	runtime := &recordingRuntime{}
+	a := realAgent(s, runtime)
+
+	require.True(t, a.WorkOnce(context.Background()))
+	require.False(t, a.WorkOnce(context.Background()))
+	p.bob.MustJSON(t, http.MethodGet, "/api/v1/operations/"+op.ID, nil, http.StatusOK, &got)
+
+	require.Len(t, runtime.ran, 1)
+	require.Equal(t, "places-api-dev", runtime.ran[0].Workload)
+	require.Equal(t, "succeeded", got.Status)
+}
+
+func Test_TheAgentAPIRefusesToFinishAnUnclaimedOperation(t *testing.T) {
+	s, _ := setupPlaces(t)
+	require.NoError(t, mysql.NewOperationRepository(s.DB()).CreateOperation(context.Background(), entities.Operation{
+		ID: "op-2", ServiceID: "s", Environment: "dev", Workload: "places-api-dev", Kind: entities.OperationRestart,
+		Status: entities.OperationPending, ActorID: "u", TokenID: "t", CreatedAt: time.Now().UTC(),
+	}))
+
+	resp := s.Agent(t, http.MethodPost, agentapi.OperationFinishPath("op-2"), agentapi.OperationFinish{})
+
+	require.Equal(t, http.StatusConflict, resp.Status, resp.Body)
 }

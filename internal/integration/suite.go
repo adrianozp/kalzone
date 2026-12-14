@@ -65,6 +65,8 @@ type Suite struct {
 	githubIDs   map[string]int64
 }
 
+func (s *Suite) DB() *gorm.DB { return s.db }
+
 type Option func(*config.Config)
 
 type Logs struct {
@@ -146,7 +148,7 @@ func testConfig(t *testing.T, s *Suite) config.Config {
 	cfg.Grafana = config.Grafana{URL: s.Grafana.URL + "/grafana", AdminUser: fakegrafana.AdminUser, AdminPassword: fakegrafana.AdminPassword, PrometheusUID: "prometheus", LokiUID: "loki", JWTKey: fakegrafana.SigningKey()}
 	cfg.Databases = testDatabases(t)
 	cfg.Metrics = config.Metrics{PushgatewayURL: s.Pushgateway.URL}
-	cfg.Telemetry = config.Telemetry{AllToken: TelemetryAll, LokiURL: s.Telemetry.URL + "/loki-root"}
+	cfg.Telemetry = config.Telemetry{AllToken: TelemetryAll, PrometheusURL: s.Telemetry.URL, LokiURL: s.Telemetry.URL + "/loki-root", TempoURL: s.Telemetry.URL + "/tempo-root"}
 	cfg.Health = config.Health{ResponseMS: 300, CPUPercent: 70, DBCPUPercent: 70}
 	return cfg
 }

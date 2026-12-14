@@ -236,3 +236,34 @@ func Test_McpListsDatabaseTools(t *testing.T) {
 	require.Contains(t, tools["adoptDatabase"].Description, "Platform admins only")
 	require.Contains(t, tools["adoptDatabase"].Description, "after the root step (adopt-schema.sh)")
 }
+
+func Test_ARemediateTokenSeesTheOperationToolsAndAReaderOnlyGetOperation(t *testing.T) {
+	s, p := setupPlaces(t)
+
+	healer := listTools(t, mcpSession(t, s, issue(t, p.bob, tokenBody("healer", "read", "remediate")).Token))
+	reader := listTools(t, mcpSession(t, s, issue(t, p.bob, tokenBody("reader", "read")).Token))
+
+	for _, name := range []string{"restartService", "resizeService", "getOperation"} {
+		require.Contains(t, healer, name)
+	}
+	require.Contains(t, reader, "getOperation")
+	require.NotContains(t, reader, "restartService")
+	require.NotContains(t, reader, "resizeService")
+}
+
+func Test_AnAgentRestartsAServiceAndWaitsForTheOperation(t *testing.T) {
+	s, p := setupPlaces(t)
+	liveOnDev(t, s, p)
+	session := mcpSession(t, s, issue(t, p.bob, tokenBody("healer", "read", "remediate")).Token)
+	var op operationView
+
+	started, failed := callTool(t, session, "restartService", map[string]any{"service": "places-api", "env": "dev"})
+	require.False(t, failed, started)
+	require.NoError(t, json.Unmarshal([]byte(started), &op))
+	done := workUntilIdle(s)
+	waited, failed := callTool(t, session, "wait", map[string]any{"kind": "operation", "id": op.ID, "seconds": 10})
+	<-done
+
+	require.False(t, failed, waited)
+	require.Contains(t, waited, `"status":"succeeded"`)
+}

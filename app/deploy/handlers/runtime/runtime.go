@@ -7,8 +7,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/klzn-labs/kalzone/app/deploy/entities"
+	"github.com/klzn-labs/kalzone/app/deploy/usecases/runtime"
 	"github.com/klzn-labs/kalzone/internal/apispec"
 	"github.com/klzn-labs/kalzone/internal/httpserver"
+	"github.com/klzn-labs/kalzone/internal/httpserver/wait"
 	"github.com/klzn-labs/kalzone/internal/requestctx"
 	"github.com/klzn-labs/kalzone/pkg/actor"
 	"github.com/klzn-labs/kalzone/pkg/scope"
@@ -16,6 +18,9 @@ import (
 
 type Runtime interface {
 	StatusFor(ctx context.Context, a actor.Actor, serviceSlug, environment string) (entities.RuntimeView, error)
+	Restart(ctx context.Context, a actor.Actor, serviceSlug, environment string) (entities.Operation, error)
+	Resize(ctx context.Context, a actor.Actor, serviceSlug, environment string, r runtime.ResizeRequest) (entities.Operation, error)
+	Operation(ctx context.Context, a actor.Actor, id string) (entities.Operation, error)
 }
 
 type runtimeParams struct {
@@ -50,10 +55,11 @@ type RuntimeDTO struct {
 
 type RuntimeHandler struct {
 	runtime Runtime
+	waiter  wait.Waiter
 }
 
-func NewRuntimeHandler(runtime Runtime) RuntimeHandler {
-	return RuntimeHandler{runtime: runtime}
+func NewRuntimeHandler(runtime Runtime, waiter wait.Waiter) RuntimeHandler {
+	return RuntimeHandler{runtime: runtime, waiter: waiter}
 }
 
 func RegisterRuntimeRoutes(api httpserver.API, h RuntimeHandler) {
@@ -62,6 +68,7 @@ func RegisterRuntimeRoutes(api httpserver.API, h RuntimeHandler) {
 		Summary: "Show the live container of a service in one environment: state, health, restarts, CPU and memory",
 		Scope:   scope.Read, Params: runtimeParams{}, Status: http.StatusOK, Response: RuntimeDTO{}, Handler: h.Get,
 	})
+	api.Handle(operationRoutes(h)...)
 }
 
 func (h RuntimeHandler) Get(c *gin.Context) {

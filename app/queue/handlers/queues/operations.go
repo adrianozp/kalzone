@@ -54,9 +54,9 @@ func queueOperations(h QueuesHandler) []apispec.Operation {
 func controlOperations(h QueuesHandler) []apispec.Operation {
 	return []apispec.Operation{
 		{ID: "pauseQueue", Method: http.MethodPost, Path: "/queues/:env/:name/pause", Summary: "Stop delivering a queue's messages",
-			Scope: scope.Services, Params: queueParams{}, Status: http.StatusOK, Response: QueueDTO{}, Handler: h.Pause},
+			Scope: scope.Services, Also: scope.Remediate, Params: queueParams{}, Status: http.StatusOK, Response: QueueDTO{}, Handler: h.Pause},
 		{ID: "resumeQueue", Method: http.MethodPost, Path: "/queues/:env/:name/resume", Summary: "Deliver a paused queue's messages again",
-			Scope: scope.Services, Params: queueParams{}, Status: http.StatusOK, Response: QueueDTO{}, Handler: h.Resume},
+			Scope: scope.Services, Also: scope.Remediate, Params: queueParams{}, Status: http.StatusOK, Response: QueueDTO{}, Handler: h.Resume},
 		{ID: "purgeDeadLetters", Method: http.MethodDelete, Path: "/queues/:env/:name/dead", Summary: "Drop every dead letter",
 			Scope: scope.Services, Params: queueParams{}, Status: http.StatusAccepted, Handler: h.PurgeDead},
 		{ID: "replayDeadLetters", Method: http.MethodPost, Path: "/queues/:env/:name/dead/replay-all", Summary: "Deliver every dead letter again",

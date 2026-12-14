@@ -38,13 +38,19 @@ type Agents interface {
 	ReportPlatform(ctx context.Context, agent string, at time.Time, c entities.PlatformComponent) error
 }
 
-type AgentAPIHandler struct {
-	token  []byte
-	agents Agents
+type Operations interface {
+	ClaimOperation(ctx context.Context, agent string) (entities.Operation, bool, error)
+	FinishOperation(ctx context.Context, agent, id, failure string) error
 }
 
-func NewAgentAPIHandler(cfg config.Config, agents Agents) AgentAPIHandler {
-	return AgentAPIHandler{token: []byte(cfg.Agent.Token), agents: agents}
+type AgentAPIHandler struct {
+	token      []byte
+	agents     Agents
+	operations Operations
+}
+
+func NewAgentAPIHandler(cfg config.Config, agents Agents, operations Operations) AgentAPIHandler {
+	return AgentAPIHandler{token: []byte(cfg.Agent.Token), agents: agents, operations: operations}
 }
 
 func (h AgentAPIHandler) authenticate(c *gin.Context) {
@@ -148,6 +154,8 @@ func toWire(w entities.Workload) agentapi.Workload {
 func RegisterAgentAPIRoutes(public httpserver.Public, h AgentAPIHandler) {
 	group := public.Group("/agent/v1", h.authenticate)
 	group.POST("/claim", h.Claim)
+	group.POST("/operations/claim", h.ClaimOperation)
+	group.POST("/operations/:id/finish", h.FinishOperation)
 	group.POST("/deployments/:id/events", h.Events)
 	group.POST("/deployments/:id/finish", h.Finish)
 	group.GET("/desired", h.Desired)

@@ -199,6 +199,6 @@ func changeOperations(h DeploymentsHandler) []apispec.Operation {
 		{ID: "applyConfig", Method: http.MethodPost, Path: "/deployments/config-applications", Summary: "Redeploy the live release with the current config",
 			Scope: scope.Deploy, Gated: true, Waits: true, Body: applyDTO{}, Status: http.StatusAccepted, Response: accepted, Handler: h.ApplyConfig},
 		{ID: "rollbackDeployment", Method: http.MethodPost, Path: "/deployments/:id/rollback", Summary: "Deploy an earlier succeeded deployment's release and config again",
-			Scope: scope.Deploy, Gated: true, Waits: true, Params: deploymentParams{}, Status: http.StatusAccepted, Response: accepted, Handler: h.Rollback},
+			Scope: scope.Deploy, Also: scope.Remediate, Gated: true, Waits: true, Params: deploymentParams{}, Status: http.StatusAccepted, Response: accepted, Handler: h.Rollback},
 	}
 }

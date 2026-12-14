@@ -27,6 +27,7 @@ func Options() fx.Option {
 		modules.Queue(),
 		modules.Database(),
 		modules.Cron(),
+		modules.Incident(),
 		modules.Resources(),
 		modules.Deploy(),
 		modules.Approvals(),

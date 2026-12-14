@@ -12,6 +12,8 @@ import (
 type ControlPlane interface {
 	Reporter
 	Claim(ctx context.Context) (agentapi.Workload, bool, error)
+	ClaimOperation(ctx context.Context) (agentapi.Operation, bool, error)
+	FinishOperation(ctx context.Context, id, failure string) error
 	Finish(ctx context.Context, deploymentID string, succeeded bool, message string, failure *agentapi.Failure) error
 	Desired(ctx context.Context) ([]agentapi.Desired, error)
 	Drift(ctx context.Context, d agentapi.Drift) error
@@ -52,6 +54,13 @@ func (a Agent) Run(ctx context.Context) {
 }
 
 func (a Agent) WorkOnce(ctx context.Context) bool {
+	if a.deployOnce(ctx) {
+		return true
+	}
+	return a.operateOnce(ctx)
+}
+
+func (a Agent) deployOnce(ctx context.Context) bool {
 	w, claimed, err := a.plane.Claim(ctx)
 	if err != nil {
 		log.Printf("claim: %v", err)

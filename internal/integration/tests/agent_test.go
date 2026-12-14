@@ -14,6 +14,7 @@ import (
 )
 
 type recordingRuntime struct {
+	ran      []agentapi.Operation
 	applied  []agentapi.Workload
 	observed agent.Observed
 }
@@ -21,6 +22,11 @@ type recordingRuntime struct {
 func (r *recordingRuntime) Apply(_ context.Context, w agentapi.Workload, out io.Writer) error {
 	r.applied = append(r.applied, w)
 	fmt.Fprintln(out, "deployctl: "+w.Name+" is live")
+	return nil
+}
+
+func (r *recordingRuntime) Run(_ context.Context, op agentapi.Operation) error {
+	r.ran = append(r.ran, op)
 	return nil
 }
 

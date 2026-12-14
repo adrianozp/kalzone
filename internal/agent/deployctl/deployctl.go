@@ -82,16 +82,21 @@ type state struct {
 	Image  string `json:"image"`
 }
 
-func (r Runtime) Observe(ctx context.Context, name string) (agent.Observed, error) {
+func (r Runtime) loadState(name string) (state, bool, error) {
 	raw, err := os.ReadFile(filepath.Join(r.Root, "state", name+".json"))
 	if errors.Is(err, os.ErrNotExist) {
-		return agent.Observed{}, nil
+		return state{}, false, nil
 	}
 	if err != nil {
-		return agent.Observed{}, err
+		return state{}, false, err
 	}
 	var live state
-	if err := json.Unmarshal(raw, &live); err != nil {
+	return live, true, json.Unmarshal(raw, &live)
+}
+
+func (r Runtime) Observe(ctx context.Context, name string) (agent.Observed, error) {
+	live, found, err := r.loadState(name)
+	if err != nil || !found {
 		return agent.Observed{}, err
 	}
 	c, err := r.Inspect(ctx, name+"-"+live.Colour)

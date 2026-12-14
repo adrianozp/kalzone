@@ -106,6 +106,21 @@ func Test_Apply_RoutesOverPlainHTTPWhenHTTPSIsOff(t *testing.T) {
 	require.NotContains(t, service, "tls")
 }
 
+func Test_ServiceDefinition_WritesCPUs(t *testing.T) {
+	runtime, _ := setup(t)
+	path := filepath.Join(runtime.Root, "stack", "deploy", "api-dev.yml")
+	limited := workload("api.dev.kalz.one", "")
+	limited.Spec.CPUMillis = 250
+
+	require.NoError(t, runtime.Apply(context.Background(), limited, &bytes.Buffer{}))
+	require.Contains(t, read(t, path), "cpus: \"0.25\"")
+	limited.Spec.CPUMillis = 1500
+	require.NoError(t, runtime.Apply(context.Background(), limited, &bytes.Buffer{}))
+	require.Contains(t, read(t, path), "cpus: \"1.5\"")
+	require.NoError(t, runtime.Apply(context.Background(), workload("api.dev.kalz.one", ""), &bytes.Buffer{}))
+	require.NotContains(t, read(t, path), "cpus")
+}
+
 func Test_Apply_AServiceWithoutHostIsAWorker(t *testing.T) {
 	runtime, _ := setup(t)
 

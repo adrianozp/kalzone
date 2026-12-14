@@ -34,6 +34,17 @@ func (c Client) Claim(ctx context.Context) (agentapi.Workload, bool, error) {
 	return w, status == http.StatusOK, err
 }
 
+func (c Client) ClaimOperation(ctx context.Context) (agentapi.Operation, bool, error) {
+	var op agentapi.Operation
+	status, err := c.call(ctx, http.MethodPost, agentapi.OperationsClaimPath, nil, &op)
+	return op, status == http.StatusOK, err
+}
+
+func (c Client) FinishOperation(ctx context.Context, id, failure string) error {
+	_, err := c.call(ctx, http.MethodPost, agentapi.OperationFinishPath(id), agentapi.OperationFinish{Error: failure}, nil)
+	return err
+}
+
 func (c Client) Events(ctx context.Context, deploymentID string, lines []string) error {
 	_, err := c.call(ctx, http.MethodPost, agentapi.EventsPath(deploymentID), agentapi.Events{Lines: lines}, nil)
 	return err

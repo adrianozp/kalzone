@@ -4,6 +4,7 @@ go 1.26.0
 
 require (
 	github.com/adrianozp/gaardrail v0.3.0
+	github.com/adrianozp/kalzone-sdk-go v0.3.0
 	github.com/creasty/defaults v1.11.0
 	github.com/getkin/kin-openapi v0.149.0
 	github.com/gin-gonic/gin v1.12.0
@@ -14,7 +15,6 @@ require (
 	github.com/google/jsonschema-go v0.4.3
 	github.com/google/uuid v1.6.0
 	github.com/joho/godotenv v1.5.1
-	github.com/klzn-labs/kalzone-sdk-go v0.2.0
 	github.com/modelcontextprotocol/go-sdk v1.6.1
 	github.com/nats-io/nats-server/v2 v2.10.29
 	github.com/nats-io/nats.go v1.48.0

@@ -16,6 +16,21 @@ func (u DeploymentsUsecase) Remove(ctx context.Context, a actor.Actor, serviceSl
 	return u.proceed(ctx, p, Proposal{Kind: approval.KindRemove})
 }
 
+func (u DeploymentsUsecase) TakeOut(ctx context.Context, a actor.Actor, serviceSlug, environment string) (entities.Deployment, error) {
+	p, err := u.authorize(ctx, a, serviceSlug, environment)
+	if err != nil {
+		return entities.Deployment{}, err
+	}
+	live, _, err := u.live(ctx, p.service, environment)
+	if err != nil {
+		return entities.Deployment{}, err
+	}
+	if live.Strategy == entities.StrategyRemove {
+		return entities.Deployment{}, errAlreadyOut
+	}
+	return u.Remove(ctx, a, serviceSlug, environment)
+}
+
 func (u DeploymentsUsecase) removalPlan(ctx context.Context, a actor.Actor, serviceSlug, environment string) (plan, error) {
 	p, err := u.authorizeAny(ctx, a, serviceSlug, environment)
 	if err != nil {
@@ -23,8 +38,15 @@ func (u DeploymentsUsecase) removalPlan(ctx context.Context, a actor.Actor, serv
 	}
 	live, _, err := u.store.LatestSucceeded(ctx, p.service.ID, environment)
 	p.release = entities.ReleaseRef{ID: live.ReleaseID, ServiceID: p.service.ID, Number: live.ReleaseNumber}
-	p.config, p.strategy, p.trigger = live.ConfigRevision, entities.StrategyRemove, entities.TriggerDecommission
+	p.config, p.strategy, p.trigger = live.ConfigRevision, entities.StrategyRemove, removalTrigger(p.service)
 	return p, err
+}
+
+func removalTrigger(service entities.ServiceRef) entities.Trigger {
+	if service.Decommissioning {
+		return entities.TriggerDecommission
+	}
+	return entities.TriggerManual
 }
 
 func (u DeploymentsUsecase) Teardown(ctx context.Context, serviceID string) (map[string]bool, error) {

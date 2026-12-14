@@ -15,6 +15,7 @@ var (
 	errConfigIsLive    = apperror.Invalid("the live deployment already runs the current config")
 	errSameEnvironment = apperror.Invalid("promote between two different environments")
 	errNotSucceeded    = apperror.Invalid("only a deployment that succeeded can be rolled back to")
+	errAlreadyOut      = apperror.Conflict("the service is already out of this environment, deploy a release to bring it back")
 )
 
 type Request struct {

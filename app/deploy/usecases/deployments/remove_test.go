@@ -142,3 +142,62 @@ func Test_ForgetRuntimeDropsTheServicesRows(t *testing.T) {
 
 	require.Empty(t, g.store.Runtimes)
 }
+
+func apiLive(store *fakestore.Store, id, env string) entities.Deployment {
+	d, _ := store.Create(ctx, entities.Deployment{
+		ID: id, ServiceID: fakestore.API.ID, Environment: env, ReleaseID: "r3", ReleaseNumber: 3, ImageRef: "img@sha256:3",
+		ConfigRevision: 4, Strategy: entities.StrategyBlueGreen, Trigger: entities.TriggerManual, Status: entities.StatusPending,
+		CreatedAt: time.Now(),
+	})
+	succeed(store, d)
+	return store.ByID[id]
+}
+
+func Test_TakeOut_RemovesTheLiveWorkloadAndKeepsTheService(t *testing.T) {
+	g := newGated()
+	apiLive(g.store, "d1", "dev")
+
+	d, err := g.as(authz.Open).TakeOut(ctx, ana, "api", "dev")
+
+	require.NoError(t, err)
+	require.Equal(t, entities.StrategyRemove, d.Strategy)
+	require.Equal(t, entities.TriggerManual, d.Trigger)
+	require.Equal(t, 4, d.ConfigRevision)
+}
+
+func Test_TakeOut_NeedsSomethingRunning(t *testing.T) {
+	g := newGated()
+	removal := apiLive(g.store, "d1", "dev")
+	removal.ID, removal.Strategy = "d2", entities.StrategyRemove
+	g.store.ByID["d2"] = removal
+
+	_, never := g.as(authz.Open).TakeOut(ctx, ana, "api", "prod")
+	_, again := g.as(authz.Open).TakeOut(ctx, ana, "api", "dev")
+
+	require.ErrorIs(t, never, apperror.Invalid(""))
+	require.ErrorIs(t, again, apperror.Conflict(""))
+}
+
+func Test_TakeOut_OnAGatedEnvironmentIsApprovedAsAManualRemoval(t *testing.T) {
+	g := newGated()
+	apiLive(g.store, "p1", "prod")
+	_, err := g.as(authz.NeedsApproval).TakeOut(ctx, ana, "api", "prod")
+
+	d, approveErr := g.as(authz.Approved).ApplyApproved(ctx, approvedAna, g.proposal(t))
+
+	var pending *approval.Pending
+	require.ErrorAs(t, err, &pending)
+	require.Equal(t, "remove api from prod", g.requests.changes[0].Summary)
+	require.NoError(t, approveErr)
+	require.Equal(t, entities.StrategyRemove, d.Strategy)
+	require.Equal(t, entities.TriggerManual, d.Trigger)
+}
+
+func Test_TakeOut_LeavesADecommissioningServiceToItsDeletion(t *testing.T) {
+	g := newGated()
+	retiredLive(g.store, "d1", "dev", 7)
+
+	_, err := g.as(authz.Open).TakeOut(ctx, ana, "retired", "dev")
+
+	require.ErrorIs(t, err, apperror.Conflict(""))
+}

@@ -21,6 +21,8 @@ github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERo
 github.com/Microsoft/go-winio v0.6.2/go.mod h1:yd8OoFMLzJbo9gZq8j5qaps8bJ9aShtEA8Ipt1oGCvU=
 github.com/adrianozp/gaardrail v0.3.0 h1:Q1Hb4MODhzVP0Zp+FW8Dj2FWTjAUBlNP5OYGvPiZbA0=
 github.com/adrianozp/gaardrail v0.3.0/go.mod h1:4LVfY+nx+qaFpXKXKYxRj/tcXyEmy+OL1GhkzFmUXfY=
+github.com/adrianozp/kalzone-sdk-go v0.3.0 h1:OYYKNUuK/LaIH9ipBIbIjeWIDMArebhYkpi/aW7ksoE=
+github.com/adrianozp/kalzone-sdk-go v0.3.0/go.mod h1:LCfJJirCDUnNgnlutZsxjBL6OSg+H7RJx6HgUuy44/g=
 github.com/alecthomas/units v0.0.0-20240927000941-0f3dac36c52b h1:mimo19zliBX/vSQ6PWWSL9lK8qwHozUj03+zLoEB8O0=
 github.com/alecthomas/units v0.0.0-20240927000941-0f3dac36c52b/go.mod h1:fvzegU4vN3H1qMT+8wDmzjAcDONcgo2/SZ/TyfdUOFs=
 github.com/aws/aws-sdk-go-v2 v1.46.0 h1:1kt7m/EKcEHt5mlyyxx9cSlMddRPIKbjb6DIQsu4HPk=
@@ -172,8 +174,6 @@ github.com/klauspost/compress v1.20.0 h1:a3C1ke2ohxFymNlb2HWAHjDeKCI90scRskErZkR
 github.com/klauspost/compress v1.20.0/go.mod h1:LUdAzn7YLVvxLpc7y3V1m40wESHTgc1422pwwBSKYuI=
 github.com/klauspost/cpuid/v2 v2.3.0 h1:S4CRMLnYUhGeDFDqkGriYKdfoFlDnMtqTiI/sFzhA9Y=
 github.com/klauspost/cpuid/v2 v2.3.0/go.mod h1:hqwkgyIinND0mEev00jJYCxPNVRVXFQeu1XKlok6oO0=
-github.com/klzn-labs/kalzone-sdk-go v0.2.0 h1:zuhEy0DwVx2YgPp6dEBGcTZx4jNa/esXgX/oqhMpVM0=
-github.com/klzn-labs/kalzone-sdk-go v0.2.0/go.mod h1:oSSB0F7ygoSTlHUOBNLMqOhTHugQx9iIP1QWLF2/RuY=
 github.com/kr/pretty v0.3.1 h1:flRD4NNwYAUpkphVc1HcthR4KEIFJ65n8Mw5qdRn3LE=
 github.com/kr/pretty v0.3.1/go.mod h1:hoEshYVHaxMs3cyo3Yncou5ZscifuDolrwPKZanG3xk=
 github.com/kr/text v0.2.0 h1:5Nx0Ya0ZqY2ygV366QzturHI13Jq95ApcVaJBhpS+AY=

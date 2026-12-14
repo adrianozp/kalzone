@@ -7,11 +7,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/authz"
-	"github.com/klzn-labs/kalzone/app/database/entities"
-	"github.com/klzn-labs/kalzone/app/database/usecases/databases"
-	"github.com/klzn-labs/kalzone/app/web"
-	"github.com/klzn-labs/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/app/authz"
+	"github.com/adrianozp/kalzone/app/database/entities"
+	"github.com/adrianozp/kalzone/app/database/usecases/databases"
+	"github.com/adrianozp/kalzone/app/web"
+	"github.com/adrianozp/kalzone/pkg/actor"
 )
 
 type Row struct {

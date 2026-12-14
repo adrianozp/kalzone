@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/queued/governor"
-	"github.com/klzn-labs/kalzone/internal/queued/model"
+	"github.com/adrianozp/kalzone/internal/queued/governor"
+	"github.com/adrianozp/kalzone/internal/queued/model"
 	"github.com/prometheus/client_golang/prometheus"
 )
 

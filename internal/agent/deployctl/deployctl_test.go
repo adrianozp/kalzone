@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/agent"
-	"github.com/klzn-labs/kalzone/internal/agent/deployctl"
-	"github.com/klzn-labs/kalzone/pkg/agentapi"
+	"github.com/adrianozp/kalzone/internal/agent"
+	"github.com/adrianozp/kalzone/internal/agent/deployctl"
+	"github.com/adrianozp/kalzone/pkg/agentapi"
 	"github.com/stretchr/testify/require"
 )
 

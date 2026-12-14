@@ -3,10 +3,10 @@ package crons
 import (
 	"context"
 
-	"github.com/klzn-labs/kalzone/app/authz"
-	"github.com/klzn-labs/kalzone/app/cron/entities"
-	"github.com/klzn-labs/kalzone/pkg/actor"
-	"github.com/klzn-labs/kalzone/pkg/approval"
+	"github.com/adrianozp/kalzone/app/authz"
+	"github.com/adrianozp/kalzone/app/cron/entities"
+	"github.com/adrianozp/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/approval"
 )
 
 func (u CronsUsecase) Delete(ctx context.Context, a actor.Actor, environment, name string) error {

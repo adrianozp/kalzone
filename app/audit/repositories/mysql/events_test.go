@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/audit/entities"
-	"github.com/klzn-labs/kalzone/app/audit/repositories/mysql"
-	"github.com/klzn-labs/kalzone/internal/testdb"
-	"github.com/klzn-labs/kalzone/pkg/page"
+	"github.com/adrianozp/kalzone/app/audit/entities"
+	"github.com/adrianozp/kalzone/app/audit/repositories/mysql"
+	"github.com/adrianozp/kalzone/internal/testdb"
+	"github.com/adrianozp/kalzone/pkg/page"
 	"github.com/stretchr/testify/require"
 )
 

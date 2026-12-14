@@ -3,7 +3,7 @@ package catalog
 import (
 	"context"
 
-	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
+	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
 )
 
 type EnvironmentLister interface {

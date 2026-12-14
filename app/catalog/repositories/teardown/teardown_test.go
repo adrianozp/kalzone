@@ -4,11 +4,11 @@ import (
 	"context"
 	"testing"
 
-	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
-	"github.com/klzn-labs/kalzone/app/catalog/repositories/teardown"
-	deploy "github.com/klzn-labs/kalzone/app/deploy/entities"
-	"github.com/klzn-labs/kalzone/pkg/actor"
-	"github.com/klzn-labs/kalzone/pkg/approval"
+	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
+	"github.com/adrianozp/kalzone/app/catalog/repositories/teardown"
+	deploy "github.com/adrianozp/kalzone/app/deploy/entities"
+	"github.com/adrianozp/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/approval"
 	"github.com/stretchr/testify/require"
 )
 

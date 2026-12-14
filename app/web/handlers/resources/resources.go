@@ -4,15 +4,15 @@ import (
 	"context"
 	"net/http"
 
+	resources "github.com/adrianozp/kalzone/app/resources/entities"
+	"github.com/adrianozp/kalzone/app/web"
+	"github.com/adrianozp/kalzone/app/web/handlers/crons"
+	"github.com/adrianozp/kalzone/app/web/handlers/databases"
+	"github.com/adrianozp/kalzone/app/web/handlers/queues"
+	"github.com/adrianozp/kalzone/internal/httpserver"
+	"github.com/adrianozp/kalzone/internal/requestctx"
+	"github.com/adrianozp/kalzone/pkg/actor"
 	"github.com/gin-gonic/gin"
-	resources "github.com/klzn-labs/kalzone/app/resources/entities"
-	"github.com/klzn-labs/kalzone/app/web"
-	"github.com/klzn-labs/kalzone/app/web/handlers/crons"
-	"github.com/klzn-labs/kalzone/app/web/handlers/databases"
-	"github.com/klzn-labs/kalzone/app/web/handlers/queues"
-	"github.com/klzn-labs/kalzone/internal/httpserver"
-	"github.com/klzn-labs/kalzone/internal/requestctx"
-	"github.com/klzn-labs/kalzone/pkg/actor"
 )
 
 type DatabaseSection interface {

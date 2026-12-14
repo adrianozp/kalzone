@@ -3,9 +3,9 @@ package access
 import (
 	"context"
 
-	access "github.com/klzn-labs/kalzone/app/access/entities"
-	"github.com/klzn-labs/kalzone/app/authz"
-	"github.com/klzn-labs/kalzone/pkg/clock"
+	access "github.com/adrianozp/kalzone/app/access/entities"
+	"github.com/adrianozp/kalzone/app/authz"
+	"github.com/adrianozp/kalzone/pkg/clock"
 )
 
 type RolePutter interface {

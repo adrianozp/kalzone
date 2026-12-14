@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/klzn-labs/kalzone/internal/agent"
+	"github.com/adrianozp/kalzone/internal/agent"
 	"github.com/stretchr/testify/require"
 )
 

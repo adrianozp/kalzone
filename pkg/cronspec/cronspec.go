@@ -4,7 +4,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/klzn-labs/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/pkg/apperror"
 	"github.com/robfig/cron/v3"
 )
 

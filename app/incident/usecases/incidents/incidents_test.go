@@ -5,12 +5,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/klzn-labs/kalzone/app/authz"
-	"github.com/klzn-labs/kalzone/app/incident/entities"
-	"github.com/klzn-labs/kalzone/app/incident/usecases/incidents"
-	"github.com/klzn-labs/kalzone/pkg/actor"
-	"github.com/klzn-labs/kalzone/pkg/apperror"
-	"github.com/klzn-labs/kalzone/pkg/events"
+	"github.com/adrianozp/kalzone/app/authz"
+	"github.com/adrianozp/kalzone/app/incident/entities"
+	"github.com/adrianozp/kalzone/app/incident/usecases/incidents"
+	"github.com/adrianozp/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/pkg/events"
 	"github.com/stretchr/testify/require"
 )
 

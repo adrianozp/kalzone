@@ -3,8 +3,8 @@ package release
 import (
 	"context"
 
-	"github.com/klzn-labs/kalzone/app/deploy/entities"
-	release "github.com/klzn-labs/kalzone/app/release/entities"
+	"github.com/adrianozp/kalzone/app/deploy/entities"
+	release "github.com/adrianozp/kalzone/app/release/entities"
 )
 
 type ReleaseFinder interface {

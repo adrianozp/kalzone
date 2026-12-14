@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/klzn-labs/kalzone/pkg/config"
-	"github.com/klzn-labs/kalzone/pkg/events"
+	"github.com/adrianozp/kalzone/pkg/config"
+	"github.com/adrianozp/kalzone/pkg/events"
 )
 
 const announcedEnvironment = "prod"

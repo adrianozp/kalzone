@@ -1,16 +1,16 @@
 package options
 
 import (
-	"github.com/klzn-labs/kalzone/cmd/controlplane/modules"
-	"github.com/klzn-labs/kalzone/internal/apispec"
-	"github.com/klzn-labs/kalzone/internal/db"
-	"github.com/klzn-labs/kalzone/internal/eventbus"
-	"github.com/klzn-labs/kalzone/internal/httpserver"
-	"github.com/klzn-labs/kalzone/internal/httpserver/wait"
-	"github.com/klzn-labs/kalzone/internal/mcpserver"
-	"github.com/klzn-labs/kalzone/internal/migrator"
-	"github.com/klzn-labs/kalzone/internal/secretbox"
-	"github.com/klzn-labs/kalzone/pkg/config"
+	"github.com/adrianozp/kalzone/cmd/controlplane/modules"
+	"github.com/adrianozp/kalzone/internal/apispec"
+	"github.com/adrianozp/kalzone/internal/db"
+	"github.com/adrianozp/kalzone/internal/eventbus"
+	"github.com/adrianozp/kalzone/internal/httpserver"
+	"github.com/adrianozp/kalzone/internal/httpserver/wait"
+	"github.com/adrianozp/kalzone/internal/mcpserver"
+	"github.com/adrianozp/kalzone/internal/migrator"
+	"github.com/adrianozp/kalzone/internal/secretbox"
+	"github.com/adrianozp/kalzone/pkg/config"
 	"go.uber.org/fx"
 )
 

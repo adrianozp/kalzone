@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/klzn-labs/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/pkg/apperror"
 	"golang.org/x/crypto/argon2"
 )
 

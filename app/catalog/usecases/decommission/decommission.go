@@ -6,9 +6,9 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/klzn-labs/kalzone/app/catalog/entities"
-	"github.com/klzn-labs/kalzone/pkg/actor"
-	"github.com/klzn-labs/kalzone/pkg/events"
+	"github.com/adrianozp/kalzone/app/catalog/entities"
+	"github.com/adrianozp/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/events"
 )
 
 var Actor = actor.Actor{Login: "decommission"}

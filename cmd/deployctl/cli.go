@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/adrianozp/kalzone/internal/deployctl/deploy"
+	"github.com/adrianozp/kalzone/internal/deployctl/service"
 	"github.com/joho/godotenv"
-	"github.com/klzn-labs/kalzone/internal/deployctl/deploy"
-	"github.com/klzn-labs/kalzone/internal/deployctl/service"
 )
 
 const currentImage = "current"

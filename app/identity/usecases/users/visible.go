@@ -4,9 +4,9 @@ import (
 	"context"
 	"slices"
 
-	"github.com/klzn-labs/kalzone/app/identity/entities"
-	"github.com/klzn-labs/kalzone/pkg/actor"
-	"github.com/klzn-labs/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/app/identity/entities"
+	"github.com/adrianozp/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/apperror"
 )
 
 var errNotVisible = apperror.NotFound("user not found").WithHint("you see people who have a role on one of your services")

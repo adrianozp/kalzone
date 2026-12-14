@@ -3,11 +3,11 @@ package users
 import (
 	"context"
 
-	"github.com/klzn-labs/kalzone/app/authz"
-	"github.com/klzn-labs/kalzone/app/identity/entities"
-	"github.com/klzn-labs/kalzone/pkg/actor"
-	"github.com/klzn-labs/kalzone/pkg/apperror"
-	"github.com/klzn-labs/kalzone/pkg/events"
+	"github.com/adrianozp/kalzone/app/authz"
+	"github.com/adrianozp/kalzone/app/identity/entities"
+	"github.com/adrianozp/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/pkg/events"
 )
 
 var errRemovedPerson = apperror.Conflict("this person was removed")

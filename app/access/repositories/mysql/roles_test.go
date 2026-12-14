@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/access/entities"
-	"github.com/klzn-labs/kalzone/app/access/repositories/mysql"
-	"github.com/klzn-labs/kalzone/app/authz"
-	"github.com/klzn-labs/kalzone/internal/testdb"
+	"github.com/adrianozp/kalzone/app/access/entities"
+	"github.com/adrianozp/kalzone/app/access/repositories/mysql"
+	"github.com/adrianozp/kalzone/app/authz"
+	"github.com/adrianozp/kalzone/internal/testdb"
 	"github.com/stretchr/testify/require"
 )
 

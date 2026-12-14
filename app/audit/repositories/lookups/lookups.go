@@ -3,9 +3,9 @@ package lookups
 import (
 	"context"
 
-	"github.com/klzn-labs/kalzone/app/audit/entities"
-	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
-	identity "github.com/klzn-labs/kalzone/app/identity/entities"
+	"github.com/adrianozp/kalzone/app/audit/entities"
+	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
+	identity "github.com/adrianozp/kalzone/app/identity/entities"
 )
 
 type ServiceFinder interface {

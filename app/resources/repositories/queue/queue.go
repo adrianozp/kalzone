@@ -3,9 +3,9 @@ package queue
 import (
 	"context"
 
-	queueEntities "github.com/klzn-labs/kalzone/app/queue/entities"
-	"github.com/klzn-labs/kalzone/app/resources/entities"
-	"github.com/klzn-labs/kalzone/pkg/actor"
+	queueEntities "github.com/adrianozp/kalzone/app/queue/entities"
+	"github.com/adrianozp/kalzone/app/resources/entities"
+	"github.com/adrianozp/kalzone/pkg/actor"
 )
 
 type Queues interface {

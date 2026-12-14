@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/klzn-labs/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/pkg/apperror"
 )
 
 var namePattern = regexp.MustCompile(`^[a-z][a-z0-9-]{1,62}$`)

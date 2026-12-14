@@ -3,9 +3,9 @@ package mysql_test
 import (
 	"testing"
 
-	"github.com/klzn-labs/kalzone/app/queue/entities"
-	"github.com/klzn-labs/kalzone/app/queue/repositories/mysql"
-	"github.com/klzn-labs/kalzone/internal/testdb"
+	"github.com/adrianozp/kalzone/app/queue/entities"
+	"github.com/adrianozp/kalzone/app/queue/repositories/mysql"
+	"github.com/adrianozp/kalzone/internal/testdb"
 	"github.com/stretchr/testify/require"
 )
 

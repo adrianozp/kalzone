@@ -3,7 +3,7 @@ package entities_test
 import (
 	"testing"
 
-	"github.com/klzn-labs/kalzone/app/envconfig/entities"
+	"github.com/adrianozp/kalzone/app/envconfig/entities"
 	"github.com/stretchr/testify/require"
 )
 

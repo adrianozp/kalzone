@@ -8,7 +8,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/klzn-labs/kalzone/internal/deployctl/service"
+	"github.com/adrianozp/kalzone/internal/deployctl/service"
 	"github.com/stretchr/testify/require"
 )
 

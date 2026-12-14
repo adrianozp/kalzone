@@ -3,8 +3,8 @@ package github
 import (
 	"context"
 
-	"github.com/klzn-labs/kalzone/app/onboarding/entities"
-	"github.com/klzn-labs/kalzone/app/release/repositories/githubapp"
+	"github.com/adrianozp/kalzone/app/onboarding/entities"
+	"github.com/adrianozp/kalzone/app/release/repositories/githubapp"
 )
 
 type App interface {

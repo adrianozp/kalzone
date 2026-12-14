@@ -3,8 +3,8 @@ package mysql
 import (
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/access/entities"
-	"github.com/klzn-labs/kalzone/app/authz"
+	"github.com/adrianozp/kalzone/app/access/entities"
+	"github.com/adrianozp/kalzone/app/authz"
 )
 
 type serviceRole struct {

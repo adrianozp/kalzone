@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/authz"
-	"github.com/klzn-labs/kalzone/internal/integration"
-	"github.com/klzn-labs/kalzone/pkg/scope"
+	"github.com/adrianozp/kalzone/app/authz"
+	"github.com/adrianozp/kalzone/internal/integration"
+	"github.com/adrianozp/kalzone/pkg/scope"
 	"github.com/stretchr/testify/require"
 )
 

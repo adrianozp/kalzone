@@ -1,19 +1,19 @@
 package modules
 
 import (
-	"github.com/klzn-labs/kalzone/app/authz"
-	"github.com/klzn-labs/kalzone/app/catalog/usecases/environments"
-	"github.com/klzn-labs/kalzone/app/catalog/usecases/services"
-	cronsHandler "github.com/klzn-labs/kalzone/app/cron/handlers/crons"
-	"github.com/klzn-labs/kalzone/app/cron/handlers/queuedfeed"
-	cronCatalog "github.com/klzn-labs/kalzone/app/cron/repositories/catalog"
-	cronMysql "github.com/klzn-labs/kalzone/app/cron/repositories/mysql"
-	"github.com/klzn-labs/kalzone/app/cron/repositories/signing"
-	"github.com/klzn-labs/kalzone/app/cron/usecases/crons"
-	"github.com/klzn-labs/kalzone/app/cron/usecases/executor"
-	queueConfig "github.com/klzn-labs/kalzone/app/queue/repositories/envconfig"
-	"github.com/klzn-labs/kalzone/app/queue/usecases/credentials"
-	"github.com/klzn-labs/kalzone/internal/eventbus"
+	"github.com/adrianozp/kalzone/app/authz"
+	"github.com/adrianozp/kalzone/app/catalog/usecases/environments"
+	"github.com/adrianozp/kalzone/app/catalog/usecases/services"
+	cronsHandler "github.com/adrianozp/kalzone/app/cron/handlers/crons"
+	"github.com/adrianozp/kalzone/app/cron/handlers/queuedfeed"
+	cronCatalog "github.com/adrianozp/kalzone/app/cron/repositories/catalog"
+	cronMysql "github.com/adrianozp/kalzone/app/cron/repositories/mysql"
+	"github.com/adrianozp/kalzone/app/cron/repositories/signing"
+	"github.com/adrianozp/kalzone/app/cron/usecases/crons"
+	"github.com/adrianozp/kalzone/app/cron/usecases/executor"
+	queueConfig "github.com/adrianozp/kalzone/app/queue/repositories/envconfig"
+	"github.com/adrianozp/kalzone/app/queue/usecases/credentials"
+	"github.com/adrianozp/kalzone/internal/eventbus"
 	"go.uber.org/fx"
 )
 

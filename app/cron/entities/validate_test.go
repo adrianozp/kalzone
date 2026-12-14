@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/cron/entities"
-	"github.com/klzn-labs/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/app/cron/entities"
+	"github.com/adrianozp/kalzone/pkg/apperror"
 	"github.com/stretchr/testify/require"
 )
 

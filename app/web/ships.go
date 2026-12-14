@@ -1,6 +1,6 @@
 package web
 
-import "github.com/klzn-labs/kalzone/pkg/approval"
+import "github.com/adrianozp/kalzone/pkg/approval"
 
 type ShipLine struct {
 	Title      string

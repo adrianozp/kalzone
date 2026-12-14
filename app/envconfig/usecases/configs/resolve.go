@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/klzn-labs/kalzone/app/envconfig/entities"
+	"github.com/adrianozp/kalzone/app/envconfig/entities"
 )
 
 func (u ConfigUsecase) CurrentNumber(ctx context.Context, serviceSlug, environment string) (int, error) {

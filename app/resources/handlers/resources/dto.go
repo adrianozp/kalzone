@@ -3,7 +3,7 @@ package resources
 import (
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/resources/entities"
+	"github.com/adrianozp/kalzone/app/resources/entities"
 )
 
 type ResourceDTO struct {

@@ -5,10 +5,10 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/klzn-labs/kalzone/app/deploy/entities"
-	"github.com/klzn-labs/kalzone/app/deploy/usecases/deployments"
-	"github.com/klzn-labs/kalzone/pkg/actor"
-	"github.com/klzn-labs/kalzone/pkg/approval"
+	"github.com/adrianozp/kalzone/app/deploy/entities"
+	"github.com/adrianozp/kalzone/app/deploy/usecases/deployments"
+	"github.com/adrianozp/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/approval"
 )
 
 type Deployments interface {

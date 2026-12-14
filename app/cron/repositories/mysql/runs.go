@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/cron/entities"
+	"github.com/adrianozp/kalzone/app/cron/entities"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

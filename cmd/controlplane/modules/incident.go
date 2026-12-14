@@ -1,14 +1,14 @@
 package modules
 
 import (
-	"github.com/klzn-labs/kalzone/app/authz"
-	"github.com/klzn-labs/kalzone/app/catalog/usecases/environments"
-	"github.com/klzn-labs/kalzone/app/catalog/usecases/services"
-	incidentsHandler "github.com/klzn-labs/kalzone/app/incident/handlers/incidents"
-	incidentCatalog "github.com/klzn-labs/kalzone/app/incident/repositories/catalog"
-	incidentMysql "github.com/klzn-labs/kalzone/app/incident/repositories/mysql"
-	"github.com/klzn-labs/kalzone/app/incident/usecases/incidents"
-	"github.com/klzn-labs/kalzone/internal/eventbus"
+	"github.com/adrianozp/kalzone/app/authz"
+	"github.com/adrianozp/kalzone/app/catalog/usecases/environments"
+	"github.com/adrianozp/kalzone/app/catalog/usecases/services"
+	incidentsHandler "github.com/adrianozp/kalzone/app/incident/handlers/incidents"
+	incidentCatalog "github.com/adrianozp/kalzone/app/incident/repositories/catalog"
+	incidentMysql "github.com/adrianozp/kalzone/app/incident/repositories/mysql"
+	"github.com/adrianozp/kalzone/app/incident/usecases/incidents"
+	"github.com/adrianozp/kalzone/internal/eventbus"
 	"go.uber.org/fx"
 )
 

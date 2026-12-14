@@ -3,7 +3,7 @@ package web
 import (
 	"testing"
 
-	"github.com/klzn-labs/kalzone/pkg/approval"
+	"github.com/adrianozp/kalzone/pkg/approval"
 	"github.com/stretchr/testify/require"
 )
 

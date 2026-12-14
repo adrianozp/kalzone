@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/klzn-labs/kalzone/internal/integration"
+	"github.com/adrianozp/kalzone/internal/integration"
 	"github.com/stretchr/testify/require"
 )
 

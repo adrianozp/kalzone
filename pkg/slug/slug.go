@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/klzn-labs/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/pkg/apperror"
 )
 
 var pattern = regexp.MustCompile(`^[a-z][a-z0-9-]{1,38}[a-z0-9]$`)

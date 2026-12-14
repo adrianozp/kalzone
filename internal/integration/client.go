@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/klzn-labs/kalzone/internal/fakegithub"
+	"github.com/adrianozp/kalzone/internal/fakegithub"
 	"github.com/stretchr/testify/require"
 )
 

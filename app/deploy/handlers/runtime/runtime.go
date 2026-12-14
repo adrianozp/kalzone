@@ -5,15 +5,15 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/adrianozp/kalzone/app/deploy/entities"
+	"github.com/adrianozp/kalzone/app/deploy/usecases/runtime"
+	"github.com/adrianozp/kalzone/internal/apispec"
+	"github.com/adrianozp/kalzone/internal/httpserver"
+	"github.com/adrianozp/kalzone/internal/httpserver/wait"
+	"github.com/adrianozp/kalzone/internal/requestctx"
+	"github.com/adrianozp/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/scope"
 	"github.com/gin-gonic/gin"
-	"github.com/klzn-labs/kalzone/app/deploy/entities"
-	"github.com/klzn-labs/kalzone/app/deploy/usecases/runtime"
-	"github.com/klzn-labs/kalzone/internal/apispec"
-	"github.com/klzn-labs/kalzone/internal/httpserver"
-	"github.com/klzn-labs/kalzone/internal/httpserver/wait"
-	"github.com/klzn-labs/kalzone/internal/requestctx"
-	"github.com/klzn-labs/kalzone/pkg/actor"
-	"github.com/klzn-labs/kalzone/pkg/scope"
 )
 
 type Runtime interface {

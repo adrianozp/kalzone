@@ -4,11 +4,11 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/adrianozp/kalzone/app/catalog/entities"
+	"github.com/adrianozp/kalzone/internal/apispec"
+	"github.com/adrianozp/kalzone/internal/httpserver"
+	"github.com/adrianozp/kalzone/pkg/scope"
 	"github.com/gin-gonic/gin"
-	"github.com/klzn-labs/kalzone/app/catalog/entities"
-	"github.com/klzn-labs/kalzone/internal/apispec"
-	"github.com/klzn-labs/kalzone/internal/httpserver"
-	"github.com/klzn-labs/kalzone/pkg/scope"
 )
 
 type Environments interface {

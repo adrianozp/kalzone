@@ -3,7 +3,7 @@ package cron
 import (
 	"sync"
 
-	"github.com/klzn-labs/kalzone/pkg/queuedapi"
+	"github.com/adrianozp/kalzone/pkg/queuedapi"
 )
 
 type Outbox struct {

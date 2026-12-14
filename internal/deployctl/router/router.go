@@ -6,8 +6,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/klzn-labs/kalzone/internal/deployctl/atomicfile"
-	"github.com/klzn-labs/kalzone/internal/deployctl/service"
+	"github.com/adrianozp/kalzone/internal/deployctl/atomicfile"
+	"github.com/adrianozp/kalzone/internal/deployctl/service"
 	"gopkg.in/yaml.v3"
 )
 

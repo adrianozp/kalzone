@@ -4,15 +4,15 @@ import (
 	"context"
 	"net/http"
 
+	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
+	deploy "github.com/adrianozp/kalzone/app/deploy/entities"
+	"github.com/adrianozp/kalzone/app/web"
+	"github.com/adrianozp/kalzone/internal/httpserver"
+	"github.com/adrianozp/kalzone/internal/requestctx"
+	"github.com/adrianozp/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/pkg/config"
 	"github.com/gin-gonic/gin"
-	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
-	deploy "github.com/klzn-labs/kalzone/app/deploy/entities"
-	"github.com/klzn-labs/kalzone/app/web"
-	"github.com/klzn-labs/kalzone/internal/httpserver"
-	"github.com/klzn-labs/kalzone/internal/requestctx"
-	"github.com/klzn-labs/kalzone/pkg/actor"
-	"github.com/klzn-labs/kalzone/pkg/apperror"
-	"github.com/klzn-labs/kalzone/pkg/config"
 )
 
 type Services interface {

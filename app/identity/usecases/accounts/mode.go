@@ -1,8 +1,8 @@
 package accounts
 
 import (
-	"github.com/klzn-labs/kalzone/pkg/apperror"
-	"github.com/klzn-labs/kalzone/pkg/config"
+	"github.com/adrianozp/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/pkg/config"
 )
 
 var errGitHubMode = apperror.New(apperror.CodeGitHubMode, "this Kalzone signs people in with GitHub").

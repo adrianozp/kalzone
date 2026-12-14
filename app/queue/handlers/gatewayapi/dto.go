@@ -1,9 +1,9 @@
 package gatewayapi
 
 import (
-	"github.com/klzn-labs/kalzone/app/queue/entities"
-	"github.com/klzn-labs/kalzone/app/queue/usecases/gateway"
-	"github.com/klzn-labs/kalzone/pkg/queuedapi"
+	"github.com/adrianozp/kalzone/app/queue/entities"
+	"github.com/adrianozp/kalzone/app/queue/usecases/gateway"
+	"github.com/adrianozp/kalzone/pkg/queuedapi"
 )
 
 func toDesiredDTO(d gateway.Desired) queuedapi.Desired {

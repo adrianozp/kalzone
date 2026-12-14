@@ -5,7 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 
-	"github.com/klzn-labs/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/actor"
 )
 
 func NewToken() (string, error) {

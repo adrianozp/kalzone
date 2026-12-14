@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/cron/entities"
-	"github.com/klzn-labs/kalzone/app/cron/repositories/mysql"
-	"github.com/klzn-labs/kalzone/internal/testdb"
+	"github.com/adrianozp/kalzone/app/cron/entities"
+	"github.com/adrianozp/kalzone/app/cron/repositories/mysql"
+	"github.com/adrianozp/kalzone/internal/testdb"
 	"github.com/stretchr/testify/require"
 )
 

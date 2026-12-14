@@ -3,9 +3,9 @@ package queues
 import (
 	"net/http"
 
-	"github.com/klzn-labs/kalzone/app/queue/entities"
-	"github.com/klzn-labs/kalzone/internal/apispec"
-	"github.com/klzn-labs/kalzone/pkg/scope"
+	"github.com/adrianozp/kalzone/app/queue/entities"
+	"github.com/adrianozp/kalzone/internal/apispec"
+	"github.com/adrianozp/kalzone/pkg/scope"
 )
 
 type listParams struct {

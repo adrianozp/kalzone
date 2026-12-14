@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/database/repositories/deploy"
-	"github.com/klzn-labs/kalzone/app/database/usecases/databases"
-	deployment "github.com/klzn-labs/kalzone/app/deploy/entities"
-	"github.com/klzn-labs/kalzone/app/deploy/repositories/mysql"
+	"github.com/adrianozp/kalzone/app/database/repositories/deploy"
+	"github.com/adrianozp/kalzone/app/database/usecases/databases"
+	deployment "github.com/adrianozp/kalzone/app/deploy/entities"
+	"github.com/adrianozp/kalzone/app/deploy/repositories/mysql"
 	"github.com/stretchr/testify/require"
 )
 

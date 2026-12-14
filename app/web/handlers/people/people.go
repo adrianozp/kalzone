@@ -4,13 +4,13 @@ import (
 	"context"
 	"net/http"
 
+	identity "github.com/adrianozp/kalzone/app/identity/entities"
+	modes "github.com/adrianozp/kalzone/app/identity/usecases/accounts"
+	"github.com/adrianozp/kalzone/app/web"
+	"github.com/adrianozp/kalzone/internal/httpserver"
+	"github.com/adrianozp/kalzone/internal/requestctx"
+	"github.com/adrianozp/kalzone/pkg/actor"
 	"github.com/gin-gonic/gin"
-	identity "github.com/klzn-labs/kalzone/app/identity/entities"
-	modes "github.com/klzn-labs/kalzone/app/identity/usecases/accounts"
-	"github.com/klzn-labs/kalzone/app/web"
-	"github.com/klzn-labs/kalzone/internal/httpserver"
-	"github.com/klzn-labs/kalzone/internal/requestctx"
-	"github.com/klzn-labs/kalzone/pkg/actor"
 )
 
 type Users interface {

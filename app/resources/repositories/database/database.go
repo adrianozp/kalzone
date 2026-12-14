@@ -3,10 +3,10 @@ package database
 import (
 	"context"
 
-	databaseEntities "github.com/klzn-labs/kalzone/app/database/entities"
-	"github.com/klzn-labs/kalzone/app/database/usecases/databases"
-	"github.com/klzn-labs/kalzone/app/resources/entities"
-	"github.com/klzn-labs/kalzone/pkg/actor"
+	databaseEntities "github.com/adrianozp/kalzone/app/database/entities"
+	"github.com/adrianozp/kalzone/app/database/usecases/databases"
+	"github.com/adrianozp/kalzone/app/resources/entities"
+	"github.com/adrianozp/kalzone/pkg/actor"
 )
 
 type Databases interface {

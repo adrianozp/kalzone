@@ -7,12 +7,12 @@ import (
 	"net/http"
 	"net/url"
 
+	"github.com/adrianozp/kalzone/app/identity/entities"
+	"github.com/adrianozp/kalzone/internal/httperror"
+	"github.com/adrianozp/kalzone/internal/httpserver"
+	"github.com/adrianozp/kalzone/internal/requestctx"
+	"github.com/adrianozp/kalzone/pkg/apperror"
 	"github.com/gin-gonic/gin"
-	"github.com/klzn-labs/kalzone/app/identity/entities"
-	"github.com/klzn-labs/kalzone/internal/httperror"
-	"github.com/klzn-labs/kalzone/internal/httpserver"
-	"github.com/klzn-labs/kalzone/internal/requestctx"
-	"github.com/klzn-labs/kalzone/pkg/apperror"
 )
 
 const (

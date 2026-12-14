@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	catalogEntities "github.com/klzn-labs/kalzone/app/catalog/entities"
-	"github.com/klzn-labs/kalzone/app/database/repositories/catalog"
-	"github.com/klzn-labs/kalzone/app/database/usecases/databases"
+	catalogEntities "github.com/adrianozp/kalzone/app/catalog/entities"
+	"github.com/adrianozp/kalzone/app/database/repositories/catalog"
+	"github.com/adrianozp/kalzone/app/database/usecases/databases"
 	"github.com/stretchr/testify/require"
 )
 

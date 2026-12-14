@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/authz"
-	"github.com/klzn-labs/kalzone/app/web"
+	"github.com/adrianozp/kalzone/app/authz"
+	"github.com/adrianozp/kalzone/app/web"
 )
 
 const (

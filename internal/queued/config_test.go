@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/queued"
+	"github.com/adrianozp/kalzone/internal/queued"
 	"github.com/stretchr/testify/require"
 )
 

@@ -13,8 +13,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/klzn-labs/kalzone/internal/apispec"
-	"github.com/klzn-labs/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/internal/apispec"
+	"github.com/adrianozp/kalzone/pkg/apperror"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 

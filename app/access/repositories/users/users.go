@@ -3,8 +3,8 @@ package users
 import (
 	"context"
 
-	"github.com/klzn-labs/kalzone/app/access/entities"
-	identity "github.com/klzn-labs/kalzone/app/identity/entities"
+	"github.com/adrianozp/kalzone/app/access/entities"
+	identity "github.com/adrianozp/kalzone/app/identity/entities"
 )
 
 type UserFinder interface {

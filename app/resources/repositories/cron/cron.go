@@ -3,9 +3,9 @@ package cron
 import (
 	"context"
 
-	cronEntities "github.com/klzn-labs/kalzone/app/cron/entities"
-	"github.com/klzn-labs/kalzone/app/resources/entities"
-	"github.com/klzn-labs/kalzone/pkg/actor"
+	cronEntities "github.com/adrianozp/kalzone/app/cron/entities"
+	"github.com/adrianozp/kalzone/app/resources/entities"
+	"github.com/adrianozp/kalzone/pkg/actor"
 )
 
 type Crons interface {

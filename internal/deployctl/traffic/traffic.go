@@ -4,9 +4,9 @@ import (
 	"context"
 	"log"
 
-	"github.com/klzn-labs/kalzone/internal/deployctl/pushgw"
-	"github.com/klzn-labs/kalzone/internal/deployctl/router"
-	"github.com/klzn-labs/kalzone/internal/deployctl/service"
+	"github.com/adrianozp/kalzone/internal/deployctl/pushgw"
+	"github.com/adrianozp/kalzone/internal/deployctl/router"
+	"github.com/adrianozp/kalzone/internal/deployctl/service"
 )
 
 type Router interface {

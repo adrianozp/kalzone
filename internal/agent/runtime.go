@@ -4,7 +4,7 @@ import (
 	"context"
 	"io"
 
-	"github.com/klzn-labs/kalzone/pkg/agentapi"
+	"github.com/adrianozp/kalzone/pkg/agentapi"
 )
 
 type Observed struct {

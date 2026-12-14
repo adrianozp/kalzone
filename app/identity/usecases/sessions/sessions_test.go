@@ -5,11 +5,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/identity/entities"
-	"github.com/klzn-labs/kalzone/app/identity/usecases/sessions"
-	"github.com/klzn-labs/kalzone/pkg/apperror"
-	"github.com/klzn-labs/kalzone/pkg/clock"
-	"github.com/klzn-labs/kalzone/pkg/config"
+	"github.com/adrianozp/kalzone/app/identity/entities"
+	"github.com/adrianozp/kalzone/app/identity/usecases/sessions"
+	"github.com/adrianozp/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/pkg/clock"
+	"github.com/adrianozp/kalzone/pkg/config"
 	"github.com/stretchr/testify/require"
 )
 

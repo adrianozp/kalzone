@@ -1,8 +1,8 @@
 package httpserver
 
 import (
+	"github.com/adrianozp/kalzone/internal/apispec"
 	"github.com/gin-gonic/gin"
-	"github.com/klzn-labs/kalzone/internal/apispec"
 )
 
 type API struct {

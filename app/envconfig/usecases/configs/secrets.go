@@ -4,13 +4,13 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/klzn-labs/kalzone/app/authz"
-	"github.com/klzn-labs/kalzone/app/envconfig/entities"
-	"github.com/klzn-labs/kalzone/pkg/actor"
-	"github.com/klzn-labs/kalzone/pkg/apperror"
-	"github.com/klzn-labs/kalzone/pkg/approval"
-	"github.com/klzn-labs/kalzone/pkg/clock"
-	"github.com/klzn-labs/kalzone/pkg/uuid"
+	"github.com/adrianozp/kalzone/app/authz"
+	"github.com/adrianozp/kalzone/app/envconfig/entities"
+	"github.com/adrianozp/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/pkg/approval"
+	"github.com/adrianozp/kalzone/pkg/clock"
+	"github.com/adrianozp/kalzone/pkg/uuid"
 )
 
 var errSecretNotFound = apperror.NotFound("secret not found")

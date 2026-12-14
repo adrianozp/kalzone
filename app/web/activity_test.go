@@ -3,8 +3,8 @@ package web_test
 import (
 	"testing"
 
-	audit "github.com/klzn-labs/kalzone/app/audit/entities"
-	"github.com/klzn-labs/kalzone/app/web"
+	audit "github.com/adrianozp/kalzone/app/audit/entities"
+	"github.com/adrianozp/kalzone/app/web"
 	"github.com/stretchr/testify/require"
 )
 

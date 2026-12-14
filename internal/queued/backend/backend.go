@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/queued/model"
+	"github.com/adrianozp/kalzone/internal/queued/model"
 )
 
 var ErrDeadNotFound = errors.New("dead letter not found")

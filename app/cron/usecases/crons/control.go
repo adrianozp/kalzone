@@ -3,10 +3,10 @@ package crons
 import (
 	"context"
 
-	"github.com/klzn-labs/kalzone/app/cron/entities"
-	"github.com/klzn-labs/kalzone/pkg/actor"
-	"github.com/klzn-labs/kalzone/pkg/clock"
-	"github.com/klzn-labs/kalzone/pkg/uuid"
+	"github.com/adrianozp/kalzone/app/cron/entities"
+	"github.com/adrianozp/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/clock"
+	"github.com/adrianozp/kalzone/pkg/uuid"
 )
 
 func (u CronsUsecase) SetPaused(ctx context.Context, a actor.Actor, environment, name string, paused bool) (entities.Cron, error) {

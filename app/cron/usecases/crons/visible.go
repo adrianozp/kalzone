@@ -4,9 +4,9 @@ import (
 	"context"
 	"slices"
 
-	"github.com/klzn-labs/kalzone/app/cron/entities"
-	"github.com/klzn-labs/kalzone/pkg/actor"
-	"github.com/klzn-labs/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/app/cron/entities"
+	"github.com/adrianozp/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/apperror"
 )
 
 var errNotVisible = apperror.NotFound("cron not found").WithHint("list crons with GET /api/v1/crons")

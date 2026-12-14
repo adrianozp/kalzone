@@ -3,7 +3,7 @@ package entities
 import (
 	"time"
 
-	"github.com/klzn-labs/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/actor"
 )
 
 type Status string

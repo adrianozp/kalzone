@@ -3,8 +3,8 @@ package catalog
 import (
 	"context"
 
-	"github.com/klzn-labs/kalzone/app/access/entities"
-	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
+	"github.com/adrianozp/kalzone/app/access/entities"
+	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
 )
 
 type ServiceGetter interface {

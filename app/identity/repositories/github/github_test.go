@@ -5,10 +5,10 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/klzn-labs/kalzone/app/identity/entities"
-	"github.com/klzn-labs/kalzone/app/identity/repositories/github"
-	"github.com/klzn-labs/kalzone/internal/fakegithub"
-	"github.com/klzn-labs/kalzone/pkg/config"
+	"github.com/adrianozp/kalzone/app/identity/entities"
+	"github.com/adrianozp/kalzone/app/identity/repositories/github"
+	"github.com/adrianozp/kalzone/internal/fakegithub"
+	"github.com/adrianozp/kalzone/pkg/config"
 	"github.com/stretchr/testify/require"
 )
 

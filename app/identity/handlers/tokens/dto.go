@@ -3,8 +3,8 @@ package tokens
 import (
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/identity/entities"
-	"github.com/klzn-labs/kalzone/pkg/scope"
+	"github.com/adrianozp/kalzone/app/identity/entities"
+	"github.com/adrianozp/kalzone/pkg/scope"
 )
 
 type createDTO struct {

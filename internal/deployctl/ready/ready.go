@@ -8,9 +8,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/deployctl/analysis"
-	"github.com/klzn-labs/kalzone/internal/deployctl/router"
-	"github.com/klzn-labs/kalzone/internal/deployctl/service"
+	"github.com/adrianozp/kalzone/internal/deployctl/analysis"
+	"github.com/adrianozp/kalzone/internal/deployctl/router"
+	"github.com/adrianozp/kalzone/internal/deployctl/service"
 )
 
 type Addresses interface {

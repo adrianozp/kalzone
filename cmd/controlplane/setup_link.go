@@ -8,10 +8,10 @@ import (
 	"io"
 	"time"
 
+	"github.com/adrianozp/kalzone/app/identity/usecases/accounts"
+	"github.com/adrianozp/kalzone/cmd/controlplane/options"
+	"github.com/adrianozp/kalzone/internal/migrator"
 	"github.com/gin-gonic/gin"
-	"github.com/klzn-labs/kalzone/app/identity/usecases/accounts"
-	"github.com/klzn-labs/kalzone/cmd/controlplane/options"
-	"github.com/klzn-labs/kalzone/internal/migrator"
 	"go.uber.org/fx"
 )
 

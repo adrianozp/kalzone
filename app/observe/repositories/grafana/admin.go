@@ -8,7 +8,7 @@ import (
 	"net/url"
 	"strconv"
 
-	"github.com/klzn-labs/kalzone/app/observe/entities"
+	"github.com/adrianozp/kalzone/app/observe/entities"
 )
 
 func (c Client) Orgs(ctx context.Context) ([]entities.Org, error) {

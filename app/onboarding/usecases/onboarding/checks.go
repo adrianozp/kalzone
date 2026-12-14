@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
-	"github.com/klzn-labs/kalzone/app/onboarding/entities"
-	"github.com/klzn-labs/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/app/onboarding/entities"
+	"github.com/adrianozp/kalzone/pkg/actor"
 )
 
 const (

@@ -1,10 +1,10 @@
 package mcpserver
 
 import (
+	"github.com/adrianozp/kalzone/internal/apispec"
+	"github.com/adrianozp/kalzone/internal/httpserver"
+	"github.com/adrianozp/kalzone/pkg/config"
 	"github.com/gin-gonic/gin"
-	"github.com/klzn-labs/kalzone/internal/apispec"
-	"github.com/klzn-labs/kalzone/internal/httpserver"
-	"github.com/klzn-labs/kalzone/pkg/config"
 	"go.uber.org/fx"
 )
 

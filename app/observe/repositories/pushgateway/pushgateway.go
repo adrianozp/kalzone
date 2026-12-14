@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/observe/entities"
-	"github.com/klzn-labs/kalzone/pkg/config"
+	"github.com/adrianozp/kalzone/app/observe/entities"
+	"github.com/adrianozp/kalzone/pkg/config"
 )
 
 const attachmentsJob = "kalzone_databases"

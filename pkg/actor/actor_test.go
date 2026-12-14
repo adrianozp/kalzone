@@ -3,7 +3,7 @@ package actor_test
 import (
 	"testing"
 
-	"github.com/klzn-labs/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/actor"
 	"github.com/stretchr/testify/require"
 )
 

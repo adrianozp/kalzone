@@ -7,7 +7,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/klzn-labs/kalzone/internal/deployctl/deploy"
+	"github.com/adrianozp/kalzone/internal/deployctl/deploy"
 )
 
 func main() {

@@ -6,7 +6,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/klzn-labs/kalzone/app/release/entities"
+	"github.com/adrianozp/kalzone/app/release/entities"
 	"gorm.io/gorm"
 )
 

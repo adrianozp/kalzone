@@ -6,10 +6,10 @@ import (
 	"net/http"
 	"net/url"
 
+	"github.com/adrianozp/kalzone/app/identity/handlers/auth"
+	usecase "github.com/adrianozp/kalzone/app/identity/usecases/accounts"
+	"github.com/adrianozp/kalzone/pkg/apperror"
 	"github.com/gin-gonic/gin"
-	"github.com/klzn-labs/kalzone/app/identity/handlers/auth"
-	usecase "github.com/klzn-labs/kalzone/app/identity/usecases/accounts"
-	"github.com/klzn-labs/kalzone/pkg/apperror"
 )
 
 func (h PagesHandler) SignInWithPassword(c *gin.Context) {

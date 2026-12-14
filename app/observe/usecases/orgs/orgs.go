@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/klzn-labs/kalzone/app/observe/entities"
+	"github.com/adrianozp/kalzone/app/observe/entities"
 )
 
 type Grafana interface {

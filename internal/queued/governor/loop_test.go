@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/queued/governor"
+	"github.com/adrianozp/kalzone/internal/queued/governor"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/stretchr/testify/require"
 )

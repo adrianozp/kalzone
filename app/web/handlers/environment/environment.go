@@ -5,16 +5,16 @@ import (
 	"net/http"
 	"sort"
 
+	"github.com/adrianozp/kalzone/app/authz"
+	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
+	envconfig "github.com/adrianozp/kalzone/app/envconfig/entities"
+	identity "github.com/adrianozp/kalzone/app/identity/entities"
+	observe "github.com/adrianozp/kalzone/app/observe/entities"
+	"github.com/adrianozp/kalzone/app/web"
+	"github.com/adrianozp/kalzone/internal/httpserver"
+	"github.com/adrianozp/kalzone/internal/requestctx"
+	"github.com/adrianozp/kalzone/pkg/actor"
 	"github.com/gin-gonic/gin"
-	"github.com/klzn-labs/kalzone/app/authz"
-	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
-	envconfig "github.com/klzn-labs/kalzone/app/envconfig/entities"
-	identity "github.com/klzn-labs/kalzone/app/identity/entities"
-	observe "github.com/klzn-labs/kalzone/app/observe/entities"
-	"github.com/klzn-labs/kalzone/app/web"
-	"github.com/klzn-labs/kalzone/internal/httpserver"
-	"github.com/klzn-labs/kalzone/internal/requestctx"
-	"github.com/klzn-labs/kalzone/pkg/actor"
 )
 
 type Services interface {

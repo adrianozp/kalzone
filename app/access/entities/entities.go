@@ -3,7 +3,7 @@ package entities
 import (
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/authz"
+	"github.com/adrianozp/kalzone/app/authz"
 )
 
 type Grant struct {

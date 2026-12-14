@@ -3,7 +3,7 @@ package deployments
 import (
 	"context"
 
-	"github.com/klzn-labs/kalzone/pkg/approval"
+	"github.com/adrianozp/kalzone/pkg/approval"
 )
 
 func (u DeploymentsUsecase) shipsFor(ctx context.Context, kind, fromReleaseID, toReleaseID string) *approval.Ships {

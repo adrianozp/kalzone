@@ -3,15 +3,15 @@ package service
 import (
 	"context"
 
+	access "github.com/adrianozp/kalzone/app/access/entities"
+	"github.com/adrianozp/kalzone/app/authz"
+	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
+	identity "github.com/adrianozp/kalzone/app/identity/entities"
+	"github.com/adrianozp/kalzone/app/identity/usecases/accounts"
+	"github.com/adrianozp/kalzone/app/web"
+	"github.com/adrianozp/kalzone/internal/requestctx"
+	"github.com/adrianozp/kalzone/pkg/actor"
 	"github.com/gin-gonic/gin"
-	access "github.com/klzn-labs/kalzone/app/access/entities"
-	"github.com/klzn-labs/kalzone/app/authz"
-	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
-	identity "github.com/klzn-labs/kalzone/app/identity/entities"
-	"github.com/klzn-labs/kalzone/app/identity/usecases/accounts"
-	"github.com/klzn-labs/kalzone/app/web"
-	"github.com/klzn-labs/kalzone/internal/requestctx"
-	"github.com/klzn-labs/kalzone/pkg/actor"
 )
 
 type Members interface {

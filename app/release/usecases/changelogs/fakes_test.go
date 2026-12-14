@@ -7,9 +7,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/release/entities"
-	"github.com/klzn-labs/kalzone/app/release/usecases/changelogs"
-	"github.com/klzn-labs/kalzone/pkg/events"
+	"github.com/adrianozp/kalzone/app/release/entities"
+	"github.com/adrianozp/kalzone/app/release/usecases/changelogs"
+	"github.com/adrianozp/kalzone/pkg/events"
 )
 
 var ctx = context.Background()

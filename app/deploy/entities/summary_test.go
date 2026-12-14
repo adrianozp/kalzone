@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/deploy/entities"
+	"github.com/adrianozp/kalzone/app/deploy/entities"
 	"github.com/stretchr/testify/require"
 )
 

@@ -3,8 +3,8 @@ package services
 import (
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/catalog/entities"
-	"github.com/klzn-labs/kalzone/internal/apispec"
+	"github.com/adrianozp/kalzone/app/catalog/entities"
+	"github.com/adrianozp/kalzone/internal/apispec"
 )
 
 type ServiceDTO struct {

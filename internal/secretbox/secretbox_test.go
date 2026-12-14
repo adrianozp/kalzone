@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/klzn-labs/kalzone/internal/secretbox"
+	"github.com/adrianozp/kalzone/internal/secretbox"
 	"github.com/stretchr/testify/require"
 )
 

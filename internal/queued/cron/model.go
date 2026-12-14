@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/klzn-labs/kalzone/pkg/cronspec"
-	"github.com/klzn-labs/kalzone/pkg/queuedapi"
+	"github.com/adrianozp/kalzone/pkg/cronspec"
+	"github.com/adrianozp/kalzone/pkg/queuedapi"
 )
 
 const (

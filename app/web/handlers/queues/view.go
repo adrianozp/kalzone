@@ -5,9 +5,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/queue/entities"
-	"github.com/klzn-labs/kalzone/app/web"
-	"github.com/klzn-labs/kalzone/pkg/clock"
+	"github.com/adrianozp/kalzone/app/queue/entities"
+	"github.com/adrianozp/kalzone/app/web"
+	"github.com/adrianozp/kalzone/pkg/clock"
 )
 
 const backingUpAfter = 5 * time.Minute

@@ -3,7 +3,7 @@ package source
 import (
 	"context"
 
-	"github.com/klzn-labs/kalzone/app/access/entities"
+	"github.com/adrianozp/kalzone/app/access/entities"
 )
 
 type GrantReader interface {

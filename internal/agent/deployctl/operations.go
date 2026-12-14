@@ -8,7 +8,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/klzn-labs/kalzone/pkg/agentapi"
+	"github.com/adrianozp/kalzone/pkg/agentapi"
 )
 
 func (r Runtime) Run(ctx context.Context, op agentapi.Operation) error {

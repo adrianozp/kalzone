@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/klzn-labs/kalzone/pkg/queuedapi"
+	"github.com/adrianozp/kalzone/pkg/queuedapi"
 )
 
 const (

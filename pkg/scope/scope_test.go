@@ -3,8 +3,8 @@ package scope_test
 import (
 	"testing"
 
-	"github.com/klzn-labs/kalzone/pkg/apperror"
-	"github.com/klzn-labs/kalzone/pkg/scope"
+	"github.com/adrianozp/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/pkg/scope"
 	"github.com/stretchr/testify/require"
 )
 

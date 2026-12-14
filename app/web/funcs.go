@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/klzn-labs/kalzone/pkg/clock"
+	"github.com/adrianozp/kalzone/pkg/clock"
 )
 
 func funcs() template.FuncMap {

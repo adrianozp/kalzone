@@ -4,8 +4,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/klzn-labs/kalzone/cmd/controlplane/options"
-	"github.com/klzn-labs/kalzone/internal/httpserver"
+	"github.com/adrianozp/kalzone/cmd/controlplane/options"
+	"github.com/adrianozp/kalzone/internal/httpserver"
 	"go.uber.org/fx"
 )
 

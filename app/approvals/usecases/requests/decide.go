@@ -6,12 +6,12 @@ import (
 	"log"
 	"strings"
 
-	"github.com/klzn-labs/kalzone/app/approvals/entities"
-	"github.com/klzn-labs/kalzone/app/authz"
-	"github.com/klzn-labs/kalzone/pkg/actor"
-	"github.com/klzn-labs/kalzone/pkg/apperror"
-	"github.com/klzn-labs/kalzone/pkg/approval"
-	"github.com/klzn-labs/kalzone/pkg/clock"
+	"github.com/adrianozp/kalzone/app/approvals/entities"
+	"github.com/adrianozp/kalzone/app/authz"
+	"github.com/adrianozp/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/pkg/approval"
+	"github.com/adrianozp/kalzone/pkg/clock"
 )
 
 func (u RequestsUsecase) Approve(ctx context.Context, a actor.Actor, id string) (entities.Request, error) {

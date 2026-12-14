@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/klzn-labs/kalzone/app/queue/entities"
-	"github.com/klzn-labs/kalzone/pkg/clock"
+	"github.com/adrianozp/kalzone/app/queue/entities"
+	"github.com/adrianozp/kalzone/pkg/clock"
 )
 
 type Store interface {

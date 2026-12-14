@@ -3,7 +3,7 @@ package changelog
 import (
 	"context"
 
-	"github.com/klzn-labs/kalzone/pkg/approval"
+	"github.com/adrianozp/kalzone/pkg/approval"
 )
 
 type Between interface {

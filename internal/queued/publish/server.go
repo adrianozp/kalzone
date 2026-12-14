@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/queued/model"
-	"github.com/klzn-labs/kalzone/internal/queued/registry"
+	"github.com/adrianozp/kalzone/internal/queued/model"
+	"github.com/adrianozp/kalzone/internal/queued/registry"
 )
 
 const (

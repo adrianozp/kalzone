@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"net/http"
 
+	"github.com/adrianozp/kalzone/app/deploy/usecases/deployments"
+	"github.com/adrianozp/kalzone/internal/requestctx"
 	"github.com/gin-gonic/gin"
-	"github.com/klzn-labs/kalzone/app/deploy/usecases/deployments"
-	"github.com/klzn-labs/kalzone/internal/requestctx"
 )
 
 func (h EnvironmentHandler) Panel(c *gin.Context) {

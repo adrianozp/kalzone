@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/integration"
-	"github.com/klzn-labs/kalzone/pkg/clock"
+	"github.com/adrianozp/kalzone/internal/integration"
+	"github.com/adrianozp/kalzone/pkg/clock"
 	"github.com/stretchr/testify/require"
 )
 

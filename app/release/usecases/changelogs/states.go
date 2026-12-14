@@ -3,7 +3,7 @@ package changelogs
 import (
 	"unicode/utf8"
 
-	"github.com/klzn-labs/kalzone/app/release/entities"
+	"github.com/adrianozp/kalzone/app/release/entities"
 )
 
 func fromComparison(c entities.Comparison) entities.Changelog {

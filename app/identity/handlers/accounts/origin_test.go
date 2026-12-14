@@ -5,9 +5,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/adrianozp/kalzone/app/identity/handlers/accounts"
+	"github.com/adrianozp/kalzone/app/web"
 	"github.com/gin-gonic/gin"
-	"github.com/klzn-labs/kalzone/app/identity/handlers/accounts"
-	"github.com/klzn-labs/kalzone/app/web"
 	"github.com/stretchr/testify/require"
 )
 

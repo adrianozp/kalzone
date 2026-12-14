@@ -6,8 +6,8 @@ import (
 	"log"
 	"net/http"
 
+	"github.com/adrianozp/kalzone/pkg/apperror"
 	"github.com/gin-gonic/gin"
-	"github.com/klzn-labs/kalzone/pkg/apperror"
 )
 
 var ErrAdminsOnly = apperror.NotFound("page not found")

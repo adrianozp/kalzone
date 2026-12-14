@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/klzn-labs/kalzone/internal/deployctl/router"
-	"github.com/klzn-labs/kalzone/internal/deployctl/runtime"
+	"github.com/adrianozp/kalzone/internal/deployctl/router"
+	"github.com/adrianozp/kalzone/internal/deployctl/runtime"
 )
 
 type Routes interface {

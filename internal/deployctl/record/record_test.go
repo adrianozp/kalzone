@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/deployctl/grafana"
-	"github.com/klzn-labs/kalzone/internal/deployctl/pushgw"
-	"github.com/klzn-labs/kalzone/internal/deployctl/state"
+	"github.com/adrianozp/kalzone/internal/deployctl/grafana"
+	"github.com/adrianozp/kalzone/internal/deployctl/pushgw"
+	"github.com/adrianozp/kalzone/internal/deployctl/state"
 )
 
 type fakeGrafana struct {

@@ -84,7 +84,7 @@ func Test_DisableEndsAccess(t *testing.T) {
 
 	require.NoError(t, mysql.NewAccountRepository(gdb).Disable(ctx, "u1", created))
 
-	require.Zero(t, count(t, gdb, "memberships", "user_id = ?", "u1"))
+	require.Zero(t, count(t, gdb, "service_roles", "user_id = ?", "u1"))
 	require.Zero(t, count(t, gdb, "sessions", "user_id = ?", "u1"))
 	require.EqualValues(t, 1, count(t, gdb, "access_tokens", "id = ? AND revoked_at IS NOT NULL", "k1"))
 	require.EqualValues(t, 2, count(t, gdb, "account_links", "id IN ('r1', 'i1') AND revoked_at IS NOT NULL"))

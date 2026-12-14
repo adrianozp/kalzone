@@ -6,7 +6,7 @@
   service still needs and answers each check with `status` (`ok`, `failed`,
   `skipped`), a detail and a hint: `github_app` (the GitHub App sees the
   repository), `workflow` (`.github/workflows/<build_workflow>` on the default branch
-  calls `klzn-labs/kalzone-actions/.github/workflows/build.yml`), `dockerfile`, `registry`
+  calls `adrianozp/kalzone/.github/workflows/build.yml`), `dockerfile`, `registry`
   (the platform's credentials can push to `image_repository`) and `config` (dev has a
   port and a health path). `ready` is true when all pass.
 - `POST /api/v1/services/:service/onboarding/pull-request`
@@ -32,8 +32,8 @@
    repository.
 2. Add `.github/workflows/platform-build.yml` to the service's repository. The
    Releases tab of every service shows the file; it calls the public
-   [`build.yml`](https://github.com/klzn-labs/kalzone-actions/blob/main/.github/workflows/build.yml)
-   in klzn-labs/kalzone-actions, which builds and pushes the image with registry
+   [`build.yml`](https://github.com/adrianozp/kalzone/blob/main/.github/workflows/build.yml)
+   in this repository, which builds and pushes the image with registry
    credentials Kalzone hands it over OIDC and reports the digest. The repository
    holds no Kalzone or registry secret.
    The build always passes `VERSION=<commit>`; more Docker build args go in the

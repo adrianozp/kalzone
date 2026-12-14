@@ -85,3 +85,18 @@ func Test_Diff_HidesSecretValues(t *testing.T) {
 	}, changes)
 	require.Equal(t, []string{"spec.replicas", "env.DROP", "env.KEEP", "env.NEW", "secret.S"}, entities.ChangedKeys(changes))
 }
+
+func Test_DefaultSpec_HasNoCPULimit(t *testing.T) {
+	require.Equal(t, 0, entities.DefaultSpec().CPUMillis)
+	r := entities.Initial("svc", "dev")
+	require.NoError(t, r.Validate())
+}
+
+func Test_ValidateSpec_CPUBounds(t *testing.T) {
+	accepted := map[int]bool{-1: false, 0: true, 49: false, 50: true, 4000: true, 4001: false}
+	for millis, ok := range accepted {
+		spec := entities.DefaultSpec()
+		spec.CPUMillis = millis
+		require.Equal(t, ok, spec.Validate() == nil, millis)
+	}
+}

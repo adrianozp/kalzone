@@ -30,6 +30,7 @@ const (
 )
 
 type Service struct {
+	ID        string
 	Slug      string
 	Name      string
 	Databases []Database

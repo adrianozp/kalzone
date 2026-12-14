@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/klzn-labs/kalzone/pkg/agentapi"
@@ -33,6 +34,7 @@ type serviceFile struct {
 	Port       int      `yaml:"port"`
 	HealthPath string   `yaml:"health_path"`
 	MemLimit   string   `yaml:"mem_limit"`
+	CPUs       string   `yaml:"cpus,omitempty"`
 	Entrypoint string   `yaml:"entrypoint,omitempty"`
 	Rule       string   `yaml:"rule,omitempty"`
 	TLS        bool     `yaml:"tls,omitempty"`
@@ -47,6 +49,7 @@ var defaultLimits = limits{
 func serviceDefinition(w agentapi.Workload, internalEntrypoints map[string]string, https bool) (serviceFile, error) {
 	s := serviceFile{
 		Name: w.Name, Port: w.Spec.Port, HealthPath: w.Spec.HealthPath, MemLimit: fmt.Sprintf("%dm", w.Spec.MemoryMB),
+		CPUs: cpusOf(w.Spec.CPUMillis),
 	}
 	switch {
 	case w.Spec.Internal:
@@ -60,6 +63,13 @@ func serviceDefinition(w agentapi.Workload, internalEntrypoints map[string]strin
 		s.Entrypoint, s.TLS = "websecure", true
 	}
 	return withRollout(s), nil
+}
+
+func cpusOf(millis int) string {
+	if millis == 0 {
+		return ""
+	}
+	return strconv.FormatFloat(float64(millis)/1000, 'f', -1, 64)
 }
 
 func hostRule(hosts []string) string {

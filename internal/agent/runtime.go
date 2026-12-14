@@ -15,6 +15,7 @@ type Observed struct {
 }
 
 type Runtime interface {
+	Run(ctx context.Context, op agentapi.Operation) error
 	Apply(ctx context.Context, w agentapi.Workload, out io.Writer) error
 	Observe(ctx context.Context, name string) (Observed, error)
 	Inspect(ctx context.Context, container string) (agentapi.Container, error)

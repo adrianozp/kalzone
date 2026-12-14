@@ -23,6 +23,22 @@ type plane struct {
 	failures map[string]*agentapi.Failure
 	reports  [][]agentapi.Snapshot
 	platform map[string]agentapi.PlatformReport
+	ops      []agentapi.Operation
+	opResult map[string]string
+}
+
+func (p *plane) ClaimOperation(context.Context) (agentapi.Operation, bool, error) {
+	if len(p.ops) == 0 {
+		return agentapi.Operation{}, false, nil
+	}
+	op := p.ops[0]
+	p.ops = p.ops[1:]
+	return op, true, nil
+}
+
+func (p *plane) FinishOperation(_ context.Context, id, failure string) error {
+	p.opResult[id] = failure
+	return nil
 }
 
 func (p *plane) Platform(_ context.Context, name string, report agentapi.PlatformReport) error {
@@ -68,6 +84,8 @@ func (p *plane) Drift(_ context.Context, d agentapi.Drift) error {
 }
 
 type runtime struct {
+	ran        *[]agentapi.Operation
+	runFailed  error
 	platform   map[string]agentapi.PlatformReport
 	fail       bool
 	failWith   error
@@ -85,6 +103,11 @@ func (r runtime) Apply(_ context.Context, w agentapi.Workload, out io.Writer) er
 		return errors.New("rollback: 5xx above threshold")
 	}
 	return nil
+}
+
+func (r runtime) Run(_ context.Context, op agentapi.Operation) error {
+	*r.ran = append(*r.ran, op)
+	return r.runFailed
 }
 
 func (r runtime) Inspect(_ context.Context, container string) (agentapi.Container, error) {
@@ -167,4 +190,39 @@ func Test_PlatformOnce_SkipsHostsWithoutTheControlPlane(t *testing.T) {
 
 	require.Zero(t, reported)
 	require.Empty(t, p.platform)
+}
+
+func Test_WorkOnce_RunsAnOperationWhenNoDeploymentIsWaiting(t *testing.T) {
+	var ran []agentapi.Operation
+	p := &plane{ops: []agentapi.Operation{{ID: "o1", Workload: "api-dev", Kind: "restart"}}, opResult: map[string]string{}}
+
+	worked := newAgent(p, runtime{ran: &ran}).WorkOnce(ctx)
+
+	require.True(t, worked)
+	require.Equal(t, "o1", ran[0].ID)
+	require.Equal(t, map[string]string{"o1": ""}, p.opResult)
+}
+
+func Test_WorkOnce_FinishesAFailedOperationWithTheError(t *testing.T) {
+	var ran []agentapi.Operation
+	p := &plane{ops: []agentapi.Operation{{ID: "o1", Workload: "api-dev", Kind: "resize"}}, opResult: map[string]string{}}
+
+	newAgent(p, runtime{ran: &ran, runFailed: errors.New("docker update: no such container")}).WorkOnce(ctx)
+
+	require.Equal(t, "docker update: no such container", p.opResult["o1"])
+}
+
+func Test_WorkOnce_DeploymentsGoBeforeOperations(t *testing.T) {
+	var ran []agentapi.Operation
+	p := &plane{
+		work: []agentapi.Workload{{DeploymentID: "d1", Name: "api-dev", ImageRef: "img@1"}}, finished: map[string]string{},
+		ops: []agentapi.Operation{{ID: "o1", Workload: "api-dev", Kind: "restart"}}, opResult: map[string]string{},
+	}
+	a := newAgent(p, runtime{ran: &ran})
+
+	a.WorkOnce(ctx)
+	require.Empty(t, ran)
+	a.WorkOnce(ctx)
+
+	require.Len(t, ran, 1)
 }

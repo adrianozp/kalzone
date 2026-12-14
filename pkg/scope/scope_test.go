@@ -28,3 +28,10 @@ func Test_Parse_RejectsUnknownScopes(t *testing.T) {
 	require.ErrorIs(t, err, apperror.Invalid(""))
 	require.Contains(t, err.Error(), `"root"`)
 }
+
+func Test_Parse_KnowsTheRemediateScope(t *testing.T) {
+	got, err := scope.Parse([]string{"remediate"})
+
+	require.NoError(t, err)
+	require.Equal(t, []scope.Scope{scope.Remediate}, got)
+}

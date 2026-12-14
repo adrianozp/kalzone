@@ -39,6 +39,7 @@ func testCatalog() *apispec.Catalog {
 	c.Add(apispec.Operation{ID: "getWhoami", Method: http.MethodGet, Path: "/whoami", Summary: "Who", Status: http.StatusOK, Response: thingDTO{}})
 	c.Add(apispec.Operation{ID: "getMe", Method: http.MethodGet, Path: "/me", Summary: "Me", Session: true, Status: http.StatusOK, Response: thingDTO{}})
 	c.Add(deployThing)
+	c.Add(apispec.Operation{ID: "rollbackThing", Method: http.MethodPost, Path: "/things/:id/rollback", Summary: "Roll back", Scope: scope.Deploy, Also: scope.Remediate, Params: thingParams{}, Status: http.StatusAccepted})
 	return c
 }
 
@@ -59,7 +60,7 @@ func testTools(t *testing.T) map[string]Tool {
 func Test_Build_MakesATool_PerOperationExceptTheExcludedOnes(t *testing.T) {
 	tools := testTools(t)
 
-	require.Len(t, tools, 6)
+	require.Len(t, tools, 7)
 	require.NotContains(t, tools, "getMe")
 	require.True(t, Excluded("getMe"))
 	require.False(t, Excluded("listThings"))
@@ -98,4 +99,13 @@ func Test_VisibleTo_FollowsTheTokenScopes(t *testing.T) {
 	require.True(t, tools["listThings"].VisibleTo(reader))
 	require.False(t, tools["putThing"].VisibleTo(reader))
 	require.True(t, tools["getWhoami"].VisibleTo(reader))
+}
+
+func Test_VisibleTo_ARemediateTokenSeesTheToolsItMayCall(t *testing.T) {
+	tools := testTools(t)
+	healer := actor.Actor{UserID: "u1", Token: actor.Token{ID: "k1", Scopes: []scope.Scope{scope.Read, scope.Remediate}}}
+
+	require.True(t, tools["rollbackThing"].VisibleTo(healer))
+	require.False(t, tools["deployThing"].VisibleTo(healer))
+	require.Contains(t, tools["rollbackThing"].Definition.Description, "deploy or remediate")
 }

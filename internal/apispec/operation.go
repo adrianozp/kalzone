@@ -18,6 +18,7 @@ type Operation struct {
 	Path     string
 	Summary  string
 	Scope    scope.Scope
+	Also     scope.Scope
 	Session  bool
 	Gated    bool
 	Waits    bool

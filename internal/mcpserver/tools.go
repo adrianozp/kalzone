@@ -40,6 +40,7 @@ type run func(ctx context.Context, engine http.Handler, origin *http.Request, ar
 type Tool struct {
 	Definition *mcp.Tool
 	Scope      scope.Scope
+	Also       scope.Scope
 	run        run
 }
 
@@ -67,7 +68,7 @@ func Build(catalog *apispec.Catalog, raw []byte) ([]Tool, error) {
 }
 
 func (t Tool) VisibleTo(a actor.Actor) bool {
-	return t.Scope == "" || a.Token.Has(t.Scope)
+	return t.Scope == "" || a.Token.Has(t.Scope) || (t.Also != "" && a.Token.Has(t.Also))
 }
 
 func toolFor(doc document, op apispec.Operation) (Tool, error) {
@@ -83,7 +84,7 @@ func toolFor(doc document, op apispec.Operation) (Tool, error) {
 	if op.ID == purgeID {
 		c = withConfirm(c)
 	}
-	return Tool{Definition: definition(op, c.input), Scope: op.Scope, run: c.run}, nil
+	return Tool{Definition: definition(op, c.input), Scope: op.Scope, Also: op.Also, run: c.run}, nil
 }
 
 func withConfirm(c call) call {
@@ -105,9 +106,16 @@ func description(op apispec.Operation) string {
 		parts = append(parts, notes)
 	}
 	if op.Scope != "" {
-		parts = append(parts, "Needs scope "+string(op.Scope)+".")
+		parts = append(parts, needsScope(op))
 	}
 	return strings.Join(parts, " ")
+}
+
+func needsScope(op apispec.Operation) string {
+	if op.Also == "" {
+		return "Needs scope " + string(op.Scope) + "."
+	}
+	return "Needs scope " + string(op.Scope) + " or " + string(op.Also) + "."
 }
 
 func annotations(method string) *mcp.ToolAnnotations {

@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/klzn-labs/kalzone/app/release/entities"
-	"github.com/klzn-labs/kalzone/app/release/repositories/githubapp"
-	"github.com/klzn-labs/kalzone/internal/fakegithub"
-	"github.com/klzn-labs/kalzone/pkg/config"
+	"github.com/adrianozp/kalzone/app/release/entities"
+	"github.com/adrianozp/kalzone/app/release/repositories/githubapp"
+	"github.com/adrianozp/kalzone/internal/fakegithub"
+	"github.com/adrianozp/kalzone/pkg/config"
 	"github.com/stretchr/testify/require"
 )
 

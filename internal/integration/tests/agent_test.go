@@ -8,11 +8,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/deploy/entities"
-	"github.com/klzn-labs/kalzone/app/deploy/repositories/mysql"
-	"github.com/klzn-labs/kalzone/internal/agent"
-	"github.com/klzn-labs/kalzone/internal/integration"
-	"github.com/klzn-labs/kalzone/pkg/agentapi"
+	"github.com/adrianozp/kalzone/app/deploy/entities"
+	"github.com/adrianozp/kalzone/app/deploy/repositories/mysql"
+	"github.com/adrianozp/kalzone/internal/agent"
+	"github.com/adrianozp/kalzone/internal/integration"
+	"github.com/adrianozp/kalzone/pkg/agentapi"
 	"github.com/stretchr/testify/require"
 )
 

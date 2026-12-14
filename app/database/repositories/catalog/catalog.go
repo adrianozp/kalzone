@@ -3,8 +3,8 @@ package catalog
 import (
 	"context"
 
-	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
-	"github.com/klzn-labs/kalzone/app/database/usecases/databases"
+	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
+	"github.com/adrianozp/kalzone/app/database/usecases/databases"
 )
 
 type ServiceFinder interface {

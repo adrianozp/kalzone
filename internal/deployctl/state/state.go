@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/deployctl/atomicfile"
+	"github.com/adrianozp/kalzone/internal/deployctl/atomicfile"
 )
 
 type State struct {

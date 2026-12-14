@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/discord"
-	"github.com/klzn-labs/kalzone/pkg/config"
+	"github.com/adrianozp/kalzone/internal/discord"
+	"github.com/adrianozp/kalzone/pkg/config"
 	"github.com/stretchr/testify/require"
 )
 

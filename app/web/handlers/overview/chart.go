@@ -4,7 +4,7 @@ import (
 	"sort"
 	"time"
 
-	deploy "github.com/klzn-labs/kalzone/app/deploy/entities"
+	deploy "github.com/adrianozp/kalzone/app/deploy/entities"
 )
 
 const chartDays = 14

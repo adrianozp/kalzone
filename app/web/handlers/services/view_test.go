@@ -4,11 +4,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/authz"
-	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
-	deploy "github.com/klzn-labs/kalzone/app/deploy/entities"
-	release "github.com/klzn-labs/kalzone/app/release/entities"
-	"github.com/klzn-labs/kalzone/app/web"
+	"github.com/adrianozp/kalzone/app/authz"
+	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
+	deploy "github.com/adrianozp/kalzone/app/deploy/entities"
+	release "github.com/adrianozp/kalzone/app/release/entities"
+	"github.com/adrianozp/kalzone/app/web"
 	"github.com/stretchr/testify/require"
 )
 

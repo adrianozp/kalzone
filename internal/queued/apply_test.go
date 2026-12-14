@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/klzn-labs/kalzone/pkg/queuedapi"
+	"github.com/adrianozp/kalzone/pkg/queuedapi"
 	"github.com/stretchr/testify/require"
 )
 

@@ -3,12 +3,12 @@ package environment
 import (
 	"context"
 
-	"github.com/klzn-labs/kalzone/app/authz"
-	deploy "github.com/klzn-labs/kalzone/app/deploy/entities"
-	"github.com/klzn-labs/kalzone/app/deploy/usecases/deployments"
-	identity "github.com/klzn-labs/kalzone/app/identity/entities"
-	release "github.com/klzn-labs/kalzone/app/release/entities"
-	"github.com/klzn-labs/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/app/authz"
+	deploy "github.com/adrianozp/kalzone/app/deploy/entities"
+	"github.com/adrianozp/kalzone/app/deploy/usecases/deployments"
+	identity "github.com/adrianozp/kalzone/app/identity/entities"
+	release "github.com/adrianozp/kalzone/app/release/entities"
+	"github.com/adrianozp/kalzone/pkg/actor"
 )
 
 const recentDeployments = 5

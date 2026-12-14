@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/envfile"
+	"github.com/adrianozp/kalzone/internal/envfile"
 )
 
 type Config struct {

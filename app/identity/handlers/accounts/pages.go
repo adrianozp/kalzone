@@ -6,15 +6,15 @@ import (
 	"log"
 	"net/http"
 
+	"github.com/adrianozp/kalzone/app/identity/entities"
+	"github.com/adrianozp/kalzone/app/identity/handlers/auth"
+	"github.com/adrianozp/kalzone/app/identity/handlers/guard"
+	usecase "github.com/adrianozp/kalzone/app/identity/usecases/accounts"
+	"github.com/adrianozp/kalzone/app/web"
+	"github.com/adrianozp/kalzone/internal/httpserver"
+	"github.com/adrianozp/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/pkg/config"
 	"github.com/gin-gonic/gin"
-	"github.com/klzn-labs/kalzone/app/identity/entities"
-	"github.com/klzn-labs/kalzone/app/identity/handlers/auth"
-	"github.com/klzn-labs/kalzone/app/identity/handlers/guard"
-	usecase "github.com/klzn-labs/kalzone/app/identity/usecases/accounts"
-	"github.com/klzn-labs/kalzone/app/web"
-	"github.com/klzn-labs/kalzone/internal/httpserver"
-	"github.com/klzn-labs/kalzone/pkg/apperror"
-	"github.com/klzn-labs/kalzone/pkg/config"
 )
 
 const linkGone = "This link is no longer valid."

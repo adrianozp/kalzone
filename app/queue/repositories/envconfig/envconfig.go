@@ -3,8 +3,8 @@ package envconfig
 import (
 	"context"
 
-	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
-	envconfig "github.com/klzn-labs/kalzone/app/envconfig/entities"
+	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
+	envconfig "github.com/adrianozp/kalzone/app/envconfig/entities"
 )
 
 type ServiceFinder interface {

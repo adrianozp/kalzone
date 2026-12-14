@@ -3,8 +3,8 @@ package catalog
 import (
 	"context"
 
-	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
-	"github.com/klzn-labs/kalzone/app/envconfig/entities"
+	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
+	"github.com/adrianozp/kalzone/app/envconfig/entities"
 )
 
 type ServiceLister interface {

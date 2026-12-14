@@ -5,7 +5,7 @@ import (
 	"io"
 	"path/filepath"
 
-	"github.com/klzn-labs/kalzone/install"
+	"github.com/adrianozp/kalzone/install"
 )
 
 const (

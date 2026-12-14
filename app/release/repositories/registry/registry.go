@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/klzn-labs/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/pkg/apperror"
 )
 
 const manifestTypes = "application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, " +

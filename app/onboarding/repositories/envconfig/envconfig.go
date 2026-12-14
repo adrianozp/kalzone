@@ -3,8 +3,8 @@ package envconfig
 import (
 	"context"
 
-	envconfig "github.com/klzn-labs/kalzone/app/envconfig/entities"
-	"github.com/klzn-labs/kalzone/app/onboarding/entities"
+	envconfig "github.com/adrianozp/kalzone/app/envconfig/entities"
+	"github.com/adrianozp/kalzone/app/onboarding/entities"
 )
 
 const devEnvironment = "dev"

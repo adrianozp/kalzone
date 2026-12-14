@@ -4,10 +4,10 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/klzn-labs/kalzone/app/cron/entities"
-	"github.com/klzn-labs/kalzone/app/cron/usecases/crons"
-	"github.com/klzn-labs/kalzone/pkg/actor"
-	"github.com/klzn-labs/kalzone/pkg/approval"
+	"github.com/adrianozp/kalzone/app/cron/entities"
+	"github.com/adrianozp/kalzone/app/cron/usecases/crons"
+	"github.com/adrianozp/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/approval"
 )
 
 type Crons interface {

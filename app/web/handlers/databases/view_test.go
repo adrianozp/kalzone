@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/database/usecases/databases"
+	"github.com/adrianozp/kalzone/app/database/usecases/databases"
 	"github.com/stretchr/testify/require"
 )
 

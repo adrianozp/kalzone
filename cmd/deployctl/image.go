@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/klzn-labs/kalzone/internal/deployctl/state"
+	"github.com/adrianozp/kalzone/internal/deployctl/state"
 )
 
 func resolveImage(opts options) (string, string, error) {

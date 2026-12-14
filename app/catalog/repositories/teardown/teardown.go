@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 
-	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
-	deploy "github.com/klzn-labs/kalzone/app/deploy/entities"
-	"github.com/klzn-labs/kalzone/pkg/actor"
-	"github.com/klzn-labs/kalzone/pkg/approval"
+	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
+	deploy "github.com/adrianozp/kalzone/app/deploy/entities"
+	"github.com/adrianozp/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/approval"
 )
 
 type Deployments interface {

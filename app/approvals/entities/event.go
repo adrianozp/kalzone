@@ -1,8 +1,8 @@
 package entities
 
 import (
-	"github.com/klzn-labs/kalzone/pkg/actor"
-	"github.com/klzn-labs/kalzone/pkg/events"
+	"github.com/adrianozp/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/events"
 )
 
 func (r Request) ApprovePath() string {

@@ -1,17 +1,17 @@
 package modules
 
 import (
-	"github.com/klzn-labs/kalzone/app/authz"
-	"github.com/klzn-labs/kalzone/app/catalog/usecases/services"
-	"github.com/klzn-labs/kalzone/app/envconfig/usecases/configs"
-	onboardingHandler "github.com/klzn-labs/kalzone/app/onboarding/handlers/onboarding"
-	onboardingCatalog "github.com/klzn-labs/kalzone/app/onboarding/repositories/catalog"
-	onboardingConfig "github.com/klzn-labs/kalzone/app/onboarding/repositories/envconfig"
-	onboardingGitHub "github.com/klzn-labs/kalzone/app/onboarding/repositories/github"
-	"github.com/klzn-labs/kalzone/app/onboarding/repositories/registry"
-	"github.com/klzn-labs/kalzone/app/onboarding/usecases/onboarding"
-	"github.com/klzn-labs/kalzone/app/release/repositories/githubapp"
-	"github.com/klzn-labs/kalzone/pkg/config"
+	"github.com/adrianozp/kalzone/app/authz"
+	"github.com/adrianozp/kalzone/app/catalog/usecases/services"
+	"github.com/adrianozp/kalzone/app/envconfig/usecases/configs"
+	onboardingHandler "github.com/adrianozp/kalzone/app/onboarding/handlers/onboarding"
+	onboardingCatalog "github.com/adrianozp/kalzone/app/onboarding/repositories/catalog"
+	onboardingConfig "github.com/adrianozp/kalzone/app/onboarding/repositories/envconfig"
+	onboardingGitHub "github.com/adrianozp/kalzone/app/onboarding/repositories/github"
+	"github.com/adrianozp/kalzone/app/onboarding/repositories/registry"
+	"github.com/adrianozp/kalzone/app/onboarding/usecases/onboarding"
+	"github.com/adrianozp/kalzone/app/release/repositories/githubapp"
+	"github.com/adrianozp/kalzone/pkg/config"
 	"go.uber.org/fx"
 )
 

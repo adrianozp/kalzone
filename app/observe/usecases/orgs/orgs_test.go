@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/klzn-labs/kalzone/app/observe/entities"
-	"github.com/klzn-labs/kalzone/app/observe/usecases/orgs"
+	"github.com/adrianozp/kalzone/app/observe/entities"
+	"github.com/adrianozp/kalzone/app/observe/usecases/orgs"
 	"github.com/stretchr/testify/require"
 )
 

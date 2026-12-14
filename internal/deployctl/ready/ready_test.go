@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/deployctl/service"
+	"github.com/adrianozp/kalzone/internal/deployctl/service"
 )
 
 type fakeClock struct {

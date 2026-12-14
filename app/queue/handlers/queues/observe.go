@@ -3,12 +3,12 @@ package queues
 import (
 	"net/http"
 
+	"github.com/adrianozp/kalzone/app/queue/entities"
+	"github.com/adrianozp/kalzone/internal/apispec"
+	"github.com/adrianozp/kalzone/internal/requestctx"
+	"github.com/adrianozp/kalzone/pkg/clock"
+	"github.com/adrianozp/kalzone/pkg/page"
 	"github.com/gin-gonic/gin"
-	"github.com/klzn-labs/kalzone/app/queue/entities"
-	"github.com/klzn-labs/kalzone/internal/apispec"
-	"github.com/klzn-labs/kalzone/internal/requestctx"
-	"github.com/klzn-labs/kalzone/pkg/clock"
-	"github.com/klzn-labs/kalzone/pkg/page"
 )
 
 func (h QueuesHandler) Stats(c *gin.Context) {

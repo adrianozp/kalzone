@@ -5,7 +5,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/klzn-labs/kalzone/pkg/events"
+	"github.com/adrianozp/kalzone/pkg/events"
 	"go.uber.org/fx"
 )
 

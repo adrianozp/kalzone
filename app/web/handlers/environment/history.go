@@ -3,8 +3,8 @@ package environment
 import (
 	"context"
 
-	envconfig "github.com/klzn-labs/kalzone/app/envconfig/entities"
-	"github.com/klzn-labs/kalzone/pkg/apperror"
+	envconfig "github.com/adrianozp/kalzone/app/envconfig/entities"
+	"github.com/adrianozp/kalzone/pkg/apperror"
 )
 
 const historyLimit = 20

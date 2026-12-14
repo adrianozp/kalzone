@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/klzn-labs/kalzone/internal/deployctl/deploy"
-	"github.com/klzn-labs/kalzone/internal/deployctl/state"
+	"github.com/adrianozp/kalzone/internal/deployctl/deploy"
+	"github.com/adrianozp/kalzone/internal/deployctl/state"
 	"github.com/stretchr/testify/require"
 )
 

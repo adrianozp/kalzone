@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/klzn-labs/kalzone/app/observe/entities"
-	"github.com/klzn-labs/kalzone/app/observe/usecases/dashboards"
+	"github.com/adrianozp/kalzone/app/observe/entities"
+	"github.com/adrianozp/kalzone/app/observe/usecases/dashboards"
 	"github.com/stretchr/testify/require"
 )
 

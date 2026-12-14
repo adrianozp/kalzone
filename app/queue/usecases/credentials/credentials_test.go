@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/queue/entities"
-	"github.com/klzn-labs/kalzone/app/queue/usecases/credentials"
-	"github.com/klzn-labs/kalzone/internal/secretbox"
-	"github.com/klzn-labs/kalzone/pkg/clock"
+	"github.com/adrianozp/kalzone/app/queue/entities"
+	"github.com/adrianozp/kalzone/app/queue/usecases/credentials"
+	"github.com/adrianozp/kalzone/internal/secretbox"
+	"github.com/adrianozp/kalzone/pkg/clock"
 	"github.com/stretchr/testify/require"
 )
 

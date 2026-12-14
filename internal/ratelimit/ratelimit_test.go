@@ -3,7 +3,7 @@ package ratelimit_test
 import (
 	"testing"
 
-	"github.com/klzn-labs/kalzone/internal/ratelimit"
+	"github.com/adrianozp/kalzone/internal/ratelimit"
 	"github.com/stretchr/testify/require"
 )
 

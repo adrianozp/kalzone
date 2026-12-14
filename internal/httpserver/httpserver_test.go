@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/adrianozp/kalzone/internal/httpserver"
+	"github.com/adrianozp/kalzone/internal/httpserver/wait"
+	"github.com/adrianozp/kalzone/pkg/config"
 	"github.com/gin-gonic/gin"
-	"github.com/klzn-labs/kalzone/internal/httpserver"
-	"github.com/klzn-labs/kalzone/internal/httpserver/wait"
-	"github.com/klzn-labs/kalzone/pkg/config"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/fx/fxtest"
 )

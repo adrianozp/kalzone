@@ -3,8 +3,8 @@ package databases
 import (
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/database/entities"
-	"github.com/klzn-labs/kalzone/app/database/usecases/databases"
+	"github.com/adrianozp/kalzone/app/database/entities"
+	"github.com/adrianozp/kalzone/app/database/usecases/databases"
 )
 
 const (

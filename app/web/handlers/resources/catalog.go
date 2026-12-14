@@ -3,8 +3,8 @@ package resources
 import (
 	"context"
 
-	resources "github.com/klzn-labs/kalzone/app/resources/entities"
-	"github.com/klzn-labs/kalzone/pkg/actor"
+	resources "github.com/adrianozp/kalzone/app/resources/entities"
+	"github.com/adrianozp/kalzone/pkg/actor"
 )
 
 type Usage struct {

@@ -3,8 +3,8 @@ package web_test
 import (
 	"testing"
 
-	"github.com/klzn-labs/kalzone/app/web"
-	"github.com/klzn-labs/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/app/web"
+	"github.com/adrianozp/kalzone/pkg/actor"
 	"github.com/stretchr/testify/require"
 )
 

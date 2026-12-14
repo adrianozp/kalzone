@@ -11,8 +11,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/klzn-labs/kalzone/app/observe/handlers/proxy"
-	"github.com/klzn-labs/kalzone/pkg/config"
+	"github.com/adrianozp/kalzone/app/observe/handlers/proxy"
+	"github.com/adrianozp/kalzone/pkg/config"
 	"gopkg.in/yaml.v3"
 )
 

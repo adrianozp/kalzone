@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/deployctl/analysis"
+	"github.com/adrianozp/kalzone/internal/deployctl/analysis"
 	"gopkg.in/yaml.v3"
 )
 

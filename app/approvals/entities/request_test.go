@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/approvals/entities"
-	"github.com/klzn-labs/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/app/approvals/entities"
+	"github.com/adrianozp/kalzone/pkg/actor"
 	"github.com/stretchr/testify/require"
 )
 

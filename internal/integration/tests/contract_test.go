@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/klzn-labs/kalzone/internal/apispec"
-	"github.com/klzn-labs/kalzone/internal/integration"
-	"github.com/klzn-labs/kalzone/pkg/agentapi"
+	"github.com/adrianozp/kalzone/internal/apispec"
+	"github.com/adrianozp/kalzone/internal/integration"
+	"github.com/adrianozp/kalzone/pkg/agentapi"
 	"github.com/stretchr/testify/require"
 )
 

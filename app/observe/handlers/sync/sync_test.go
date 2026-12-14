@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/observe/handlers/sync"
-	"github.com/klzn-labs/kalzone/pkg/events"
+	"github.com/adrianozp/kalzone/app/observe/handlers/sync"
+	"github.com/adrianozp/kalzone/pkg/events"
 	"github.com/stretchr/testify/require"
 )
 

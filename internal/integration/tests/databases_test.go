@@ -8,10 +8,10 @@ import (
 	"net/url"
 	"testing"
 
+	"github.com/adrianozp/kalzone/internal/integration"
+	"github.com/adrianozp/kalzone/internal/testdb"
+	"github.com/adrianozp/kalzone/pkg/uuid"
 	driver "github.com/go-sql-driver/mysql"
-	"github.com/klzn-labs/kalzone/internal/integration"
-	"github.com/klzn-labs/kalzone/internal/testdb"
-	"github.com/klzn-labs/kalzone/pkg/uuid"
 	"github.com/stretchr/testify/require"
 )
 

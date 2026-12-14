@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/adrianozp/kalzone/internal/requestctx"
+	"github.com/adrianozp/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/config"
 	"github.com/golang-jwt/jwt/v5"
-	"github.com/klzn-labs/kalzone/internal/requestctx"
-	"github.com/klzn-labs/kalzone/pkg/actor"
-	"github.com/klzn-labs/kalzone/pkg/config"
 	"github.com/stretchr/testify/require"
 )
 

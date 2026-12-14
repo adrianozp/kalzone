@@ -6,13 +6,13 @@ import (
 	"net/http"
 	"net/url"
 
+	deploy "github.com/adrianozp/kalzone/app/deploy/entities"
+	observe "github.com/adrianozp/kalzone/app/observe/entities"
+	"github.com/adrianozp/kalzone/app/web"
+	"github.com/adrianozp/kalzone/internal/httpserver"
+	"github.com/adrianozp/kalzone/internal/requestctx"
+	"github.com/adrianozp/kalzone/pkg/clock"
 	"github.com/gin-gonic/gin"
-	deploy "github.com/klzn-labs/kalzone/app/deploy/entities"
-	observe "github.com/klzn-labs/kalzone/app/observe/entities"
-	"github.com/klzn-labs/kalzone/app/web"
-	"github.com/klzn-labs/kalzone/internal/httpserver"
-	"github.com/klzn-labs/kalzone/internal/requestctx"
-	"github.com/klzn-labs/kalzone/pkg/clock"
 )
 
 const (

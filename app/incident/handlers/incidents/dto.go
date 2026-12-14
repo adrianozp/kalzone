@@ -3,9 +3,9 @@ package incidents
 import (
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/incident/entities"
-	"github.com/klzn-labs/kalzone/app/incident/usecases/incidents"
-	"github.com/klzn-labs/kalzone/internal/apispec"
+	"github.com/adrianozp/kalzone/app/incident/entities"
+	"github.com/adrianozp/kalzone/app/incident/usecases/incidents"
+	"github.com/adrianozp/kalzone/internal/apispec"
 )
 
 type IncidentDTO struct {

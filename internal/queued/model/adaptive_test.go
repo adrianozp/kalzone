@@ -3,7 +3,7 @@ package model_test
 import (
 	"testing"
 
-	"github.com/klzn-labs/kalzone/internal/queued/model"
+	"github.com/adrianozp/kalzone/internal/queued/model"
 	"github.com/stretchr/testify/require"
 )
 

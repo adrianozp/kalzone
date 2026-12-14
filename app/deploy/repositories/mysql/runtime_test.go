@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/deploy/entities"
-	"github.com/klzn-labs/kalzone/app/deploy/repositories/mysql"
-	"github.com/klzn-labs/kalzone/internal/testdb"
+	"github.com/adrianozp/kalzone/app/deploy/entities"
+	"github.com/adrianozp/kalzone/app/deploy/repositories/mysql"
+	"github.com/adrianozp/kalzone/internal/testdb"
 	"github.com/stretchr/testify/require"
 )
 

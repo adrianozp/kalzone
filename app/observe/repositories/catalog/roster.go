@@ -3,8 +3,8 @@ package catalog
 import (
 	"context"
 
-	identity "github.com/klzn-labs/kalzone/app/identity/entities"
-	"github.com/klzn-labs/kalzone/app/observe/entities"
+	identity "github.com/adrianozp/kalzone/app/identity/entities"
+	"github.com/adrianozp/kalzone/app/observe/entities"
 )
 
 type UserLister interface {

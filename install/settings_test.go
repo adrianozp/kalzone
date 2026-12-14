@@ -3,7 +3,7 @@ package install_test
 import (
 	"testing"
 
-	"github.com/klzn-labs/kalzone/install"
+	"github.com/adrianozp/kalzone/install"
 	"github.com/stretchr/testify/require"
 )
 

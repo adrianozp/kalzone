@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"time"
 
-	deploy "github.com/klzn-labs/kalzone/app/deploy/entities"
-	release "github.com/klzn-labs/kalzone/app/release/entities"
-	"github.com/klzn-labs/kalzone/pkg/approval"
-	"github.com/klzn-labs/kalzone/pkg/clock"
+	deploy "github.com/adrianozp/kalzone/app/deploy/entities"
+	release "github.com/adrianozp/kalzone/app/release/entities"
+	"github.com/adrianozp/kalzone/pkg/approval"
+	"github.com/adrianozp/kalzone/pkg/clock"
 )
 
 const (

@@ -4,11 +4,11 @@ import (
 	"strings"
 	"time"
 
+	cronsUsecase "github.com/adrianozp/kalzone/app/cron/usecases/crons"
+	"github.com/adrianozp/kalzone/app/web"
+	"github.com/adrianozp/kalzone/internal/requestctx"
+	"github.com/adrianozp/kalzone/pkg/apperror"
 	"github.com/gin-gonic/gin"
-	cronsUsecase "github.com/klzn-labs/kalzone/app/cron/usecases/crons"
-	"github.com/klzn-labs/kalzone/app/web"
-	"github.com/klzn-labs/kalzone/internal/requestctx"
-	"github.com/klzn-labs/kalzone/pkg/apperror"
 )
 
 func (h CronsHandler) Create(c *gin.Context) {

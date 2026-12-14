@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/klzn-labs/kalzone/app/access/entities"
-	"github.com/klzn-labs/kalzone/app/access/usecases/source"
-	"github.com/klzn-labs/kalzone/app/authz"
+	"github.com/adrianozp/kalzone/app/access/entities"
+	"github.com/adrianozp/kalzone/app/access/usecases/source"
+	"github.com/adrianozp/kalzone/app/authz"
 	"github.com/stretchr/testify/require"
 )
 

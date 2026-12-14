@@ -1,4 +1,4 @@
-module github.com/klzn-labs/kalzone
+module github.com/adrianozp/kalzone
 
 go 1.26.0
 

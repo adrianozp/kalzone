@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/identity/entities"
-	"github.com/klzn-labs/kalzone/pkg/actor"
-	"github.com/klzn-labs/kalzone/pkg/clock"
+	"github.com/adrianozp/kalzone/app/identity/entities"
+	"github.com/adrianozp/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/clock"
 	"github.com/stretchr/testify/require"
 )
 

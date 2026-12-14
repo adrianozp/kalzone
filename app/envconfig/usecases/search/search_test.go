@@ -4,10 +4,10 @@ import (
 	"context"
 	"testing"
 
-	"github.com/klzn-labs/kalzone/app/envconfig/entities"
-	"github.com/klzn-labs/kalzone/app/envconfig/usecases/search"
-	"github.com/klzn-labs/kalzone/pkg/actor"
-	"github.com/klzn-labs/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/app/envconfig/entities"
+	"github.com/adrianozp/kalzone/app/envconfig/usecases/search"
+	"github.com/adrianozp/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/apperror"
 	"github.com/stretchr/testify/require"
 )
 

@@ -4,8 +4,8 @@ import (
 	"sort"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/envconfig/entities"
-	"github.com/klzn-labs/kalzone/internal/apispec"
+	"github.com/adrianozp/kalzone/app/envconfig/entities"
+	"github.com/adrianozp/kalzone/internal/apispec"
 )
 
 type specDTO struct {

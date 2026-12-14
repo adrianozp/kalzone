@@ -7,14 +7,14 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/adrianozp/kalzone/app/queue/entities"
+	"github.com/adrianozp/kalzone/app/queue/usecases/gateway"
+	"github.com/adrianozp/kalzone/internal/httperror"
+	"github.com/adrianozp/kalzone/internal/httpserver"
+	"github.com/adrianozp/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/pkg/config"
+	"github.com/adrianozp/kalzone/pkg/queuedapi"
 	"github.com/gin-gonic/gin"
-	"github.com/klzn-labs/kalzone/app/queue/entities"
-	"github.com/klzn-labs/kalzone/app/queue/usecases/gateway"
-	"github.com/klzn-labs/kalzone/internal/httperror"
-	"github.com/klzn-labs/kalzone/internal/httpserver"
-	"github.com/klzn-labs/kalzone/pkg/apperror"
-	"github.com/klzn-labs/kalzone/pkg/config"
-	"github.com/klzn-labs/kalzone/pkg/queuedapi"
 )
 
 var (

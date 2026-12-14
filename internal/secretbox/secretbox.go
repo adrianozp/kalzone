@@ -8,7 +8,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/klzn-labs/kalzone/pkg/config"
+	"github.com/adrianozp/kalzone/pkg/config"
 )
 
 var (

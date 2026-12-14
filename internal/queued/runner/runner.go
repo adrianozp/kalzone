@@ -5,7 +5,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/klzn-labs/kalzone/pkg/queuedapi"
+	"github.com/adrianozp/kalzone/pkg/queuedapi"
 )
 
 type ControlPlane interface {

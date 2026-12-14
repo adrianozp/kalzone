@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	identity "github.com/klzn-labs/kalzone/app/identity/entities"
-	"github.com/klzn-labs/kalzone/app/observe/entities"
-	"github.com/klzn-labs/kalzone/app/observe/repositories/catalog"
+	identity "github.com/adrianozp/kalzone/app/identity/entities"
+	"github.com/adrianozp/kalzone/app/observe/entities"
+	"github.com/adrianozp/kalzone/app/observe/repositories/catalog"
 	"github.com/stretchr/testify/require"
 )
 

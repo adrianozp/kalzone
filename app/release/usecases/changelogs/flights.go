@@ -3,7 +3,7 @@ package changelogs
 import (
 	"sync"
 
-	"github.com/klzn-labs/kalzone/app/release/entities"
+	"github.com/adrianozp/kalzone/app/release/entities"
 )
 
 type flight struct {

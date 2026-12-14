@@ -3,14 +3,14 @@ package web
 import (
 	"context"
 
-	approvals "github.com/klzn-labs/kalzone/app/approvals/entities"
-	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
-	database "github.com/klzn-labs/kalzone/app/database/entities"
-	deploy "github.com/klzn-labs/kalzone/app/deploy/entities"
-	observe "github.com/klzn-labs/kalzone/app/observe/entities"
-	"github.com/klzn-labs/kalzone/app/observe/usecases/health"
-	release "github.com/klzn-labs/kalzone/app/release/entities"
-	"github.com/klzn-labs/kalzone/pkg/actor"
+	approvals "github.com/adrianozp/kalzone/app/approvals/entities"
+	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
+	database "github.com/adrianozp/kalzone/app/database/entities"
+	deploy "github.com/adrianozp/kalzone/app/deploy/entities"
+	observe "github.com/adrianozp/kalzone/app/observe/entities"
+	"github.com/adrianozp/kalzone/app/observe/usecases/health"
+	release "github.com/adrianozp/kalzone/app/release/entities"
+	"github.com/adrianozp/kalzone/pkg/actor"
 )
 
 const (

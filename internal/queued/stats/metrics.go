@@ -4,8 +4,8 @@ import (
 	"maps"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/queued/dispatch"
-	"github.com/klzn-labs/kalzone/internal/queued/model"
+	"github.com/adrianozp/kalzone/internal/queued/dispatch"
+	"github.com/adrianozp/kalzone/internal/queued/model"
 	"github.com/prometheus/client_golang/prometheus"
 )
 

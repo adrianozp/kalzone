@@ -5,8 +5,8 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/klzn-labs/kalzone/internal/integration"
-	"github.com/klzn-labs/kalzone/pkg/agentapi"
+	"github.com/adrianozp/kalzone/internal/integration"
+	"github.com/adrianozp/kalzone/pkg/agentapi"
 	"github.com/stretchr/testify/require"
 )
 

@@ -6,7 +6,7 @@ import (
 	"math"
 	"strings"
 
-	observe "github.com/klzn-labs/kalzone/app/observe/entities"
+	observe "github.com/adrianozp/kalzone/app/observe/entities"
 )
 
 const (

@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/queued/model"
-	"github.com/klzn-labs/kalzone/internal/queued/signing"
+	"github.com/adrianozp/kalzone/internal/queued/model"
+	"github.com/adrianozp/kalzone/internal/queued/signing"
 )
 
 const errorBodyLimit = 512

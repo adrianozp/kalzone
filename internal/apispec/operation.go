@@ -4,10 +4,10 @@ import (
 	"slices"
 	"sync"
 
+	"github.com/adrianozp/kalzone/pkg/approval"
+	"github.com/adrianozp/kalzone/pkg/page"
+	"github.com/adrianozp/kalzone/pkg/scope"
 	"github.com/gin-gonic/gin"
-	"github.com/klzn-labs/kalzone/pkg/approval"
-	"github.com/klzn-labs/kalzone/pkg/page"
-	"github.com/klzn-labs/kalzone/pkg/scope"
 )
 
 const BasePath = "/api/v1"

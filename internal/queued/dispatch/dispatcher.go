@@ -7,8 +7,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/queued/backend"
-	"github.com/klzn-labs/kalzone/internal/queued/model"
+	"github.com/adrianozp/kalzone/internal/queued/backend"
+	"github.com/adrianozp/kalzone/internal/queued/model"
 	"golang.org/x/time/rate"
 )
 

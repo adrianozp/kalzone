@@ -4,7 +4,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/queue/entities"
+	"github.com/adrianozp/kalzone/app/queue/entities"
 )
 
 type StatsStore struct {

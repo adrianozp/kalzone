@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/queued/backend"
-	"github.com/klzn-labs/kalzone/internal/queued/model"
+	"github.com/adrianozp/kalzone/internal/queued/backend"
+	"github.com/adrianozp/kalzone/internal/queued/model"
 	"github.com/nats-io/nats.go"
 	js "github.com/nats-io/nats.go/jetstream"
 )

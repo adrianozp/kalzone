@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/klzn-labs/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/actor"
 )
 
 type Event struct {

@@ -1,17 +1,17 @@
 package modules
 
 import (
-	cronCatalog "github.com/klzn-labs/kalzone/app/cron/repositories/catalog"
-	"github.com/klzn-labs/kalzone/app/cron/usecases/crons"
-	"github.com/klzn-labs/kalzone/app/database/usecases/databases"
-	queueCatalog "github.com/klzn-labs/kalzone/app/queue/repositories/catalog"
-	"github.com/klzn-labs/kalzone/app/queue/usecases/queues"
-	"github.com/klzn-labs/kalzone/app/resources/entities"
-	resourcesHandler "github.com/klzn-labs/kalzone/app/resources/handlers/resources"
-	resourcesCron "github.com/klzn-labs/kalzone/app/resources/repositories/cron"
-	resourcesDatabase "github.com/klzn-labs/kalzone/app/resources/repositories/database"
-	resourcesQueue "github.com/klzn-labs/kalzone/app/resources/repositories/queue"
-	"github.com/klzn-labs/kalzone/app/resources/usecases/resources"
+	cronCatalog "github.com/adrianozp/kalzone/app/cron/repositories/catalog"
+	"github.com/adrianozp/kalzone/app/cron/usecases/crons"
+	"github.com/adrianozp/kalzone/app/database/usecases/databases"
+	queueCatalog "github.com/adrianozp/kalzone/app/queue/repositories/catalog"
+	"github.com/adrianozp/kalzone/app/queue/usecases/queues"
+	"github.com/adrianozp/kalzone/app/resources/entities"
+	resourcesHandler "github.com/adrianozp/kalzone/app/resources/handlers/resources"
+	resourcesCron "github.com/adrianozp/kalzone/app/resources/repositories/cron"
+	resourcesDatabase "github.com/adrianozp/kalzone/app/resources/repositories/database"
+	resourcesQueue "github.com/adrianozp/kalzone/app/resources/repositories/queue"
+	"github.com/adrianozp/kalzone/app/resources/usecases/resources"
 	"go.uber.org/fx"
 )
 

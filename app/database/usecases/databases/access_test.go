@@ -3,7 +3,7 @@ package databases_test
 import (
 	"testing"
 
-	"github.com/klzn-labs/kalzone/app/database/usecases/databases"
+	"github.com/adrianozp/kalzone/app/database/usecases/databases"
 	"github.com/stretchr/testify/require"
 )
 

@@ -4,8 +4,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/klzn-labs/kalzone/pkg/apperror"
-	"github.com/klzn-labs/kalzone/pkg/slug"
+	"github.com/adrianozp/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/pkg/slug"
 )
 
 var (

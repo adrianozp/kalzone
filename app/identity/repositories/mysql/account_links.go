@@ -5,8 +5,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/identity/entities"
-	"github.com/klzn-labs/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/app/identity/entities"
+	"github.com/adrianozp/kalzone/pkg/apperror"
 	"gorm.io/gorm"
 )
 

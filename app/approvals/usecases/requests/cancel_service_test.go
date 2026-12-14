@@ -3,8 +3,8 @@ package requests_test
 import (
 	"testing"
 
-	"github.com/klzn-labs/kalzone/app/approvals/entities"
-	"github.com/klzn-labs/kalzone/pkg/approval"
+	"github.com/adrianozp/kalzone/app/approvals/entities"
+	"github.com/adrianozp/kalzone/pkg/approval"
 	"github.com/stretchr/testify/require"
 )
 

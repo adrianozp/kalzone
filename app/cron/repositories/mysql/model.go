@@ -3,7 +3,7 @@ package mysql
 import (
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/cron/entities"
+	"github.com/adrianozp/kalzone/app/cron/entities"
 )
 
 type cronModel struct {

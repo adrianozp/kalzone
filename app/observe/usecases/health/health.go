@@ -5,10 +5,10 @@ import (
 	"sync"
 	"time"
 
-	catalog "github.com/klzn-labs/kalzone/app/catalog/entities"
-	"github.com/klzn-labs/kalzone/app/observe/entities"
-	"github.com/klzn-labs/kalzone/pkg/clock"
-	"github.com/klzn-labs/kalzone/pkg/config"
+	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
+	"github.com/adrianozp/kalzone/app/observe/entities"
+	"github.com/adrianozp/kalzone/pkg/clock"
+	"github.com/adrianozp/kalzone/pkg/config"
 )
 
 var builtIn = config.Health{ResponseMS: 300, CPUPercent: 70, DBCPUPercent: 70}

@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/klzn-labs/kalzone/pkg/agentapi"
+	"github.com/adrianozp/kalzone/pkg/agentapi"
 )
 
 func (r Runtime) Platform(ctx context.Context, name string) (agentapi.PlatformReport, bool, error) {

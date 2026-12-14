@@ -3,8 +3,8 @@ package registry_test
 import (
 	"testing"
 
-	"github.com/klzn-labs/kalzone/internal/queued/registry"
-	"github.com/klzn-labs/kalzone/pkg/queuedapi"
+	"github.com/adrianozp/kalzone/internal/queued/registry"
+	"github.com/adrianozp/kalzone/pkg/queuedapi"
 	"github.com/stretchr/testify/require"
 )
 

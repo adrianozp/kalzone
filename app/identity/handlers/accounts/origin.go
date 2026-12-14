@@ -5,8 +5,8 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/adrianozp/kalzone/app/web"
 	"github.com/gin-gonic/gin"
-	"github.com/klzn-labs/kalzone/app/web"
 )
 
 type wrongOriginData struct {

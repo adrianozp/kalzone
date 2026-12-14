@@ -3,9 +3,9 @@ package record
 import (
 	"context"
 
-	"github.com/klzn-labs/kalzone/app/audit/entities"
-	"github.com/klzn-labs/kalzone/pkg/events"
-	"github.com/klzn-labs/kalzone/pkg/uuid"
+	"github.com/adrianozp/kalzone/app/audit/entities"
+	"github.com/adrianozp/kalzone/pkg/events"
+	"github.com/adrianozp/kalzone/pkg/uuid"
 )
 
 type EventStore interface {

@@ -3,8 +3,8 @@ package changelogs_test
 import (
 	"testing"
 
-	"github.com/klzn-labs/kalzone/app/release/entities"
-	"github.com/klzn-labs/kalzone/pkg/approval"
+	"github.com/adrianozp/kalzone/app/release/entities"
+	"github.com/adrianozp/kalzone/pkg/approval"
 	"github.com/stretchr/testify/require"
 )
 

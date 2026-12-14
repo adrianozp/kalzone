@@ -3,7 +3,7 @@ package query
 import (
 	"context"
 
-	"github.com/klzn-labs/kalzone/app/audit/entities"
+	"github.com/adrianozp/kalzone/app/audit/entities"
 )
 
 const (

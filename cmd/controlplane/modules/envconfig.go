@@ -1,17 +1,17 @@
 package modules
 
 import (
-	"github.com/klzn-labs/kalzone/app/authz"
-	"github.com/klzn-labs/kalzone/app/catalog/usecases/environments"
-	"github.com/klzn-labs/kalzone/app/catalog/usecases/services"
-	configsHandler "github.com/klzn-labs/kalzone/app/envconfig/handlers/configs"
-	searchHandler "github.com/klzn-labs/kalzone/app/envconfig/handlers/search"
-	"github.com/klzn-labs/kalzone/app/envconfig/repositories/catalog"
-	"github.com/klzn-labs/kalzone/app/envconfig/repositories/mysql"
-	"github.com/klzn-labs/kalzone/app/envconfig/usecases/configs"
-	"github.com/klzn-labs/kalzone/app/envconfig/usecases/search"
-	"github.com/klzn-labs/kalzone/internal/eventbus"
-	"github.com/klzn-labs/kalzone/internal/secretbox"
+	"github.com/adrianozp/kalzone/app/authz"
+	"github.com/adrianozp/kalzone/app/catalog/usecases/environments"
+	"github.com/adrianozp/kalzone/app/catalog/usecases/services"
+	configsHandler "github.com/adrianozp/kalzone/app/envconfig/handlers/configs"
+	searchHandler "github.com/adrianozp/kalzone/app/envconfig/handlers/search"
+	"github.com/adrianozp/kalzone/app/envconfig/repositories/catalog"
+	"github.com/adrianozp/kalzone/app/envconfig/repositories/mysql"
+	"github.com/adrianozp/kalzone/app/envconfig/usecases/configs"
+	"github.com/adrianozp/kalzone/app/envconfig/usecases/search"
+	"github.com/adrianozp/kalzone/internal/eventbus"
+	"github.com/adrianozp/kalzone/internal/secretbox"
 	"go.uber.org/fx"
 )
 

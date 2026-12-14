@@ -7,10 +7,10 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/adrianozp/kalzone/internal/db"
+	"github.com/adrianozp/kalzone/internal/migrator"
+	"github.com/adrianozp/kalzone/pkg/config"
 	driver "github.com/go-sql-driver/mysql"
-	"github.com/klzn-labs/kalzone/internal/db"
-	"github.com/klzn-labs/kalzone/internal/migrator"
-	"github.com/klzn-labs/kalzone/pkg/config"
 	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"
 )

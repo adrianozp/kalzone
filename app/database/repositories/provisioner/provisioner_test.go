@@ -7,11 +7,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/adrianozp/kalzone/app/database/repositories/provisioner"
+	"github.com/adrianozp/kalzone/internal/testdb"
+	"github.com/adrianozp/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/pkg/config"
 	driver "github.com/go-sql-driver/mysql"
-	"github.com/klzn-labs/kalzone/app/database/repositories/provisioner"
-	"github.com/klzn-labs/kalzone/internal/testdb"
-	"github.com/klzn-labs/kalzone/pkg/apperror"
-	"github.com/klzn-labs/kalzone/pkg/config"
 	"github.com/stretchr/testify/require"
 )
 

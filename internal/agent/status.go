@@ -4,7 +4,7 @@ import (
 	"context"
 	"log"
 
-	"github.com/klzn-labs/kalzone/pkg/agentapi"
+	"github.com/adrianozp/kalzone/pkg/agentapi"
 )
 
 func (a Agent) StatusOnce(ctx context.Context) int {

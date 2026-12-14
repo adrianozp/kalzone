@@ -10,7 +10,7 @@ import (
 
 	"github.com/adrianozp/gaardrail/pkg/control"
 	"github.com/adrianozp/gaardrail/pkg/control/filter"
-	"github.com/klzn-labs/kalzone/internal/queued/model"
+	"github.com/adrianozp/kalzone/internal/queued/model"
 	"github.com/prometheus/client_golang/prometheus"
 )
 

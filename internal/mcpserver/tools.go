@@ -7,9 +7,9 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/klzn-labs/kalzone/internal/apispec"
-	"github.com/klzn-labs/kalzone/pkg/actor"
-	"github.com/klzn-labs/kalzone/pkg/scope"
+	"github.com/adrianozp/kalzone/internal/apispec"
+	"github.com/adrianozp/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/pkg/scope"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 

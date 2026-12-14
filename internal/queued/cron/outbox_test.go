@@ -3,8 +3,8 @@ package cron_test
 import (
 	"testing"
 
-	"github.com/klzn-labs/kalzone/internal/queued/cron"
-	"github.com/klzn-labs/kalzone/pkg/queuedapi"
+	"github.com/adrianozp/kalzone/internal/queued/cron"
+	"github.com/adrianozp/kalzone/pkg/queuedapi"
 	"github.com/stretchr/testify/require"
 )
 

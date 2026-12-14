@@ -3,10 +3,10 @@ package resources
 import (
 	"context"
 
-	"github.com/klzn-labs/kalzone/app/web/handlers/crons"
-	"github.com/klzn-labs/kalzone/app/web/handlers/databases"
-	"github.com/klzn-labs/kalzone/app/web/handlers/queues"
-	"github.com/klzn-labs/kalzone/pkg/actor"
+	"github.com/adrianozp/kalzone/app/web/handlers/crons"
+	"github.com/adrianozp/kalzone/app/web/handlers/databases"
+	"github.com/adrianozp/kalzone/app/web/handlers/queues"
+	"github.com/adrianozp/kalzone/pkg/actor"
 )
 
 const (

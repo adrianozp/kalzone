@@ -4,12 +4,12 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/adrianozp/kalzone/app/database/entities"
+	"github.com/adrianozp/kalzone/app/database/usecases/databases"
+	"github.com/adrianozp/kalzone/app/web"
+	"github.com/adrianozp/kalzone/internal/requestctx"
+	"github.com/adrianozp/kalzone/pkg/apperror"
 	"github.com/gin-gonic/gin"
-	"github.com/klzn-labs/kalzone/app/database/entities"
-	"github.com/klzn-labs/kalzone/app/database/usecases/databases"
-	"github.com/klzn-labs/kalzone/app/web"
-	"github.com/klzn-labs/kalzone/internal/requestctx"
-	"github.com/klzn-labs/kalzone/pkg/apperror"
 )
 
 const nextDeployNote = "; it takes effect on the service's next deploy"

@@ -1,8 +1,8 @@
 package changelogs
 
 import (
-	"github.com/klzn-labs/kalzone/app/release/entities"
-	"github.com/klzn-labs/kalzone/pkg/approval"
+	"github.com/adrianozp/kalzone/app/release/entities"
+	"github.com/adrianozp/kalzone/pkg/approval"
 )
 
 func shipCommit(c entities.Commit) approval.ShipCommit {

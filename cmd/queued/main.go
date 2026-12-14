@@ -9,7 +9,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/queued"
+	"github.com/adrianozp/kalzone/internal/queued"
 	"github.com/nats-io/nats.go"
 )
 

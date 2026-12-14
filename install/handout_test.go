@@ -8,10 +8,10 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/adrianozp/kalzone/app/observe/handlers/proxy"
+	"github.com/adrianozp/kalzone/install"
+	"github.com/adrianozp/kalzone/pkg/config"
 	"github.com/joho/godotenv"
-	"github.com/klzn-labs/kalzone/app/observe/handlers/proxy"
-	"github.com/klzn-labs/kalzone/install"
-	"github.com/klzn-labs/kalzone/pkg/config"
 	"github.com/nats-io/nats-server/v2/conf"
 	"github.com/spf13/viper"
 	"github.com/stretchr/testify/require"

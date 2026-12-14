@@ -3,7 +3,7 @@ package entities
 import (
 	"time"
 
-	"github.com/klzn-labs/kalzone/pkg/uuid"
+	"github.com/adrianozp/kalzone/pkg/uuid"
 )
 
 type LinkKind string

@@ -2,7 +2,7 @@ package governor
 
 import (
 	"github.com/adrianozp/gaardrail/pkg/control"
-	"github.com/klzn-labs/kalzone/internal/queued/model"
+	"github.com/adrianozp/kalzone/internal/queued/model"
 	"github.com/prometheus/client_golang/prometheus"
 )
 

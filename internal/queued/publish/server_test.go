@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/queued/model"
-	"github.com/klzn-labs/kalzone/internal/queued/natstest"
-	"github.com/klzn-labs/kalzone/internal/queued/publish"
-	"github.com/klzn-labs/kalzone/internal/queued/registry"
+	"github.com/adrianozp/kalzone/internal/queued/model"
+	"github.com/adrianozp/kalzone/internal/queued/natstest"
+	"github.com/adrianozp/kalzone/internal/queued/publish"
+	"github.com/adrianozp/kalzone/internal/queued/registry"
 	"github.com/stretchr/testify/require"
 )
 

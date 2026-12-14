@@ -1,9 +1,9 @@
 package modules
 
 import (
-	"github.com/klzn-labs/kalzone/app/access/usecases/source"
-	"github.com/klzn-labs/kalzone/app/authz"
-	"github.com/klzn-labs/kalzone/app/catalog/usecases/environments"
+	"github.com/adrianozp/kalzone/app/access/usecases/source"
+	"github.com/adrianozp/kalzone/app/authz"
+	"github.com/adrianozp/kalzone/app/catalog/usecases/environments"
 	"go.uber.org/fx"
 )
 

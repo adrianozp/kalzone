@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/klzn-labs/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/pkg/apperror"
 )
 
 var patchKeys = []string{"spec", "env", "message"}

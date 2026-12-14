@@ -3,9 +3,9 @@ package queuedfeed
 import (
 	"context"
 
-	"github.com/klzn-labs/kalzone/app/cron/entities"
-	"github.com/klzn-labs/kalzone/app/cron/usecases/executor"
-	"github.com/klzn-labs/kalzone/pkg/queuedapi"
+	"github.com/adrianozp/kalzone/app/cron/entities"
+	"github.com/adrianozp/kalzone/app/cron/usecases/executor"
+	"github.com/adrianozp/kalzone/pkg/queuedapi"
 )
 
 type Executor interface {

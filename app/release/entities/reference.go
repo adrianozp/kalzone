@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/klzn-labs/kalzone/pkg/apperror"
+	"github.com/adrianozp/kalzone/pkg/apperror"
 )
 
 type ReferenceKind string

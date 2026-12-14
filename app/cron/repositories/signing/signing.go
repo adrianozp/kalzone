@@ -3,8 +3,8 @@ package signing
 import (
 	"context"
 
-	"github.com/klzn-labs/kalzone/app/cron/usecases/executor"
-	"github.com/klzn-labs/kalzone/app/queue/usecases/credentials"
+	"github.com/adrianozp/kalzone/app/cron/usecases/executor"
+	"github.com/adrianozp/kalzone/app/queue/usecases/credentials"
 )
 
 type Credentials interface {

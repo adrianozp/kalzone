@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/deployctl/analysis"
-	"github.com/klzn-labs/kalzone/internal/deployctl/service"
+	"github.com/adrianozp/kalzone/internal/deployctl/analysis"
+	"github.com/adrianozp/kalzone/internal/deployctl/service"
 )
 
 type Checker struct {

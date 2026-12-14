@@ -3,7 +3,7 @@ package mysql
 import (
 	"time"
 
-	"github.com/klzn-labs/kalzone/app/database/entities"
+	"github.com/adrianozp/kalzone/app/database/entities"
 )
 
 type databaseModel struct {

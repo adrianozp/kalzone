@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/klzn-labs/kalzone/app/observe/usecases/dashboards"
+	"github.com/adrianozp/kalzone/app/observe/usecases/dashboards"
 	"github.com/stretchr/testify/require"
 )
 

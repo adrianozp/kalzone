@@ -3,8 +3,8 @@ package changelogs
 import (
 	"context"
 
-	"github.com/klzn-labs/kalzone/app/release/entities"
-	"github.com/klzn-labs/kalzone/pkg/approval"
+	"github.com/adrianozp/kalzone/app/release/entities"
+	"github.com/adrianozp/kalzone/pkg/approval"
 )
 
 func (u ChangelogsUsecase) grouped(ctx context.Context, s span, c entities.Comparison, direction string) (approval.Ships, error) {

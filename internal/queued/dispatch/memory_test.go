@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/queued/model"
+	"github.com/adrianozp/kalzone/internal/queued/model"
 )
 
 type memory struct {

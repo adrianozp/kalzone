@@ -3,8 +3,8 @@ package catalog
 import (
 	"context"
 
-	queue "github.com/klzn-labs/kalzone/app/queue/entities"
-	"github.com/klzn-labs/kalzone/pkg/actor"
+	queue "github.com/adrianozp/kalzone/app/queue/entities"
+	"github.com/adrianozp/kalzone/pkg/actor"
 )
 
 type QueueLister interface {

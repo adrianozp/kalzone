@@ -9,8 +9,8 @@ import (
 	"path"
 	"strings"
 
+	"github.com/adrianozp/kalzone/internal/requestctx"
 	"github.com/gin-gonic/gin"
-	"github.com/klzn-labs/kalzone/internal/requestctx"
 )
 
 type Page struct {

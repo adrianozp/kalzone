@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/klzn-labs/kalzone/pkg/config"
+	"github.com/adrianozp/kalzone/pkg/config"
 	"github.com/stretchr/testify/require"
 )
 

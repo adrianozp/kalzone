@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
-	"github.com/klzn-labs/kalzone/app/deploy/entities"
-	"github.com/klzn-labs/kalzone/pkg/clock"
+	"github.com/adrianozp/kalzone/app/deploy/entities"
+	"github.com/adrianozp/kalzone/pkg/clock"
 )
 
 func (u AgentsUsecase) Report(ctx context.Context, agent, deploymentID string, lines []string) error {

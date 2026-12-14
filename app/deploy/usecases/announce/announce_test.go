@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/klzn-labs/kalzone/app/deploy/usecases/announce"
-	"github.com/klzn-labs/kalzone/pkg/config"
-	"github.com/klzn-labs/kalzone/pkg/events"
+	"github.com/adrianozp/kalzone/app/deploy/usecases/announce"
+	"github.com/adrianozp/kalzone/pkg/config"
+	"github.com/adrianozp/kalzone/pkg/events"
 	"github.com/stretchr/testify/require"
 )
 

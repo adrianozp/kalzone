@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/klzn-labs/kalzone/internal/envfile"
+	"github.com/adrianozp/kalzone/internal/envfile"
 	"github.com/stretchr/testify/require"
 )
 

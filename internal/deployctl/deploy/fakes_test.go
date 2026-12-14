@@ -8,12 +8,12 @@ import (
 	"log"
 	"time"
 
-	"github.com/klzn-labs/kalzone/internal/deployctl/analysis"
-	"github.com/klzn-labs/kalzone/internal/deployctl/record"
-	"github.com/klzn-labs/kalzone/internal/deployctl/router"
-	"github.com/klzn-labs/kalzone/internal/deployctl/runtime"
-	"github.com/klzn-labs/kalzone/internal/deployctl/service"
-	"github.com/klzn-labs/kalzone/internal/deployctl/state"
+	"github.com/adrianozp/kalzone/internal/deployctl/analysis"
+	"github.com/adrianozp/kalzone/internal/deployctl/record"
+	"github.com/adrianozp/kalzone/internal/deployctl/router"
+	"github.com/adrianozp/kalzone/internal/deployctl/runtime"
+	"github.com/adrianozp/kalzone/internal/deployctl/service"
+	"github.com/adrianozp/kalzone/internal/deployctl/state"
 )
 
 type world struct {

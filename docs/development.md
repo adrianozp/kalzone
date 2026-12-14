@@ -160,7 +160,10 @@ Tests share it, so they run with `-p 1`.
 
 ## Releasing
 
-`Release` in GitHub Actions builds `adrianozdp/platform-controlplane` and deploys it
-blue-green through [kalzone-infra](https://github.com/adrianozp/kalzone-infra)'s deployctl.
+Every push to `main`, a merged pull request included, runs `Release` in GitHub
+Actions: the tests, then the control plane, agent and queue gateway images, then a
+blue-green deploy of `adrianozdp/platform-controlplane` through
+[kalzone-infra](https://github.com/adrianozp/kalzone-infra)'s deployctl. Pull requests
+run the tests as `CI`. Run `Release` by hand to deploy again or to pick a canary.
 The repository needs `DOCKER_USERNAME`, `DOCKER_PASSWORD`,
 `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` and `INFRA_DEPLOY_KEY`.

@@ -1,6 +1,8 @@
 name: Release
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       strategy:
@@ -14,28 +16,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  ci:
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-    outputs:
-      passed: ${{ steps.check.outputs.passed }}
-    steps:
-      - id: check
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          runs=$(gh run list -R "${{ github.repository }}" --workflow ci.yml --commit "${{ github.sha }}" --status success --json databaseId --jq length)
-          if [ "$runs" -gt 0 ]; then echo "passed=true" >> "$GITHUB_OUTPUT"; else echo "passed=false" >> "$GITHUB_OUTPUT"; fi
-
   test:
-    needs: ci
-    if: needs.ci.outputs.passed != 'true'
     uses: ./.github/workflows/ci.yml
 
   publish:
-    needs: [ci, test]
-    if: ${{ !failure() && !cancelled() }}
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -72,8 +57,7 @@ jobs:
           docker push adrianozdp/platform-queued:${{ github.sha }}
 
   install-deployctl:
-    needs: [ci, test]
-    if: ${{ !failure() && !cancelled() }}
+    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -89,7 +73,6 @@ jobs:
 
   deploy:
     needs: [publish, install-deployctl]
-    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     concurrency:
@@ -105,7 +88,7 @@ jobs:
           service: controlplane
           image: adrianozdp/platform-controlplane:${{ github.sha }}
           version: ${{ github.sha }}
-          strategy: ${{ inputs.strategy }}
+          strategy: ${{ inputs.strategy || 'bluegreen' }}
           vps_host: ${{ secrets.VPS_HOST }}
           vps_user: ${{ secrets.VPS_USER }}
           vps_ssh_key: ${{ secrets.VPS_SSH_KEY }}

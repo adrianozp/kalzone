@@ -25,7 +25,7 @@ var excluded = map[string]bool{
 	"getOpenAPI": true, "getMe": true, "listTokens": true, "createToken": true, "revokeToken": true,
 	"putMember": true, "removeMember": true,
 	"listUsers": true, "getUser": true, "setAdmin": true,
-	"deleteService": true, "deleteQueue": true, "unsetSecret": true,
+	"deleteService": true, "deleteQueue": true, "unsetSecret": true, "removeFromEnvironment": true,
 }
 
 type call struct {

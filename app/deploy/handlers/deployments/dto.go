@@ -17,8 +17,8 @@ type DeploymentDTO struct {
 	ReleaseNumber  int         `json:"release_number"`
 	ImageRef       string      `json:"image_ref"`
 	ConfigRevision int         `json:"config_revision"`
-	Strategy       string      `json:"strategy" enum:"bluegreen,canary"`
-	Trigger        string      `json:"trigger" enum:"manual,promote,rollback,config,reconcile,push"`
+	Strategy       string      `json:"strategy" enum:"bluegreen,canary,remove"`
+	Trigger        string      `json:"trigger" enum:"manual,promote,rollback,config,reconcile,push,decommission"`
 	Status         string      `json:"status" enum:"pending,in_progress,succeeded,failed,cancelled"`
 	Agent          string      `json:"agent,omitempty"`
 	Message        string      `json:"message,omitempty"`
@@ -166,7 +166,7 @@ func toTargets(targets []targetDTO) []deployments.Target {
 	return result
 }
 
-type applyDTO struct {
+type serviceInEnvironmentDTO struct {
 	Service     string `json:"service" binding:"required"`
 	Environment string `json:"environment" binding:"required"`
 }

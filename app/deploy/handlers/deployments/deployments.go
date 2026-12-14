@@ -27,6 +27,7 @@ type Deployments interface {
 	DeployAll(ctx context.Context, a actor.Actor, b deployments.Batch) ([]entities.Deployment, error)
 	PromoteAll(ctx context.Context, a actor.Actor, targets []deployments.Target, from string) ([]entities.Deployment, error)
 	ApplyConfig(ctx context.Context, a actor.Actor, serviceSlug, environment string) (entities.Deployment, error)
+	TakeOut(ctx context.Context, a actor.Actor, serviceSlug, environment string) (entities.Deployment, error)
 	Promote(ctx context.Context, a actor.Actor, serviceSlug, from, to string) (entities.Deployment, error)
 	Rollback(ctx context.Context, a actor.Actor, deploymentID string) (entities.Deployment, error)
 }
@@ -107,11 +108,21 @@ func (h DeploymentsHandler) Promote(c *gin.Context) {
 
 func (h DeploymentsHandler) ApplyConfig(c *gin.Context) {
 	d, ok := wait.Duration(c)
-	var body applyDTO
+	var body serviceInEnvironmentDTO
 	if !ok || !httperror.BindStrict(c, &body) {
 		return
 	}
 	dep, err := h.deployments.ApplyConfig(c.Request.Context(), requestctx.ActorFrom(c), body.Service, body.Environment)
+	h.started(c, d, dep, err)
+}
+
+func (h DeploymentsHandler) TakeOut(c *gin.Context) {
+	d, ok := wait.Duration(c)
+	var body serviceInEnvironmentDTO
+	if !ok || !httperror.BindStrict(c, &body) {
+		return
+	}
+	dep, err := h.deployments.TakeOut(c.Request.Context(), requestctx.ActorFrom(c), body.Service, body.Environment)
 	h.started(c, d, dep, err)
 }
 
@@ -197,7 +208,9 @@ func changeOperations(h DeploymentsHandler) []apispec.Operation {
 		{ID: "promoteDeployment", Method: http.MethodPost, Path: "/deployments/promotions", Summary: "Deploy what runs in one environment to another, for one service or up to 10 targets",
 			Scope: scope.Deploy, Gated: true, Waits: true, Body: promoteDTO{}, Status: http.StatusAccepted, Response: acceptedBatch, Handler: h.Promote},
 		{ID: "applyConfig", Method: http.MethodPost, Path: "/deployments/config-applications", Summary: "Redeploy the live release with the current config",
-			Scope: scope.Deploy, Gated: true, Waits: true, Body: applyDTO{}, Status: http.StatusAccepted, Response: accepted, Handler: h.ApplyConfig},
+			Scope: scope.Deploy, Gated: true, Waits: true, Body: serviceInEnvironmentDTO{}, Status: http.StatusAccepted, Response: accepted, Handler: h.ApplyConfig},
+		{ID: "removeFromEnvironment", Method: http.MethodPost, Path: "/deployments/removals", Summary: "Stop a service in one environment and remove its containers; the service and its config stay, and deploying a release brings it back",
+			Scope: scope.Deploy, Gated: true, Waits: true, Body: serviceInEnvironmentDTO{}, Status: http.StatusAccepted, Response: accepted, Handler: h.TakeOut},
 		{ID: "rollbackDeployment", Method: http.MethodPost, Path: "/deployments/:id/rollback", Summary: "Deploy an earlier succeeded deployment's release and config again",
 			Scope: scope.Deploy, Also: scope.Remediate, Gated: true, Waits: true, Params: deploymentParams{}, Status: http.StatusAccepted, Response: accepted, Handler: h.Rollback},
 	}

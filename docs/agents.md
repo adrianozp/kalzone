@@ -91,8 +91,9 @@ claude mcp add --transport http kalzone https://platform.kalz.one/mcp \
   approvals, audit and error hints; an error comes back as a tool error with the
   error body.
 - `tools/list` shows only the tools the token's scopes allow.
-- Not tools: tokens, users, changing roles, deleting a service,
-  deleting a queue, unsetting a secret, `getMe` and the document itself.
+- Not tools: tokens, users, changing roles, deleting a service, taking a
+  service out of an environment, deleting a queue, unsetting a secret, `getMe`
+  and the document itself.
 - Tools that start a build or a deployment take `wait: true` to answer once the
   result is final (up to 120s); the `wait` tool waits on a release, a deployment or a
   change request by `kind` and `id`, for up to `seconds` (120 by default). An answer

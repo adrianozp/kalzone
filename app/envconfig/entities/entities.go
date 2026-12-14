@@ -15,7 +15,7 @@ type Spec struct {
 }
 
 func DefaultSpec() Spec {
-	return Spec{Port: 8080, HealthPath: "/healthz", MemoryMB: 256, CPUMillis: 250, Replicas: 1}
+	return Spec{Port: 8080, HealthPath: "/healthz", MemoryMB: 256, CPUMillis: 0, Replicas: 1}
 }
 
 type Revision struct {

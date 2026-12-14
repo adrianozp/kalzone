@@ -12,6 +12,11 @@ const (
 	MaxValueBytes  = 4096
 	MaxSecretBytes = 8192
 	MaxAliases     = 5
+
+	MinMemoryMB  = 32
+	MaxMemoryMB  = 4096
+	MinCPUMillis = 50
+	MaxCPUMillis = 4000
 )
 
 var (
@@ -68,8 +73,8 @@ func (s Spec) Validate() error {
 		{s.Port >= 1 && s.Port <= 65535, "port must be between 1 and 65535"},
 		{strings.HasPrefix(s.HealthPath, "/") && len(s.HealthPath) <= 255, "health path must start with /"},
 		{s.Host == "" || hostPattern.MatchString(s.Host), "host must be a lowercase domain name"},
-		{s.MemoryMB >= 32 && s.MemoryMB <= 4096, "memory must be between 32 and 4096 MB"},
-		{s.CPUMillis >= 50 && s.CPUMillis <= 4000, "CPU must be between 50 and 4000 millicores"},
+		{s.MemoryMB >= MinMemoryMB && s.MemoryMB <= MaxMemoryMB, fmt.Sprintf("memory must be between %d and %d MB", MinMemoryMB, MaxMemoryMB)},
+		{s.CPUMillis == 0 || (s.CPUMillis >= MinCPUMillis && s.CPUMillis <= MaxCPUMillis), fmt.Sprintf("CPU must be 0 (no limit) or between %d and %d millicores", MinCPUMillis, MaxCPUMillis)},
 		{s.Replicas >= 1 && s.Replicas <= 5, "replicas must be between 1 and 5"},
 		{len(s.Command) <= 255 && !strings.ContainsAny(s.Command, "\n\r"), "command must be one line of at most 255 characters"},
 	}

@@ -25,5 +25,5 @@ docker run -d --name kalzone-agent --network host --restart unless-stopped \
 
 Each service runs as the deployctl service `<service>-<environment>`. A service
 with a public host gets a `Host()` rule on Traefik's TLS entrypoint; one without
-runs as a worker and needs a command. Replicas and CPU limits are not applied by
-this runtime yet.
+runs as a worker and needs a command. Replicas are not applied by this runtime yet;
+a service with `cpu_millis` 0 runs without a CPU limit.

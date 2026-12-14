@@ -134,6 +134,10 @@ with exit status 1, and refuse in GitHub mode.
 | `PLATFORM_GRAFANA_ADMIN_PASSWORD` | | Its password |
 | `PLATFORM_TELEMETRY_ALL_TOKEN` | | Bearer token Grafana's main org reads every Loki tenant with; without it `/telemetry` answers 503 |
 | `PLATFORM_TELEMETRY_LOKI_URL` | `http://loki:3100` | Loki `/telemetry` reads, with one tenant per service and environment |
+| `PLATFORM_TELEMETRY_PROMETHEUS_URL` | `http://prometheus:9090` | Prometheus `queryMetrics` reads |
+| `PLATFORM_TELEMETRY_TEMPO_URL` | `http://tempo:3200` | Tempo `searchTraces` and `getTrace` read |
+| `PLATFORM_WORKLOAD_MEMORY_BUDGET_MB` | `0` | total memory limit of all workloads a resize may not exceed; 0 turns the check off |
+| `PLATFORM_WORKLOAD_MAX_CPU_MILLIS` | `0` | highest CPU limit a resize may give one workload; 0 turns the check off |
 | `PLATFORM_DEPLOY_TIMEOUT` | `30m` | deployments an agent stopped reporting on are failed after this |
 | `PLATFORM_QUEUES_TOKEN` | | shared secret the queue gateway authenticates with; the gateway API answers 503 without it |
 | `PLATFORM_QUEUES_GATEWAY_URL` | `http://queued:8080` | gateway address handed to services as `PLATFORM_QUEUE_URL` |

@@ -86,13 +86,13 @@ Anti-goals (from 2026-11-03, still binding):
 
 ```
 DNS:   kalzone.example.com and *.example.com → VPS IP
-curl -fsSL https://raw.githubusercontent.com/klzn-labs/kalzone/v1.0.0/install/compose.yml -o compose.yml
+curl -fsSL https://raw.githubusercontent.com/adrianozp/kalzone/v1.0.0/install/compose.yml -o compose.yml
 echo "KALZONE_DOMAIN=example.com" > .env
 docker compose up -d
 docker compose logs controlplane     → https://kalzone.example.com/join/…
 browser: username + password → registry username + access token (checked live)
          → claude mcp add --transport http kalzone https://kalzone.example.com/mcp --header "Authorization: Bearer …"
-Claude: "make me an app" → gh repo create … --template klzn-labs/kalzone-template → push → https://my-app.example.com
+Claude: "make me an app" → gh repo create … --template adrianozp/kalzone-template → push → https://my-app.example.com
 ```
 
 Or the person asks Claude to do it: the kalzone skill, made public, gains an "install Kalzone on
@@ -168,8 +168,8 @@ my VPS" part (SSH in, install Docker if missing, write `compose.yml` and `.env`,
 
 ### 5.5 Builds from the template
 
-- New public template repo `klzn-labs/kalzone-template`: `.github/workflows/kalzone.yml`, which
-  calls `klzn-labs/kalzone-actions/.github/workflows/build.yml`, and a `CLAUDE.md` with the app
+- New public template repo `adrianozp/kalzone-template`: `.github/workflows/kalzone.yml`, which
+  calls `adrianozp/kalzone/.github/workflows/build.yml`, and a `CLAUDE.md` with the app
   contract (listen on `$PORT`, answer `/healthz`, read `PLATFORM_DB_*`, the OTEL variables).
   Claude writes the Dockerfile for the app's language.
 - `build.yml` gains a push-started mode. With no `release_id`, it first calls

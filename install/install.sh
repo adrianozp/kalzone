@@ -35,7 +35,7 @@ usage() {
   cat <<EOF
 Installs Kalzone with Docker Compose, starts it and prints the link that creates the owner account.
 
-  curl -fsSL https://github.com/klzn-labs/kalzone/releases/latest/download/install.sh | sudo bash
+  curl -fsSL https://github.com/adrianozp/kalzone/releases/latest/download/install.sh | sudo bash
   curl -fsSL …/install.sh | sudo bash -s -- --domain example.com --size medium --yes
 
 Each option answers one question; answers already in .env are the defaults.
@@ -563,10 +563,10 @@ compose_url() {
 
 compose_url_for() {
   if [[ "$1" == edge ]]; then
-    printf 'https://raw.githubusercontent.com/klzn-labs/kalzone/main/install/compose.yml\n'
+    printf 'https://raw.githubusercontent.com/adrianozp/kalzone/main/install/compose.yml\n'
     return 0
   fi
-  printf 'https://github.com/klzn-labs/kalzone/releases/download/v%s/compose.yml\n' "$1"
+  printf 'https://github.com/adrianozp/kalzone/releases/download/v%s/compose.yml\n' "$1"
 }
 
 write_env() {

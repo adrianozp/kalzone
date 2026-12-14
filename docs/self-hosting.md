@@ -19,7 +19,7 @@ Create the DNS records first: Traefik asks Let's Encrypt for the certificates as
 Kalzone starts. Then run, on the server:
 
 ```
-curl -fsSL https://github.com/klzn-labs/kalzone/releases/latest/download/install.sh | sudo bash
+curl -fsSL https://github.com/adrianozp/kalzone/releases/latest/download/install.sh | sudo bash
 ```
 
 The installer checks the server: x86-64 Linux, Docker with the Compose plugin (it offers to
@@ -41,7 +41,7 @@ With `--yes`, or without a terminal, as when a script or an agent runs it, the i
 nothing and takes every default. Pass the answers as options:
 
 ```
-curl -fsSL https://github.com/klzn-labs/kalzone/releases/latest/download/install.sh | sudo bash -s -- --domain example.com --size medium --yes
+curl -fsSL https://github.com/adrianozp/kalzone/releases/latest/download/install.sh | sudo bash -s -- --domain example.com --size medium --yes
 ```
 
 | Option | Sets | Default |
@@ -89,7 +89,7 @@ smaller size removes it.
 Create the DNS records before the first `up`, then:
 
 ```
-curl -fsSL https://github.com/klzn-labs/kalzone/releases/latest/download/compose.yml -o compose.yml
+curl -fsSL https://github.com/adrianozp/kalzone/releases/latest/download/compose.yml -o compose.yml
 echo "KALZONE_DOMAIN=example.com" > .env
 docker compose up -d
 docker compose exec controlplane controlplane setup-link
@@ -140,7 +140,7 @@ while apps keep serving. Fix `.env` and run `docker compose up -d` again.
 Run the installer again:
 
 ```
-curl -fsSL https://github.com/klzn-labs/kalzone/releases/latest/download/install.sh | sudo bash
+curl -fsSL https://github.com/adrianozp/kalzone/releases/latest/download/install.sh | sudo bash
 ```
 
 It downloads the new release's `compose.yml` and the images, keeps `.env`, where your answers

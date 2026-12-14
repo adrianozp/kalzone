@@ -13,7 +13,7 @@ spec's step 3 (small-server defaults).
 ## What the person does
 
 ```
-curl -fsSL https://github.com/klzn-labs/kalzone/releases/latest/download/install.sh | sudo bash
+curl -fsSL https://github.com/adrianozp/kalzone/releases/latest/download/install.sh | sudo bash
 ```
 
 ```

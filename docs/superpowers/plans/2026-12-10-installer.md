@@ -124,7 +124,7 @@ git commit -m "Size the compose install from .env and run Tempo only with the tr
 Functions the unit test calls by sourcing the script (the file ends with `if [[ "${BASH_SOURCE[0]:-$0}" == "$0" ]]; then main "$@"; fi`, its only top-level command besides assignments and function definitions):
 - `size_for_memory KIB` prints `small`, `medium` or `large`.
 - `size_settings SIZE` prints the size's `KEY=value` lines (Global Constraints).
-- `compose_url_for VERSION` prints `https://raw.githubusercontent.com/klzn-labs/kalzone/main/install/compose.yml` for `edge`, else `https://github.com/klzn-labs/kalzone/releases/download/v<VERSION>/compose.yml`.
+- `compose_url_for VERSION` prints `https://raw.githubusercontent.com/adrianozp/kalzone/main/install/compose.yml` for `edge`, else `https://github.com/adrianozp/kalzone/releases/download/v<VERSION>/compose.yml`.
 - `valid_domain NAME` succeeds only for `^[a-z0-9-]+(\.[a-z0-9-]+)+$`, the rule `prepare` applies.
 - `env_value FILE KEY` prints the key's last value in FILE, nothing when absent or the file is missing.
 - `merged_env FILE` prints the new `.env`: FILE's lines whose key is not managed, in order, then the managed lines from the associative array `ANSWERS` (keys `KALZONE_DOMAIN KALZONE_HOST KALZONE_HTTPS KALZONE_ACME_EMAIL KALZONE_ALERT_WEBHOOK KALZONE_ROOT KALZONE_SIZE` plus the size's lines). An empty answer writes no line; `KALZONE_HOST` is written only when it differs from `kalzone.<domain>`; `KALZONE_HTTPS` only when `off`.
@@ -163,7 +163,7 @@ In `publish.yml`'s release job, pin it like `compose.yml`: `sed "s/^KALZONE_RELE
 
 - [ ] **Step 5: Document it**
 
-README quick start and `docs/self-hosting.md`'s Install section lead with `curl -fsSL https://github.com/klzn-labs/kalzone/releases/latest/download/install.sh | sudo bash`, show the `--yes` form with `--domain` and `--size`, and list the flags with what each sets. The current manual steps stay as "Install by hand". The sizes table from the spec goes in. Upgrade: re-run the installer; it downloads the release's `compose.yml` and keeps `.env`.
+README quick start and `docs/self-hosting.md`'s Install section lead with `curl -fsSL https://github.com/adrianozp/kalzone/releases/latest/download/install.sh | sudo bash`, show the `--yes` form with `--domain` and `--size`, and list the flags with what each sets. The current manual steps stay as "Install by hand". The sizes table from the spec goes in. Upgrade: re-run the installer; it downloads the release's `compose.yml` and keeps `.env`.
 
 - [ ] **Step 6: Verify**
 

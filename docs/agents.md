@@ -12,7 +12,8 @@ curl -H "Authorization: Bearer $PLATFORM_TOKEN" https://platform.kalz.one/api/v1
 A token acts for the person who made it and can do at most what that person's roles
 and its scopes allow. Scopes: `read`, `logs` (log endpoints come later;
 `read` does not include it), `services`, `services:admin`, `builds`, `config`,
-`secrets`, `deploy`, `protected`, `tokens:admin`. Roles are per service: `viewer`,
+`secrets`, `deploy`, `protected`, `tokens:admin`, `remediate` (roll back, pause or
+resume a queue, restart, resize, record incidents; see [Remediation](remediation.md)). Roles are per service: `viewer`,
 `dev` and `maintainer`; platform admins act on every service. Revoking a token frees its name; a token made by another token never
 outlives it. Tokens expire after 1 to 365 days (90 by default) and are shown
 once; only a hash is stored.

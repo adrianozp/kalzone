@@ -19,6 +19,14 @@
   (start), 11 (smoke), 12 (traffic gate) or 13 (anything else), and the agent
   inspects the candidate it left stopped.
 - Both reads are MCP tools too; `listLogs` shows only for tokens with `logs`.
+- `POST /api/v1/metrics/query` (`queryMetrics`, body `query`, and `time` or
+  `start`/`end`/`step`) runs PromQL over the series of the services the token's owner
+  has a role on, span metrics included (`traces_span_metrics_*` by `service_name`,
+  which is `<slug>-<env>`). Every selector gets a matcher for those services; a metric
+  family Kalzone does not know reads nothing.
+- `GET /api/v1/traces` (`searchTraces`: `service`, `env`, `since`, `min_duration_ms`,
+  `errors_only`; at most 20) and `GET /api/v1/traces/:id` (`getTrace`) read Tempo,
+  showing only spans of those services. All three need `read`.
 - Grafana's datasource uids are `PLATFORM_GRAFANA_PROMETHEUS_UID` (`prometheus`) and
   `PLATFORM_GRAFANA_LOKI_UID` (`loki`).
 - `/telemetry/all/loki/*` is the Loki datasource of Grafana's main org. It takes

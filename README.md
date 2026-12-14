@@ -54,6 +54,7 @@ GitHub repo ── build (Actions) ── release ── deployment (release + c
 | [Agents](docs/agents.md) | access tokens, the agent API, MCP, approvals |
 | [Services](docs/services.md) | onboarding, builds and releases, deleting a service |
 | [Diagnostics and telemetry](docs/observability.md) | runtime status, logs, deploy failures, Grafana orgs |
+| [Remediation](docs/remediation.md) | the `remediate` scope, restart and resize, incidents |
 | [Queues](docs/queues.md) | managed queues and the `queued` gateway |
 | [Host agent](docs/host-agent.md) | the agent that runs deployments on each host |
 | [Design specs](docs/superpowers/specs) | the design behind each feature |

@@ -31,8 +31,8 @@ func Test_Services_MapsAttachmentsPerService(t *testing.T) {
 
 	require.NoError(t, err)
 	require.Equal(t, []entities.Service{
-		{Slug: "api", Name: "API", Databases: []entities.Database{{Environment: "prod", Schema: "orders", User: "kz_orders", MaxConnections: 30}}},
-		{Slug: "web", Name: "Web", Databases: []entities.Database{}},
+		{ID: "s1", Slug: "api", Name: "API", Databases: []entities.Database{{Environment: "prod", Schema: "orders", User: "kz_orders", MaxConnections: 30}}},
+		{ID: "s2", Slug: "web", Name: "Web", Databases: []entities.Database{}},
 	}, got)
 }
 

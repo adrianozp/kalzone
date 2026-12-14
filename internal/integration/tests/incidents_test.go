@@ -53,6 +53,17 @@ func Test_AnIncidentIsOpenedFinishedAndRead(t *testing.T) {
 	require.NotEmpty(t, read.EndedAt)
 }
 
+func Test_WhoamiNamesTheTokenAnIncidentRecords(t *testing.T) {
+	s, p := setupPlaces(t)
+	healer := remediator(t, s, p)
+	var me whoami
+
+	opened := openIncident(t, healer)
+	healer.MustJSON(t, http.MethodGet, "/api/v1/whoami", nil, http.StatusOK, &me)
+
+	require.Equal(t, opened.TokenID, me.Token.ID)
+}
+
 func Test_FinishingTwiceConflicts(t *testing.T) {
 	s, p := setupPlaces(t)
 	healer := remediator(t, s, p)

@@ -23,6 +23,7 @@ type whoami struct {
 		Login string `json:"login"`
 	} `json:"owner"`
 	Token *struct {
+		ID     string   `json:"id"`
 		Name   string   `json:"name"`
 		Prefix string   `json:"prefix"`
 		Scopes []string `json:"scopes"`

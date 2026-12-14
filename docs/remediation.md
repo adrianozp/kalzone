@@ -52,3 +52,41 @@ approval.
   whoever has a role on its service, and to platform admins.
 - Opening and closing an incident needs the same role as a remediation on that
   service and environment. Both are in the audit log.
+
+## The remediator
+
+`cmd/remediator`, built into `adrianozdp/platform-remediator`, runs the agent. Grafana
+posts alert groups to `POST /alerts` with `Authorization: Bearer <REMEDIATOR_SECRET>`.
+Each firing group runs `claude -p` once, one group at a time, in an empty directory
+with no built-in tools and only the Kalzone MCP tools: the reads, the remediation
+actions, `wait`, `createIncident` and `finishIncident`. The prompt is
+`internal/remediator/prompt.md`. A group already queued or running, or finished in
+the last 30 minutes, is not run again; resolved groups start nothing.
+
+After each run the remediator closes as `failed` any incident its token opened and
+the agent left `investigating`. If the agent opened none, it records one as `failed`
+with the reason. It then posts each incident's status and report to Discord. When
+Claude refuses the credential or the account is over its limit, the post says
+"Remediation agent unavailable". On start it fails the incidents its token left
+open before a restart.
+
+Its token needs `read`, `logs`, `remediate` and `protected`, from an owner who is
+`maintainer` on the services it may act on, and should name those services. With
+bypass it acts alone on prod. Without it, a prod action becomes a change request: the
+agent escalates with the approval link, and nobody checks the alert again after the
+approval.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `REMEDIATOR_SECRET` | | bearer Grafana sends |
+| `REMEDIATOR_KALZONE_URL` | | control plane base URL; the MCP is at `/mcp` |
+| `REMEDIATOR_KALZONE_TOKEN` | | the remediator's Kalzone token |
+| `REMEDIATOR_DISCORD_WEBHOOK_URL` | | where reports go; empty sends none |
+| `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` | | Claude credential, from `claude setup-token` or the console |
+| `REMEDIATOR_MODEL` | `sonnet` | model for the run |
+| `REMEDIATOR_MAX_TURNS` | `60` | turns per run |
+| `REMEDIATOR_RUN_TIMEOUT` | `15m` | a run is stopped and failed after this |
+| `REMEDIATOR_CLAUDE` | `claude` | the Claude Code binary |
+| `REMEDIATOR_ADDR` | `:8080` | listen address |
+
+Every secret above can also come from a file: put its path in `<NAME>_FILE`.

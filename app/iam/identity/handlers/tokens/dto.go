@@ -55,6 +55,7 @@ type ownerDTO struct {
 }
 
 type tokenInfoDTO struct {
+	ID         string        `json:"id" description:"the token's id, as incidents and audit events record it"`
 	Name       string        `json:"name"`
 	Prefix     string        `json:"prefix"`
 	Scopes     []scope.Scope `json:"scopes"`
@@ -74,7 +75,7 @@ func toWhoami(w entities.Whoami) whoamiDTO {
 		return result
 	}
 	result.Token = &tokenInfoDTO{
-		Name: w.Token.Name, Prefix: w.Token.Prefix, Scopes: w.Token.Scopes, ServiceIDs: w.Token.ServiceIDs,
+		ID: w.Token.ID, Name: w.Token.Name, Prefix: w.Token.Prefix, Scopes: w.Token.Scopes, ServiceIDs: w.Token.ServiceIDs,
 		Bypass: w.Token.Bypass, ExpiresAt: w.Token.ExpiresAt,
 	}
 	return result

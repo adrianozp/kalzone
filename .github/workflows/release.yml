@@ -70,6 +70,10 @@ jobs:
         run: |
           docker build --target queued --build-arg BINARIES=prebuilt --build-arg VERSION=${{ github.sha }} -t adrianozdp/platform-queued:${{ github.sha }} .
           docker push adrianozdp/platform-queued:${{ github.sha }}
+      - name: Build and push the remediator
+        run: |
+          docker build --target remediator --build-arg BINARIES=prebuilt --build-arg VERSION=${{ github.sha }} -t adrianozdp/platform-remediator:${{ github.sha }} .
+          docker push adrianozdp/platform-remediator:${{ github.sha }}
 
   install-deployctl:
     needs: [ci, test]

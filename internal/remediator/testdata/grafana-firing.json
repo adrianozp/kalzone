@@ -1,0 +1,42 @@
+{
+  "receiver": "kalzone-remediator",
+  "status": "firing",
+  "orgId": 1,
+  "alerts": [
+    {
+      "status": "firing",
+      "labels": {"alertname": "High p95 latency", "app": "otel-frontend-proxy-prod", "grafana_folder": "Kalzone"},
+      "annotations": {"summary": "otel-frontend-proxy-prod p95 above 1s"},
+      "startsAt": "2026-12-14T10:00:00Z",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "generatorURL": "http://grafana:3000/grafana/alerting/grafana/p95/view",
+      "fingerprint": "5f0e6b8c2a1d4e7f",
+      "values": {"A": 1.7}
+    },
+    {
+      "status": "firing",
+      "labels": {"alertname": "Container CPU throttled", "name": "otel-astronomy-db-prod-green", "grafana_folder": "Kalzone"},
+      "annotations": {"summary": "otel-astronomy-db-prod-green throttled 80% of CPU periods"},
+      "startsAt": "2026-12-14T10:01:00Z",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "fingerprint": "8a3c1d2e4f5b6a7c"
+    },
+    {
+      "status": "resolved",
+      "labels": {"alertname": "High 5xx ratio", "app": "otel-frontend-prod"},
+      "annotations": {"summary": "otel-frontend-prod 5xx ratio above 2%"},
+      "startsAt": "2026-12-14T09:00:00Z",
+      "endsAt": "2026-12-14T09:30:00Z"
+    }
+  ],
+  "groupLabels": {"grafana_folder": "Kalzone"},
+  "commonLabels": {"grafana_folder": "Kalzone"},
+  "commonAnnotations": {},
+  "externalURL": "http://grafana:3000/grafana/",
+  "version": "1",
+  "groupKey": "{}/{app=~\"otel-.*\"}:{grafana_folder=\"Kalzone\"}",
+  "truncatedAlerts": 0,
+  "title": "[FIRING:2] Kalzone",
+  "state": "alerting",
+  "message": "**Firing**"
+}

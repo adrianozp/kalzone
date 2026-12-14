@@ -116,3 +116,18 @@ func Test_Notify_LogsFailuresWithoutTheWebhookURL(t *testing.T) {
 	require.NotContains(t, captured.String(), "secret")
 	require.NotContains(t, captured.String(), server.URL)
 }
+
+func Test_Send_WaitsForTheWebhookAndReturnsItsRefusal(t *testing.T) {
+	release := make(chan struct{})
+	close(release)
+	server, got := webhook(t, http.StatusBadRequest, release)
+
+	err := discord.New(server.URL).Send("remediation fixed")
+
+	require.Equal(t, "remediation fixed", (<-got).Content)
+	require.ErrorContains(t, err, "400 Bad Request")
+}
+
+func Test_Send_WithoutAURLDoesNothing(t *testing.T) {
+	require.NoError(t, discord.New("").Send("nobody hears this"))
+}

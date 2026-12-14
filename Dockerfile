@@ -26,6 +26,13 @@ USER queued
 EXPOSE 8080 9090
 ENTRYPOINT ["queued"]
 
+FROM node:22-alpine AS remediator
+RUN apk add --no-cache ca-certificates && npm install -g @anthropic-ai/claude-code@2.1.346 && npm cache clean --force
+COPY --from=binaries /out/remediator /usr/local/bin/remediator
+USER node
+EXPOSE 8080
+ENTRYPOINT ["remediator"]
+
 FROM alpine:3.22 AS controlplane
 RUN apk add --no-cache ca-certificates && adduser -D -H -u 10001 platform
 COPY --from=binaries /out/controlplane /usr/local/bin/controlplane

@@ -30,7 +30,18 @@ type Notifier struct {
 }
 
 func NewNotifier(cfg config.Config) Notifier {
-	return Notifier{url: cfg.Approvals.WebhookURL, client: &http.Client{Timeout: timeout}}
+	return New(cfg.Approvals.WebhookURL)
+}
+
+func New(webhookURL string) Notifier {
+	return Notifier{url: webhookURL, client: &http.Client{Timeout: timeout}}
+}
+
+func (n Notifier) Send(text string) error {
+	if n.url == "" {
+		return nil
+	}
+	return withoutURL(n.post(text))
 }
 
 func (n Notifier) Notify(text string) {

@@ -47,6 +47,17 @@
    through promotion. If a deployment is already running on dev, that build is not
    deployed; deploy it by hand.
 
+## Taking a service out of an environment
+
+`POST /api/v1/deployments/removals` with `service` and `environment` (scope
+`deploy`) stops the service there: a deployment with strategy `remove` and
+trigger `manual`, which the agent runs like a teardown's removal. The service,
+its config, secrets and releases stay, and deploying a release brings it back.
+It is gated like a deploy, so on prod a token without bypass gets a change
+request. Nothing live there answers `400`; a service already out answers `409`.
+Deliveries from the queues it consumes fail meanwhile and go to dead letters
+once their retries run out, so pause those queues first.
+
 ## Deleting a service
 
 `DELETE /api/v1/services/:service` (scope `services:admin`) starts a teardown and

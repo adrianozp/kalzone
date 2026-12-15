@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"time"
 
-	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
-	"github.com/adrianozp/kalzone/app/services/deploy/usecases/runtime"
+	"github.com/adrianozp/kalzone/app/runtime/workloads/entities"
+	"github.com/adrianozp/kalzone/app/runtime/workloads/usecases/workloads"
 	"github.com/adrianozp/kalzone/internal/apispec"
 	"github.com/adrianozp/kalzone/internal/httperror"
 	"github.com/adrianozp/kalzone/internal/httpserver/wait"
@@ -37,7 +37,7 @@ type operationParams struct {
 	ID string `path:"id"`
 }
 
-func toOperationDTO(o workloads.Operation) OperationDTO {
+func toOperationDTO(o entities.Operation) OperationDTO {
 	return OperationDTO{
 		ID: o.ID, Kind: string(o.Kind), Status: string(o.Status), Service: o.Service, Environment: o.Environment,
 		CPUMillis: o.CPUMillis, MemoryMB: o.MemoryMB, Error: o.Error, CreatedAt: o.CreatedAt, FinishedAt: o.FinishedAt,
@@ -72,7 +72,7 @@ func (h RuntimeHandler) Resize(c *gin.Context) {
 	if !ok || !httperror.BindStrict(c, &body) {
 		return
 	}
-	request := runtime.ResizeRequest{CPUMillis: body.CPUMillis, MemoryMB: body.MemoryMB}
+	request := workloads.ResizeRequest{CPUMillis: body.CPUMillis, MemoryMB: body.MemoryMB}
 	op, err := h.runtime.Resize(c.Request.Context(), requestctx.ActorFrom(c), c.Param("service"), c.Param("env"), request)
 	h.started(c, d, op, err)
 }
@@ -85,7 +85,7 @@ func (h RuntimeHandler) GetOperation(c *gin.Context) {
 	wait.Read(c, h.waiter, d, h.reread(c, c.Param("id")), finalOperation)
 }
 
-func (h RuntimeHandler) started(c *gin.Context, d time.Duration, op workloads.Operation, err error) {
+func (h RuntimeHandler) started(c *gin.Context, d time.Duration, op entities.Operation, err error) {
 	wait.Started(c, h.waiter, d, toOperationDTO(op), err, h.reread(c, op.ID), finalOperation)
 }
 
@@ -98,5 +98,5 @@ func (h RuntimeHandler) reread(c *gin.Context, id string) wait.Load[OperationDTO
 }
 
 func finalOperation(dto OperationDTO) bool {
-	return dto.Status == string(workloads.OperationSucceeded) || dto.Status == string(workloads.OperationFailed)
+	return dto.Status == string(entities.OperationSucceeded) || dto.Status == string(entities.OperationFailed)
 }

@@ -103,7 +103,3 @@ func (u DeploymentsUsecase) cancelChanges(ctx context.Context, serviceID, enviro
 	}
 	return nil
 }
-
-func (u DeploymentsUsecase) ForgetRuntime(ctx context.Context, serviceID string) error {
-	return u.store.DeleteStatuses(ctx, serviceID)
-}

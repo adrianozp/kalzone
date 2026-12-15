@@ -1,11 +1,10 @@
-package agents
+package execution
 
 import (
 	"context"
 	"errors"
 	"log"
 
-	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/app/services/deploy/entities"
 	"github.com/adrianozp/kalzone/pkg/apperror"
 	"github.com/adrianozp/kalzone/pkg/clock"
@@ -16,11 +15,7 @@ var (
 	errNotRunning = apperror.Conflict("this deployment is not running")
 )
 
-func (u AgentsUsecase) Heartbeat(ctx context.Context, name, version string) error {
-	return u.store.TouchAgent(ctx, workloads.Agent{Name: name, Version: version, LastSeenAt: clock.Now().UTC()})
-}
-
-func (u AgentsUsecase) Claim(ctx context.Context, agent string) (entities.Workload, bool, error) {
+func (u ExecutionUsecase) Claim(ctx context.Context, agent string) (entities.Workload, bool, error) {
 	for attempt := 0; attempt < claimAttempts; attempt++ {
 		d, found, err := u.store.OldestPending(ctx)
 		if err != nil || !found {
@@ -34,7 +29,7 @@ func (u AgentsUsecase) Claim(ctx context.Context, agent string) (entities.Worklo
 	return entities.Workload{}, false, nil
 }
 
-func (u AgentsUsecase) take(ctx context.Context, agent string, d entities.Deployment) (entities.Workload, bool, error) {
+func (u ExecutionUsecase) take(ctx context.Context, agent string, d entities.Deployment) (entities.Workload, bool, error) {
 	now := clock.Now().UTC()
 	d.Status, d.Agent, d.StartedAt = entities.StatusInProgress, agent, &now
 	err := u.store.Transition(ctx, d, entities.StatusPending)
@@ -52,7 +47,7 @@ func (u AgentsUsecase) take(ctx context.Context, agent string, d entities.Deploy
 	return w, true, nil
 }
 
-func (u AgentsUsecase) workload(ctx context.Context, d entities.Deployment) (entities.Workload, error) {
+func (u ExecutionUsecase) workload(ctx context.Context, d entities.Deployment) (entities.Workload, error) {
 	service, err := u.services.FindServiceByID(ctx, d.ServiceID)
 	if err != nil {
 		return entities.Workload{}, err
@@ -77,7 +72,7 @@ func removal(d entities.Deployment, service entities.ServiceRef) entities.Worklo
 	}
 }
 
-func (u AgentsUsecase) withPlatformAccess(ctx context.Context, resolved entities.ResolvedConfig, serviceID, environment string) (entities.ResolvedConfig, error) {
+func (u ExecutionUsecase) withPlatformAccess(ctx context.Context, resolved entities.ResolvedConfig, serviceID, environment string) (entities.ResolvedConfig, error) {
 	resolved, err := withAccess(ctx, resolved, serviceID, environment, u.queues.QueueAccess)
 	if err != nil {
 		return entities.ResolvedConfig{}, err
@@ -108,7 +103,7 @@ func merged(base, extra map[string]string) map[string]string {
 	return result
 }
 
-func (u AgentsUsecase) failClaimed(ctx context.Context, agent string, d entities.Deployment, reason string) {
+func (u ExecutionUsecase) failClaimed(ctx context.Context, agent string, d entities.Deployment, reason string) {
 	if _, err := u.finish(ctx, agent, d, false, reason); err != nil {
 		log.Printf("deployment %s could not be failed: %v", d.ID, err)
 	}

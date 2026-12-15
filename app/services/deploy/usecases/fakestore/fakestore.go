@@ -6,24 +6,18 @@ import (
 	"sort"
 	"time"
 
-	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/app/services/deploy/entities"
 	"github.com/adrianozp/kalzone/pkg/apperror"
 )
 
 type Store struct {
-	ByID       map[string]entities.Deployment
-	Lines      map[string][]string
-	Seen       map[string]workloads.Agent
-	Runtimes   map[string]workloads.RuntimeStatus
-	Platforms  map[string]workloads.PlatformComponent
-	Operations map[string]workloads.Operation
+	ByID  map[string]entities.Deployment
+	Lines map[string][]string
 }
 
 func New() *Store {
 	return &Store{
-		ByID: map[string]entities.Deployment{}, Lines: map[string][]string{}, Seen: map[string]workloads.Agent{},
-		Runtimes: map[string]workloads.RuntimeStatus{}, Platforms: map[string]workloads.PlatformComponent{}, Operations: map[string]workloads.Operation{},
+		ByID: map[string]entities.Deployment{}, Lines: map[string][]string{},
 	}
 }
 
@@ -157,13 +151,6 @@ func (s *Store) events(id string) []entities.Event {
 	}
 	return result
 }
-
-func (s *Store) TouchAgent(_ context.Context, a workloads.Agent) error {
-	s.Seen[a.Name] = a
-	return nil
-}
-
-func (s *Store) Agents(context.Context) ([]workloads.Agent, error) { return nil, nil }
 
 func (s *Store) FinishedSince(_ context.Context, environment string, since time.Time) ([]entities.Deployment, error) {
 	return s.matching(func(d entities.Deployment) bool {

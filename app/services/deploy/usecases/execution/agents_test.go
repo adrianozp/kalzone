@@ -1,4 +1,4 @@
-package agents_test
+package execution_test
 
 import (
 	"context"
@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/adrianozp/kalzone/app/services/deploy/entities"
-	"github.com/adrianozp/kalzone/app/services/deploy/usecases/agents"
+	"github.com/adrianozp/kalzone/app/services/deploy/usecases/execution"
 	"github.com/adrianozp/kalzone/app/services/deploy/usecases/fakestore"
 	"github.com/adrianozp/kalzone/pkg/apperror"
 	"github.com/adrianozp/kalzone/pkg/clock"
@@ -51,16 +51,16 @@ func (p *published) Publish(_ context.Context, e events.Event) {
 	p.actions = append(p.actions, e.Action)
 }
 
-func setup(fail bool) (*fakestore.Store, *published, agents.AgentsUsecase) {
+func setup(fail bool) (*fakestore.Store, *published, execution.ExecutionUsecase) {
 	store, p, _, usecase := setupWithDatabases(fail)
 	return store, p, usecase
 }
 
-func setupWithDatabases(fail bool) (*fakestore.Store, *published, *databaseAccess, agents.AgentsUsecase) {
+func setupWithDatabases(fail bool) (*fakestore.Store, *published, *databaseAccess, execution.ExecutionUsecase) {
 	store, p := fakestore.New(), &published{}
 	databases := &databaseAccess{store: store}
 	cfg := config.Config{Deploy: config.Deploy{Timeout: 30 * time.Minute}}
-	return store, p, databases, agents.NewAgentsUsecase(cfg, store, fakestore.Services{}, resolver{fail}, queueAccess{}, databases, p)
+	return store, p, databases, execution.NewExecutionUsecase(cfg, store, fakestore.Services{}, resolver{fail}, queueAccess{}, databases, p)
 }
 
 func pending(store *fakestore.Store, id, env string, status entities.Status) entities.Deployment {

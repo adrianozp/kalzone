@@ -1,4 +1,4 @@
-package agents
+package execution
 
 import (
 	"context"
@@ -8,7 +8,7 @@ import (
 	"github.com/adrianozp/kalzone/pkg/uuid"
 )
 
-func (u AgentsUsecase) Desired(ctx context.Context) ([]entities.Desired, error) {
+func (u ExecutionUsecase) Desired(ctx context.Context) ([]entities.Desired, error) {
 	live, err := u.store.AllLive(ctx)
 	if err != nil {
 		return nil, err
@@ -30,7 +30,7 @@ func (u AgentsUsecase) Desired(ctx context.Context) ([]entities.Desired, error) 
 	return desired, nil
 }
 
-func (u AgentsUsecase) Drift(ctx context.Context, agent string, drift entities.Drift) (entities.Deployment, bool, error) {
+func (u ExecutionUsecase) Drift(ctx context.Context, agent string, drift entities.Drift) (entities.Deployment, bool, error) {
 	service, err := u.services.FindService(ctx, drift.Service)
 	if err != nil {
 		return entities.Deployment{}, false, err
@@ -60,7 +60,7 @@ func reconcileOf(live entities.Deployment) entities.Deployment {
 	}
 }
 
-func (u AgentsUsecase) Sweep(ctx context.Context) (int, error) {
+func (u ExecutionUsecase) Sweep(ctx context.Context) (int, error) {
 	stale, err := u.store.StaleInProgress(ctx, clock.Now().UTC().Add(-u.timeout))
 	if err != nil {
 		return 0, err

@@ -1,11 +1,9 @@
-package agents_test
+package execution_test
 
 import (
 	"strings"
 	"testing"
-	"time"
 
-	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/app/services/deploy/entities"
 	"github.com/stretchr/testify/require"
 )
@@ -39,22 +37,4 @@ func Test_Finish_DropsAFailureOnSuccess(t *testing.T) {
 
 	require.NoError(t, err)
 	require.Nil(t, store.ByID["d1"].Failure)
-}
-
-func Test_ReportStatus_StoresKnownWorkloadsAndSkipsUnknownOnes(t *testing.T) {
-	store, _, usecase := setup(false)
-	at := time.Now().UTC()
-	snapshots := []workloads.Snapshot{
-		{Service: "api", Environment: "dev", Status: workloads.RuntimeStatus{Container: "api-dev-blue", Found: true, State: "running"}},
-		{Service: "gone", Environment: "dev", Status: workloads.RuntimeStatus{Found: false}},
-	}
-
-	require.NoError(t, usecase.ReportStatus(ctx, "vps-1", at, snapshots))
-
-	stored := store.Runtimes["s1/dev"]
-	require.Len(t, store.Runtimes, 1)
-	require.Equal(t, "running", stored.State)
-	require.Equal(t, "vps-1", stored.Agent)
-	require.Equal(t, "s1", stored.ServiceID)
-	require.Equal(t, at, stored.ObservedAt)
 }

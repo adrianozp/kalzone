@@ -29,3 +29,7 @@ func Test_AStatusIsStaleAfterAMinute(t *testing.T) {
 	require.True(t, s.Stale(now))
 	require.False(t, entities.RuntimeStatus{ObservedAt: now.Add(-30 * time.Second)}.Stale(now))
 }
+
+func Test_WorkloadName_JoinsServiceAndEnvironment(t *testing.T) {
+	require.Equal(t, "api-prod", entities.WorkloadName("api", "prod"))
+}

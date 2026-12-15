@@ -1,14 +1,14 @@
-package runtime
+package workloads
 
 import (
 	"context"
 
-	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
+	"github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/pkg/actor"
 	"github.com/adrianozp/kalzone/pkg/clock"
 )
 
-func (u RuntimeUsecase) FinishOperation(ctx context.Context, agent, id string, failure string) error {
+func (u WorkloadsUsecase) FinishOperation(ctx context.Context, agent, id string, failure string) error {
 	op, err := u.operations.GetOperation(ctx, id)
 	if err != nil {
 		return err
@@ -22,11 +22,11 @@ func (u RuntimeUsecase) FinishOperation(ctx context.Context, agent, id string, f
 	return u.operations.TransitionOperation(ctx, finished(op, agent, failure), op.Status)
 }
 
-func requireClaimedBy(op workloads.Operation, agent string) error {
-	if op.Status == workloads.OperationPending {
+func requireClaimedBy(op entities.Operation, agent string) error {
+	if op.Status == entities.OperationPending {
 		return errNotClaimed
 	}
-	if op.Status != workloads.OperationInProgress {
+	if op.Status != entities.OperationInProgress {
 		return errFinished
 	}
 	if op.Agent != agent {
@@ -35,24 +35,24 @@ func requireClaimedBy(op workloads.Operation, agent string) error {
 	return nil
 }
 
-func (u RuntimeUsecase) persistSuccessfulResize(ctx context.Context, op workloads.Operation, failure string) error {
-	if failure != "" || op.Kind != workloads.OperationResize {
+func (u WorkloadsUsecase) persistSuccessfulResize(ctx context.Context, op entities.Operation, failure string) error {
+	if failure != "" || op.Kind != entities.OperationResize {
 		return nil
 	}
 	return u.persistResize(ctx, op)
 }
 
-func finished(op workloads.Operation, agent, failure string) workloads.Operation {
+func finished(op entities.Operation, agent, failure string) entities.Operation {
 	now := clock.Now().UTC()
 	op.Agent, op.Error, op.FinishedAt = agent, failure, &now
-	op.Status = workloads.OperationSucceeded
+	op.Status = entities.OperationSucceeded
 	if failure != "" {
-		op.Status = workloads.OperationFailed
+		op.Status = entities.OperationFailed
 	}
 	return op
 }
 
-func (u RuntimeUsecase) persistResize(ctx context.Context, op workloads.Operation) error {
+func (u WorkloadsUsecase) persistResize(ctx context.Context, op entities.Operation) error {
 	service, err := u.services.FindServiceByID(ctx, op.ServiceID)
 	if err != nil {
 		return err

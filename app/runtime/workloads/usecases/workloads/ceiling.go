@@ -1,11 +1,10 @@
-package runtime
+package workloads
 
 import (
 	"context"
 	"fmt"
 
-	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
-	"github.com/adrianozp/kalzone/app/services/deploy/entities"
+	"github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	envconfig "github.com/adrianozp/kalzone/app/services/envconfig/entities"
 	"github.com/adrianozp/kalzone/pkg/apperror"
 )
@@ -22,7 +21,7 @@ type Ceiling struct {
 var errCPUUnlimited = apperror.Invalid("this workload has no CPU limit to grow").WithField("cpu_millis").
 	WithHint("set cpu_millis with patchConfig first")
 
-func checkCeiling(current, requested entities.RuntimeSpec, used Budget, limits Ceiling) error {
+func checkCeiling(current, requested entities.Spec, used Budget, limits Ceiling) error {
 	if err := checkCPU(current.CPUMillis, requested.CPUMillis, limits.MaxCPUMillis); err != nil {
 		return err
 	}
@@ -84,7 +83,7 @@ func underMemoryBudget(current, requested int, used Budget, budget int) error {
 		WithHint("free memory by shrinking another workload, or ask a platform admin to raise the budget")
 }
 
-func (u RuntimeUsecase) usedBudget(ctx context.Context, resizing string) (Budget, error) {
+func (u WorkloadsUsecase) usedBudget(ctx context.Context, resizing string) (Budget, error) {
 	live, err := u.deployments.AllLive(ctx)
 	if err != nil {
 		return Budget{}, err
@@ -101,7 +100,7 @@ func (u RuntimeUsecase) usedBudget(ctx context.Context, resizing string) (Budget
 	return Budget{UsedMemoryMB: used + promised}, err
 }
 
-func (u RuntimeUsecase) promisedMemory(ctx context.Context, resizing string) (int, error) {
+func (u WorkloadsUsecase) promisedMemory(ctx context.Context, resizing string) (int, error) {
 	active, err := u.operations.ActiveResizes(ctx)
 	if err != nil {
 		return 0, err
@@ -120,7 +119,7 @@ func (u RuntimeUsecase) promisedMemory(ctx context.Context, resizing string) (in
 	return total, nil
 }
 
-func (u RuntimeUsecase) pendingGrowth(ctx context.Context, op workloads.Operation) (int, error) {
+func (u WorkloadsUsecase) pendingGrowth(ctx context.Context, op entities.Operation) (int, error) {
 	if op.MemoryMB == nil {
 		return 0, nil
 	}
@@ -132,8 +131,8 @@ func (u RuntimeUsecase) pendingGrowth(ctx context.Context, op workloads.Operatio
 	return max(0, *op.MemoryMB-spec.MemoryMB), err
 }
 
-func (u RuntimeUsecase) liveMemory(ctx context.Context, d entities.Deployment) (int, error) {
-	if d.Strategy == entities.StrategyRemove {
+func (u WorkloadsUsecase) liveMemory(ctx context.Context, d entities.LiveDeployment) (int, error) {
+	if d.Removal {
 		return 0, nil
 	}
 	service, err := u.services.FindServiceByID(ctx, d.ServiceID)

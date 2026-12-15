@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"time"
 
-	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
-	"github.com/adrianozp/kalzone/app/services/deploy/usecases/runtime"
+	"github.com/adrianozp/kalzone/app/runtime/workloads/entities"
+	"github.com/adrianozp/kalzone/app/runtime/workloads/usecases/workloads"
 	"github.com/adrianozp/kalzone/internal/apispec"
 	"github.com/adrianozp/kalzone/internal/httpserver"
 	"github.com/adrianozp/kalzone/internal/httpserver/wait"
@@ -17,10 +17,10 @@ import (
 )
 
 type Runtime interface {
-	StatusFor(ctx context.Context, a actor.Actor, serviceSlug, environment string) (workloads.RuntimeView, error)
-	Restart(ctx context.Context, a actor.Actor, serviceSlug, environment string) (workloads.Operation, error)
-	Resize(ctx context.Context, a actor.Actor, serviceSlug, environment string, r runtime.ResizeRequest) (workloads.Operation, error)
-	Operation(ctx context.Context, a actor.Actor, id string) (workloads.Operation, error)
+	StatusFor(ctx context.Context, a actor.Actor, serviceSlug, environment string) (entities.RuntimeView, error)
+	Restart(ctx context.Context, a actor.Actor, serviceSlug, environment string) (entities.Operation, error)
+	Resize(ctx context.Context, a actor.Actor, serviceSlug, environment string, r workloads.ResizeRequest) (entities.Operation, error)
+	Operation(ctx context.Context, a actor.Actor, id string) (entities.Operation, error)
 }
 
 type runtimeParams struct {
@@ -76,7 +76,7 @@ func (h RuntimeHandler) Get(c *gin.Context) {
 	apispec.Respond(c, http.StatusOK, toDTO(view), err)
 }
 
-func toDTO(v workloads.RuntimeView) RuntimeDTO {
+func toDTO(v entities.RuntimeView) RuntimeDTO {
 	s := v.Status
 	dto := RuntimeDTO{
 		Service: v.Service, Environment: v.Environment, Container: s.Container, Found: s.Found, State: s.State, Health: s.Health,

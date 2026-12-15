@@ -1,10 +1,9 @@
-package runtime
+package workloads
 
 import (
 	"context"
 
-	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
-	"github.com/adrianozp/kalzone/app/services/deploy/entities"
+	"github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/pkg/actor"
 	"github.com/adrianozp/kalzone/pkg/apperror"
 	"github.com/adrianozp/kalzone/pkg/clock"
@@ -19,7 +18,7 @@ var (
 )
 
 type Store interface {
-	Runtime(ctx context.Context, serviceID, environment string) (workloads.RuntimeStatus, bool, error)
+	Runtime(ctx context.Context, serviceID, environment string) (entities.RuntimeStatus, bool, error)
 }
 
 type ServiceLookup interface {
@@ -31,7 +30,7 @@ type Meter interface {
 	Usage(ctx context.Context, container string) (cpuMillis, memoryMB int, ok bool)
 }
 
-type RuntimeUsecase struct {
+type WorkloadsUsecase struct {
 	store       Store
 	services    ServiceLookup
 	meter       Meter
@@ -44,29 +43,29 @@ type RuntimeUsecase struct {
 	limits      Ceiling
 }
 
-func NewRuntimeUsecase(cfg config.Config, store Store, services ServiceLookup, meter Meter, operations Operations, deployments Deployments, specs Specs, authz Authorizer, publisher Publisher, authors Authors) RuntimeUsecase {
-	return RuntimeUsecase{
+func NewWorkloadsUsecase(cfg config.Config, store Store, services ServiceLookup, meter Meter, operations Operations, deployments Deployments, specs Specs, authz Authorizer, publisher Publisher, authors Authors) WorkloadsUsecase {
+	return WorkloadsUsecase{
 		store: store, services: services, meter: meter, operations: operations, deployments: deployments, specs: specs,
 		authz: authz, publisher: publisher, authors: authors,
 		limits: Ceiling{MemoryBudgetMB: cfg.Workload.MemoryBudgetMB, MaxCPUMillis: cfg.Workload.MaxCPUMillis},
 	}
 }
 
-func (u RuntimeUsecase) StatusFor(ctx context.Context, a actor.Actor, serviceSlug, environment string) (workloads.RuntimeView, error) {
+func (u WorkloadsUsecase) StatusFor(ctx context.Context, a actor.Actor, serviceSlug, environment string) (entities.RuntimeView, error) {
 	service, err := u.visibleService(ctx, a, serviceSlug, environment)
 	if err != nil {
-		return workloads.RuntimeView{}, err
+		return entities.RuntimeView{}, err
 	}
 	status, found, err := u.store.Runtime(ctx, service.ID, environment)
 	if err != nil || !found {
-		return workloads.RuntimeView{}, firstOr(err, errNotReported)
+		return entities.RuntimeView{}, firstOr(err, errNotReported)
 	}
-	view := workloads.RuntimeView{Service: service.Slug, Environment: environment, Status: status, Stale: status.Stale(clock.Now())}
+	view := entities.RuntimeView{Service: service.Slug, Environment: environment, Status: status, Stale: status.Stale(clock.Now())}
 	view.Usage = u.usage(ctx, status)
 	return view, nil
 }
 
-func (u RuntimeUsecase) visibleService(ctx context.Context, a actor.Actor, serviceSlug, environment string) (entities.ServiceRef, error) {
+func (u WorkloadsUsecase) visibleService(ctx context.Context, a actor.Actor, serviceSlug, environment string) (entities.ServiceRef, error) {
 	switch {
 	case serviceSlug == "":
 		return entities.ServiceRef{}, errServiceRequired
@@ -80,7 +79,7 @@ func (u RuntimeUsecase) visibleService(ctx context.Context, a actor.Actor, servi
 	return service, err
 }
 
-func (u RuntimeUsecase) usage(ctx context.Context, status workloads.RuntimeStatus) *workloads.Usage {
+func (u WorkloadsUsecase) usage(ctx context.Context, status entities.RuntimeStatus) *entities.Usage {
 	if !status.Found || status.Container == "" {
 		return nil
 	}
@@ -88,7 +87,7 @@ func (u RuntimeUsecase) usage(ctx context.Context, status workloads.RuntimeStatu
 	if !ok {
 		return nil
 	}
-	return &workloads.Usage{CPUMillis: cpu, CPULimitMillis: status.CPULimitMillis, MemoryMB: memory, MemoryLimitMB: status.MemoryLimitMB}
+	return &entities.Usage{CPUMillis: cpu, CPULimitMillis: status.CPULimitMillis, MemoryMB: memory, MemoryLimitMB: status.MemoryLimitMB}
 }
 
 func firstOr(err, fallback error) error {

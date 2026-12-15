@@ -15,7 +15,7 @@ func (h AgentAPIHandler) Platform(c *gin.Context) {
 	if !httperror.BindJSON(c, &body) {
 		return
 	}
-	if err := h.agents.ReportPlatform(c.Request.Context(), agentName(c), clock.Now().UTC(), componentOf(c.Param("name"), body)); err != nil {
+	if err := h.platform.ReportPlatform(c.Request.Context(), agentName(c), clock.Now().UTC(), componentOf(c.Param("name"), body)); err != nil {
 		httperror.Abort(c, err)
 		return
 	}

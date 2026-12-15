@@ -16,3 +16,7 @@ type LiveDeployment struct {
 	Environment string
 	Removal     bool
 }
+
+func WorkloadName(serviceSlug, environment string) string {
+	return serviceSlug + "-" + environment
+}

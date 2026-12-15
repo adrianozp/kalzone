@@ -12,7 +12,7 @@ API on the same usecases.
 - Service catalog, fixed `dev` and `prod` environments (`prod` is protected)
 - Config per service and environment as immutable, numbered revisions
 - Secrets encrypted with AES-256-GCM, write-only, versioned with the config
-- One authorization policy (`app/authz`) used by every usecase
+- One authorization policy (`app/iam/authz`) used by every usecase
 - Audit log of every change
 - Deploys: a deployment runs one built release with one config revision in one
   environment; promote dev to prod, apply new config, roll back to any earlier
@@ -28,18 +28,22 @@ API on the same usecases.
 ## Layout
 
 ```
-cmd/controlplane              entrypoint and fx composition root
-app/<domain>/entities         identity, access, catalog, envconfig, audit
-app/<domain>/usecases         business rules
-app/<domain>/repositories     MySQL adapters and adapters to other domains
-app/<domain>/handlers         JSON API under /api/v1
-app/authz                     the permission matrix
-app/web                       htmx pages, templates and static assets
-internal                      HTTP server, sessions, secret box, event bus, tests
-migrations                    schema, applied on start
-install                       the compose install: compose.yml, `prepare`, stack config, init.sh, tests
-cmd/deployctl                 the blue-green rollout tool the agent runs
-internal/deployctl            its code
+cmd/controlplane                  entrypoint and fx composition root
+app/<area>/<domain>/entities      domain types and rules
+app/<area>/<domain>/usecases      business rules
+app/<area>/<domain>/repositories  MySQL adapters and adapters to other domains
+app/<area>/<domain>/handlers      JSON API under /api/v1
+app/iam                           identity, access, authz (the permission matrix)
+app/services                      catalog, envconfig, release, deploy, onboarding
+app/resources                     queue, database, cron, overview
+app/governance                    approvals, audit
+app/runtime                       incident, observe
+app/web                           htmx pages, templates and static assets
+internal                          HTTP server, sessions, secret box, event bus, tests
+migrations                        schema, applied on start
+install                           the compose install: compose.yml, `prepare`, stack config, init.sh, tests
+cmd/deployctl                     the blue-green rollout tool the agent runs
+internal/deployctl                its code
 ```
 
 ## Running locally

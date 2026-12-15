@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	identity "github.com/adrianozp/kalzone/app/identity/entities"
+	identity "github.com/adrianozp/kalzone/app/iam/identity/entities"
 	"github.com/adrianozp/kalzone/app/web"
 	"github.com/adrianozp/kalzone/internal/httpserver"
 	"github.com/adrianozp/kalzone/internal/requestctx"

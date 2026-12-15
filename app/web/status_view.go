@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"time"
 
-	deploy "github.com/adrianozp/kalzone/app/deploy/entities"
-	release "github.com/adrianozp/kalzone/app/release/entities"
+	deploy "github.com/adrianozp/kalzone/app/services/deploy/entities"
+	release "github.com/adrianozp/kalzone/app/services/release/entities"
 	"github.com/adrianozp/kalzone/pkg/approval"
 	"github.com/adrianozp/kalzone/pkg/clock"
 )

@@ -3,7 +3,7 @@ package environment_test
 import (
 	"testing"
 
-	deploy "github.com/adrianozp/kalzone/app/deploy/entities"
+	deploy "github.com/adrianozp/kalzone/app/services/deploy/entities"
 	"github.com/adrianozp/kalzone/app/web/handlers/environment"
 	"github.com/stretchr/testify/require"
 )

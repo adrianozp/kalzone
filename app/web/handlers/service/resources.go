@@ -4,9 +4,9 @@ import (
 	"context"
 	"slices"
 
-	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
-	databaseEntities "github.com/adrianozp/kalzone/app/database/entities"
-	queueEntities "github.com/adrianozp/kalzone/app/queue/entities"
+	databaseEntities "github.com/adrianozp/kalzone/app/resources/database/entities"
+	queueEntities "github.com/adrianozp/kalzone/app/resources/queue/entities"
+	catalog "github.com/adrianozp/kalzone/app/services/catalog/entities"
 )
 
 const databaseUse = "PLATFORM_DB_* on deploy"

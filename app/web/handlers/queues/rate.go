@@ -5,7 +5,7 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/adrianozp/kalzone/app/queue/entities"
+	"github.com/adrianozp/kalzone/app/resources/queue/entities"
 )
 
 const fullSpeed = 0.99

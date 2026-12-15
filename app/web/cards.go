@@ -3,9 +3,9 @@ package web
 import (
 	"context"
 
-	access "github.com/adrianozp/kalzone/app/access/entities"
-	"github.com/adrianozp/kalzone/app/authz"
-	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
+	access "github.com/adrianozp/kalzone/app/iam/access/entities"
+	"github.com/adrianozp/kalzone/app/iam/authz"
+	catalog "github.com/adrianozp/kalzone/app/services/catalog/entities"
 	"github.com/adrianozp/kalzone/pkg/actor"
 )
 

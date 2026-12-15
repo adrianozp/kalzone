@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/adrianozp/kalzone/app/authz"
-	"github.com/adrianozp/kalzone/app/database/entities"
-	"github.com/adrianozp/kalzone/app/database/usecases/databases"
+	"github.com/adrianozp/kalzone/app/iam/authz"
+	"github.com/adrianozp/kalzone/app/resources/database/entities"
+	"github.com/adrianozp/kalzone/app/resources/database/usecases/databases"
 	"github.com/adrianozp/kalzone/app/web"
 	"github.com/adrianozp/kalzone/pkg/actor"
 )

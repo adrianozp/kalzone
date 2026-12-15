@@ -4,7 +4,7 @@ import (
 	"sort"
 	"time"
 
-	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
+	catalog "github.com/adrianozp/kalzone/app/services/catalog/entities"
 )
 
 type Stage struct {

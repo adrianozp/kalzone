@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/adrianozp/kalzone/app/identity/usecases/accounts"
-	"github.com/adrianozp/kalzone/app/release/repositories/registry"
+	"github.com/adrianozp/kalzone/app/iam/identity/usecases/accounts"
+	"github.com/adrianozp/kalzone/app/services/release/repositories/registry"
 	"github.com/adrianozp/kalzone/cmd/controlplane/options"
 	"github.com/adrianozp/kalzone/internal/apispec"
 	"github.com/adrianozp/kalzone/internal/fakegithub"

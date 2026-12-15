@@ -3,12 +3,12 @@ package web
 import (
 	"context"
 
-	access "github.com/adrianozp/kalzone/app/access/entities"
-	"github.com/adrianozp/kalzone/app/authz"
-	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
-	deploy "github.com/adrianozp/kalzone/app/deploy/entities"
-	envconfig "github.com/adrianozp/kalzone/app/envconfig/entities"
-	identity "github.com/adrianozp/kalzone/app/identity/entities"
+	access "github.com/adrianozp/kalzone/app/iam/access/entities"
+	"github.com/adrianozp/kalzone/app/iam/authz"
+	identity "github.com/adrianozp/kalzone/app/iam/identity/entities"
+	catalog "github.com/adrianozp/kalzone/app/services/catalog/entities"
+	deploy "github.com/adrianozp/kalzone/app/services/deploy/entities"
+	envconfig "github.com/adrianozp/kalzone/app/services/envconfig/entities"
 	"github.com/adrianozp/kalzone/pkg/actor"
 )
 

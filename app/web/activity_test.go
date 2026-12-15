@@ -3,7 +3,7 @@ package web_test
 import (
 	"testing"
 
-	audit "github.com/adrianozp/kalzone/app/audit/entities"
+	audit "github.com/adrianozp/kalzone/app/governance/audit/entities"
 	"github.com/adrianozp/kalzone/app/web"
 	"github.com/stretchr/testify/require"
 )

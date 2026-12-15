@@ -3,7 +3,7 @@ package resources
 import (
 	"context"
 
-	resources "github.com/adrianozp/kalzone/app/resources/entities"
+	resources "github.com/adrianozp/kalzone/app/resources/overview/entities"
 	"github.com/adrianozp/kalzone/pkg/actor"
 )
 

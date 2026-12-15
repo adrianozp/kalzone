@@ -8,7 +8,7 @@ import (
 	"io"
 	"time"
 
-	"github.com/adrianozp/kalzone/app/identity/usecases/accounts"
+	"github.com/adrianozp/kalzone/app/iam/identity/usecases/accounts"
 	"github.com/adrianozp/kalzone/cmd/controlplane/options"
 	"github.com/adrianozp/kalzone/internal/migrator"
 	"github.com/gin-gonic/gin"

@@ -3,7 +3,7 @@ package environment
 import (
 	"context"
 
-	envconfig "github.com/adrianozp/kalzone/app/envconfig/entities"
+	envconfig "github.com/adrianozp/kalzone/app/services/envconfig/entities"
 	"github.com/adrianozp/kalzone/pkg/apperror"
 )
 

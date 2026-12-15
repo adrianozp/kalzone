@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/adrianozp/kalzone/app/authz"
+	"github.com/adrianozp/kalzone/app/iam/authz"
 	"github.com/adrianozp/kalzone/app/web"
 )
 

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/adrianozp/kalzone/app/observe/handlers/proxy"
+	"github.com/adrianozp/kalzone/app/runtime/observe/handlers/proxy"
 	"github.com/adrianozp/kalzone/install"
 	"github.com/adrianozp/kalzone/pkg/config"
 	"github.com/stretchr/testify/require"

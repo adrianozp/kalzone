@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/adrianozp/kalzone/app/deploy/entities"
-	"github.com/adrianozp/kalzone/app/deploy/repositories/mysql"
+	"github.com/adrianozp/kalzone/app/services/deploy/entities"
+	"github.com/adrianozp/kalzone/app/services/deploy/repositories/mysql"
 	"github.com/adrianozp/kalzone/internal/agent"
 	"github.com/adrianozp/kalzone/internal/integration"
 	"github.com/adrianozp/kalzone/pkg/agentapi"

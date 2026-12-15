@@ -4,8 +4,8 @@ import (
 	"context"
 	"net/http"
 
-	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
-	deploy "github.com/adrianozp/kalzone/app/deploy/entities"
+	catalog "github.com/adrianozp/kalzone/app/services/catalog/entities"
+	deploy "github.com/adrianozp/kalzone/app/services/deploy/entities"
 	"github.com/adrianozp/kalzone/app/web"
 	"github.com/adrianozp/kalzone/internal/httpserver"
 	"github.com/adrianozp/kalzone/internal/requestctx"

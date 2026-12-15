@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/adrianozp/kalzone/app/queue/entities"
+	"github.com/adrianozp/kalzone/app/resources/queue/entities"
 	"github.com/adrianozp/kalzone/app/web"
 	"github.com/adrianozp/kalzone/pkg/clock"
 )

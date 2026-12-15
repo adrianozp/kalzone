@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"time"
 
-	deploy "github.com/adrianozp/kalzone/app/deploy/entities"
+	deploy "github.com/adrianozp/kalzone/app/services/deploy/entities"
 	"github.com/adrianozp/kalzone/app/web"
 	"github.com/adrianozp/kalzone/internal/httpserver"
 	"github.com/adrianozp/kalzone/internal/requestctx"

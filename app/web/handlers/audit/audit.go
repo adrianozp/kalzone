@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"time"
 
-	entities "github.com/adrianozp/kalzone/app/audit/entities"
-	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
+	entities "github.com/adrianozp/kalzone/app/governance/audit/entities"
+	catalog "github.com/adrianozp/kalzone/app/services/catalog/entities"
 	"github.com/adrianozp/kalzone/app/web"
 	"github.com/adrianozp/kalzone/internal/httpserver"
 	"github.com/adrianozp/kalzone/internal/requestctx"

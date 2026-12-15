@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"time"
 
-	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
-	"github.com/adrianozp/kalzone/app/cron/entities"
+	"github.com/adrianozp/kalzone/app/resources/cron/entities"
+	catalog "github.com/adrianozp/kalzone/app/services/catalog/entities"
 	"github.com/adrianozp/kalzone/pkg/clock"
 	"github.com/adrianozp/kalzone/pkg/cronspec"
 )

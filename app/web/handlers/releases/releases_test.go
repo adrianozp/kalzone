@@ -3,7 +3,7 @@ package releases
 import (
 	"testing"
 
-	release "github.com/adrianozp/kalzone/app/release/entities"
+	release "github.com/adrianozp/kalzone/app/services/release/entities"
 	"github.com/stretchr/testify/require"
 )
 

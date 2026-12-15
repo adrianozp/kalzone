@@ -3,8 +3,8 @@ package people
 import (
 	"net/http"
 
-	identity "github.com/adrianozp/kalzone/app/identity/entities"
-	"github.com/adrianozp/kalzone/app/identity/handlers/guard"
+	identity "github.com/adrianozp/kalzone/app/iam/identity/entities"
+	"github.com/adrianozp/kalzone/app/iam/identity/handlers/guard"
 	"github.com/adrianozp/kalzone/app/web"
 	"github.com/adrianozp/kalzone/internal/requestctx"
 	"github.com/adrianozp/kalzone/pkg/apperror"

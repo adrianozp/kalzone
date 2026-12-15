@@ -4,7 +4,7 @@ import (
 	"context"
 	"net/http"
 
-	resources "github.com/adrianozp/kalzone/app/resources/entities"
+	resources "github.com/adrianozp/kalzone/app/resources/overview/entities"
 	"github.com/adrianozp/kalzone/app/web"
 	"github.com/adrianozp/kalzone/app/web/handlers/crons"
 	"github.com/adrianozp/kalzone/app/web/handlers/databases"

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/adrianozp/kalzone/app/approvals/entities"
+	"github.com/adrianozp/kalzone/app/governance/approvals/entities"
 	"github.com/adrianozp/kalzone/app/web"
 	"github.com/adrianozp/kalzone/internal/httpserver"
 	"github.com/adrianozp/kalzone/internal/requestctx"

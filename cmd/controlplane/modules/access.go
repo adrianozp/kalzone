@@ -1,15 +1,15 @@
 package modules
 
 import (
-	membersHandler "github.com/adrianozp/kalzone/app/access/handlers/members"
-	accessCatalog "github.com/adrianozp/kalzone/app/access/repositories/catalog"
-	"github.com/adrianozp/kalzone/app/access/repositories/mysql"
-	"github.com/adrianozp/kalzone/app/access/repositories/users"
-	"github.com/adrianozp/kalzone/app/access/usecases/members"
-	"github.com/adrianozp/kalzone/app/access/usecases/source"
-	"github.com/adrianozp/kalzone/app/authz"
-	"github.com/adrianozp/kalzone/app/catalog/usecases/services"
-	identityUsers "github.com/adrianozp/kalzone/app/identity/usecases/users"
+	membersHandler "github.com/adrianozp/kalzone/app/iam/access/handlers/members"
+	accessCatalog "github.com/adrianozp/kalzone/app/iam/access/repositories/catalog"
+	"github.com/adrianozp/kalzone/app/iam/access/repositories/mysql"
+	"github.com/adrianozp/kalzone/app/iam/access/repositories/users"
+	"github.com/adrianozp/kalzone/app/iam/access/usecases/members"
+	"github.com/adrianozp/kalzone/app/iam/access/usecases/source"
+	"github.com/adrianozp/kalzone/app/iam/authz"
+	identityUsers "github.com/adrianozp/kalzone/app/iam/identity/usecases/users"
+	"github.com/adrianozp/kalzone/app/services/catalog/usecases/services"
 	"github.com/adrianozp/kalzone/internal/eventbus"
 	"go.uber.org/fx"
 )

@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
+	catalog "github.com/adrianozp/kalzone/app/services/catalog/entities"
 	"github.com/adrianozp/kalzone/app/web"
 	"github.com/adrianozp/kalzone/internal/requestctx"
 	"github.com/adrianozp/kalzone/pkg/apperror"

@@ -3,11 +3,11 @@ package environment
 import (
 	"context"
 
-	"github.com/adrianozp/kalzone/app/authz"
-	deploy "github.com/adrianozp/kalzone/app/deploy/entities"
-	"github.com/adrianozp/kalzone/app/deploy/usecases/deployments"
-	identity "github.com/adrianozp/kalzone/app/identity/entities"
-	release "github.com/adrianozp/kalzone/app/release/entities"
+	"github.com/adrianozp/kalzone/app/iam/authz"
+	identity "github.com/adrianozp/kalzone/app/iam/identity/entities"
+	deploy "github.com/adrianozp/kalzone/app/services/deploy/entities"
+	"github.com/adrianozp/kalzone/app/services/deploy/usecases/deployments"
+	release "github.com/adrianozp/kalzone/app/services/release/entities"
 	"github.com/adrianozp/kalzone/pkg/actor"
 )
 

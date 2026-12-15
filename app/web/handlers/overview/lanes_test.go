@@ -3,7 +3,7 @@ package overview
 import (
 	"testing"
 
-	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
+	catalog "github.com/adrianozp/kalzone/app/services/catalog/entities"
 	"github.com/stretchr/testify/require"
 )
 

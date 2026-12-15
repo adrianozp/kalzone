@@ -1,13 +1,13 @@
 package modules
 
 import (
-	auditHandler "github.com/adrianozp/kalzone/app/audit/handlers/audit"
-	"github.com/adrianozp/kalzone/app/audit/repositories/lookups"
-	"github.com/adrianozp/kalzone/app/audit/repositories/mysql"
-	"github.com/adrianozp/kalzone/app/audit/usecases/query"
-	"github.com/adrianozp/kalzone/app/audit/usecases/record"
-	"github.com/adrianozp/kalzone/app/catalog/usecases/services"
-	"github.com/adrianozp/kalzone/app/identity/usecases/users"
+	auditHandler "github.com/adrianozp/kalzone/app/governance/audit/handlers/audit"
+	"github.com/adrianozp/kalzone/app/governance/audit/repositories/lookups"
+	"github.com/adrianozp/kalzone/app/governance/audit/repositories/mysql"
+	"github.com/adrianozp/kalzone/app/governance/audit/usecases/query"
+	"github.com/adrianozp/kalzone/app/governance/audit/usecases/record"
+	"github.com/adrianozp/kalzone/app/iam/identity/usecases/users"
+	"github.com/adrianozp/kalzone/app/services/catalog/usecases/services"
 	"github.com/adrianozp/kalzone/pkg/events"
 	"go.uber.org/fx"
 )

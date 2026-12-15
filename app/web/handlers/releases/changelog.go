@@ -3,7 +3,7 @@ package releases
 import (
 	"fmt"
 
-	release "github.com/adrianozp/kalzone/app/release/entities"
+	release "github.com/adrianozp/kalzone/app/services/release/entities"
 )
 
 type PullGroup struct {

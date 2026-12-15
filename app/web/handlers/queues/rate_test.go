@@ -3,7 +3,7 @@ package queues
 import (
 	"testing"
 
-	"github.com/adrianozp/kalzone/app/queue/entities"
+	"github.com/adrianozp/kalzone/app/resources/queue/entities"
 	"github.com/stretchr/testify/require"
 )
 

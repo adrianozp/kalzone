@@ -3,13 +3,13 @@ package web
 import (
 	"context"
 
-	approvals "github.com/adrianozp/kalzone/app/approvals/entities"
-	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
-	database "github.com/adrianozp/kalzone/app/database/entities"
-	deploy "github.com/adrianozp/kalzone/app/deploy/entities"
-	observe "github.com/adrianozp/kalzone/app/observe/entities"
-	"github.com/adrianozp/kalzone/app/observe/usecases/health"
-	release "github.com/adrianozp/kalzone/app/release/entities"
+	approvals "github.com/adrianozp/kalzone/app/governance/approvals/entities"
+	database "github.com/adrianozp/kalzone/app/resources/database/entities"
+	observe "github.com/adrianozp/kalzone/app/runtime/observe/entities"
+	"github.com/adrianozp/kalzone/app/runtime/observe/usecases/health"
+	catalog "github.com/adrianozp/kalzone/app/services/catalog/entities"
+	deploy "github.com/adrianozp/kalzone/app/services/deploy/entities"
+	release "github.com/adrianozp/kalzone/app/services/release/entities"
 	"github.com/adrianozp/kalzone/pkg/actor"
 )
 

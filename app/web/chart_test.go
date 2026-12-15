@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	observe "github.com/adrianozp/kalzone/app/observe/entities"
+	observe "github.com/adrianozp/kalzone/app/runtime/observe/entities"
 	"github.com/adrianozp/kalzone/app/web"
 	"github.com/stretchr/testify/require"
 )

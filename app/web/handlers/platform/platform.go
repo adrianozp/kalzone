@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"net/url"
 
-	deploy "github.com/adrianozp/kalzone/app/deploy/entities"
-	observe "github.com/adrianozp/kalzone/app/observe/entities"
+	observe "github.com/adrianozp/kalzone/app/runtime/observe/entities"
+	deploy "github.com/adrianozp/kalzone/app/services/deploy/entities"
 	"github.com/adrianozp/kalzone/app/web"
 	"github.com/adrianozp/kalzone/internal/httpserver"
 	"github.com/adrianozp/kalzone/internal/requestctx"

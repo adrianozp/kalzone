@@ -4,8 +4,8 @@ import (
 	"context"
 	"net/http"
 
-	identity "github.com/adrianozp/kalzone/app/identity/entities"
-	modes "github.com/adrianozp/kalzone/app/identity/usecases/accounts"
+	identity "github.com/adrianozp/kalzone/app/iam/identity/entities"
+	modes "github.com/adrianozp/kalzone/app/iam/identity/usecases/accounts"
 	"github.com/adrianozp/kalzone/app/web"
 	"github.com/adrianozp/kalzone/internal/httpserver"
 	"github.com/adrianozp/kalzone/internal/requestctx"

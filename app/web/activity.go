@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	audit "github.com/adrianozp/kalzone/app/audit/entities"
+	audit "github.com/adrianozp/kalzone/app/governance/audit/entities"
 )
 
 type Activity struct {

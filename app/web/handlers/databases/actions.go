@@ -4,8 +4,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/adrianozp/kalzone/app/database/entities"
-	"github.com/adrianozp/kalzone/app/database/usecases/databases"
+	"github.com/adrianozp/kalzone/app/resources/database/entities"
+	"github.com/adrianozp/kalzone/app/resources/database/usecases/databases"
 	"github.com/adrianozp/kalzone/app/web"
 	"github.com/adrianozp/kalzone/internal/requestctx"
 	"github.com/adrianozp/kalzone/pkg/apperror"

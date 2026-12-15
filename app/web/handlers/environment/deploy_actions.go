@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/adrianozp/kalzone/app/deploy/usecases/deployments"
+	"github.com/adrianozp/kalzone/app/services/deploy/usecases/deployments"
 	"github.com/adrianozp/kalzone/internal/requestctx"
 	"github.com/gin-gonic/gin"
 )

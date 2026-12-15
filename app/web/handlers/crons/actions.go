@@ -4,7 +4,7 @@ import (
 	"strings"
 	"time"
 
-	cronsUsecase "github.com/adrianozp/kalzone/app/cron/usecases/crons"
+	cronsUsecase "github.com/adrianozp/kalzone/app/resources/cron/usecases/crons"
 	"github.com/adrianozp/kalzone/app/web"
 	"github.com/adrianozp/kalzone/internal/requestctx"
 	"github.com/adrianozp/kalzone/pkg/apperror"

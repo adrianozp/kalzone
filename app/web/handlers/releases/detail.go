@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"strconv"
 
-	release "github.com/adrianozp/kalzone/app/release/entities"
+	release "github.com/adrianozp/kalzone/app/services/release/entities"
 	"github.com/adrianozp/kalzone/app/web"
 	"github.com/adrianozp/kalzone/internal/requestctx"
 	"github.com/adrianozp/kalzone/pkg/actor"

@@ -3,8 +3,8 @@ package releases
 import (
 	"strings"
 
-	catalog "github.com/adrianozp/kalzone/app/catalog/entities"
-	release "github.com/adrianozp/kalzone/app/release/entities"
+	catalog "github.com/adrianozp/kalzone/app/services/catalog/entities"
+	release "github.com/adrianozp/kalzone/app/services/release/entities"
 )
 
 const dispatchFailed = "dispatch failed"

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/app/services/deploy/entities"
 	envconfig "github.com/adrianozp/kalzone/app/services/envconfig/entities"
 	"github.com/adrianozp/kalzone/pkg/apperror"
@@ -119,7 +120,7 @@ func (u RuntimeUsecase) promisedMemory(ctx context.Context, resizing string) (in
 	return total, nil
 }
 
-func (u RuntimeUsecase) pendingGrowth(ctx context.Context, op entities.Operation) (int, error) {
+func (u RuntimeUsecase) pendingGrowth(ctx context.Context, op workloads.Operation) (int, error) {
 	if op.MemoryMB == nil {
 		return 0, nil
 	}

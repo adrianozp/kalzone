@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log"
 
+	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/app/services/deploy/entities"
 	"github.com/adrianozp/kalzone/pkg/apperror"
 	"github.com/adrianozp/kalzone/pkg/clock"
@@ -16,7 +17,7 @@ var (
 )
 
 func (u AgentsUsecase) Heartbeat(ctx context.Context, name, version string) error {
-	return u.store.TouchAgent(ctx, entities.Agent{Name: name, Version: version, LastSeenAt: clock.Now().UTC()})
+	return u.store.TouchAgent(ctx, workloads.Agent{Name: name, Version: version, LastSeenAt: clock.Now().UTC()})
 }
 
 func (u AgentsUsecase) Claim(ctx context.Context, agent string) (entities.Workload, bool, error) {

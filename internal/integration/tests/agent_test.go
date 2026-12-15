@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/adrianozp/kalzone/app/services/deploy/entities"
-	"github.com/adrianozp/kalzone/app/services/deploy/repositories/mysql"
+	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
+	"github.com/adrianozp/kalzone/app/runtime/workloads/repositories/mysql"
 	"github.com/adrianozp/kalzone/internal/agent"
 	"github.com/adrianozp/kalzone/internal/integration"
 	"github.com/adrianozp/kalzone/pkg/agentapi"
@@ -97,9 +97,9 @@ func Test_TheAgentClaimsAndFinishesARestart(t *testing.T) {
 
 func Test_TheAgentAPIRefusesToFinishAnUnclaimedOperation(t *testing.T) {
 	s, _ := setupPlaces(t)
-	require.NoError(t, mysql.NewOperationRepository(s.DB()).CreateOperation(context.Background(), entities.Operation{
-		ID: "op-2", ServiceID: "s", Environment: "dev", Workload: "places-api-dev", Kind: entities.OperationRestart,
-		Status: entities.OperationPending, ActorID: "u", TokenID: "t", CreatedAt: time.Now().UTC(),
+	require.NoError(t, mysql.NewOperationRepository(s.DB()).CreateOperation(context.Background(), workloads.Operation{
+		ID: "op-2", ServiceID: "s", Environment: "dev", Workload: "places-api-dev", Kind: workloads.OperationRestart,
+		Status: workloads.OperationPending, ActorID: "u", TokenID: "t", CreatedAt: time.Now().UTC(),
 	}))
 
 	resp := s.Agent(t, http.MethodPost, agentapi.OperationFinishPath("op-2"), agentapi.OperationFinish{})

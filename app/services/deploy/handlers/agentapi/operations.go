@@ -3,7 +3,7 @@ package agentapi
 import (
 	"net/http"
 
-	"github.com/adrianozp/kalzone/app/services/deploy/entities"
+	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/internal/httperror"
 	"github.com/adrianozp/kalzone/pkg/agentapi"
 	"github.com/gin-gonic/gin"
@@ -34,7 +34,7 @@ func (h AgentAPIHandler) FinishOperation(c *gin.Context) {
 	c.Status(http.StatusNoContent)
 }
 
-func operationToWire(op entities.Operation) agentapi.Operation {
+func operationToWire(op workloads.Operation) agentapi.Operation {
 	return agentapi.Operation{
 		ID: op.ID, Workload: op.Workload, Kind: string(op.Kind), CPUMillis: op.CPUMillis, MemoryMB: op.MemoryMB,
 	}

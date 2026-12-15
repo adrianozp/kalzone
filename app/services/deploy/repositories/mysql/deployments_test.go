@@ -73,18 +73,6 @@ func Test_EventsComeBackInOrder(t *testing.T) {
 	require.Equal(t, "three", events[1].Message)
 }
 
-func Test_TouchAgentUpserts(t *testing.T) {
-	repo := mysql.NewDeploymentRepository(testdb.Open(t))
-	require.NoError(t, repo.TouchAgent(ctx, entities.Agent{Name: "vps-1", Version: "a", LastSeenAt: time.Now().UTC()}))
-	require.NoError(t, repo.TouchAgent(ctx, entities.Agent{Name: "vps-1", Version: "b", LastSeenAt: time.Now().UTC()}))
-
-	agents, err := repo.Agents(ctx)
-
-	require.NoError(t, err)
-	require.Len(t, agents, 1)
-	require.Equal(t, "b", agents[0].Version)
-}
-
 func Test_HistoryContinuesBelowANumber(t *testing.T) {
 	repo := mysql.NewDeploymentRepository(testdb.Open(t))
 	now := time.Now().UTC()
@@ -172,4 +160,19 @@ func finish(t *testing.T, repo mysql.DeploymentRepository, id string, status ent
 	require.NoError(t, err)
 	d.Status, d.FinishedAt = status, &at
 	require.NoError(t, repo.Transition(ctx, d, d.Status))
+}
+
+func Test_AFailedTransitionKeepsItsFailure(t *testing.T) {
+	repo := mysql.NewDeploymentRepository(testdb.Open(t))
+	d, err := repo.Create(ctx, deployment("d1", "s", "dev", entities.StatusInProgress, time.Now().UTC()))
+	require.NoError(t, err)
+	failure := &entities.Failure{Class: entities.FailureUnhealthy, Container: "api-dev-green", ExitCode: 0, HealthLog: []string{"404"}, Logs: []string{"listening"}}
+
+	d.Status, d.Failure = entities.StatusFailed, failure
+	require.NoError(t, repo.Transition(ctx, d, entities.StatusInProgress))
+	stored, _ := repo.FindByID(ctx, "d1")
+	fresh, _ := repo.Create(ctx, deployment("d2", "s", "dev", entities.StatusPending, time.Now().UTC()))
+
+	require.Equal(t, failure, stored.Failure)
+	require.Nil(t, fresh.Failure)
 }

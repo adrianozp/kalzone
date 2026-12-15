@@ -5,19 +5,20 @@ import (
 	"time"
 
 	"github.com/adrianozp/kalzone/app/iam/authz"
+	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/app/services/deploy/entities"
 	"github.com/adrianozp/kalzone/pkg/actor"
 	"github.com/adrianozp/kalzone/pkg/events"
 )
 
 type Operations interface {
-	CreateOperation(ctx context.Context, o entities.Operation) error
-	ActiveResizes(ctx context.Context) ([]entities.Operation, error)
-	GetOperation(ctx context.Context, id string) (entities.Operation, error)
-	TransitionOperation(ctx context.Context, o entities.Operation, from entities.OperationStatus) error
+	CreateOperation(ctx context.Context, o workloads.Operation) error
+	ActiveResizes(ctx context.Context) ([]workloads.Operation, error)
+	GetOperation(ctx context.Context, id string) (workloads.Operation, error)
+	TransitionOperation(ctx context.Context, o workloads.Operation, from workloads.OperationStatus) error
 	ExpirePendingOperations(ctx context.Context, before time.Time) (int, error)
 	ExpireInProgressOperations(ctx context.Context, before time.Time) (int, error)
-	OldestPendingOperation(ctx context.Context) (entities.Operation, bool, error)
+	OldestPendingOperation(ctx context.Context) (workloads.Operation, bool, error)
 }
 
 type Deployments interface {

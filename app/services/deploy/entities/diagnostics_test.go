@@ -3,7 +3,6 @@ package entities_test
 import (
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/adrianozp/kalzone/app/services/deploy/entities"
 	"github.com/stretchr/testify/require"
@@ -28,12 +27,4 @@ func Test_ClippedKeepsTheLastLinesWithinTheirLimits(t *testing.T) {
 	require.Equal(t, "last", f.Logs[49])
 	require.Len(t, f.Logs[0], 2000)
 	require.Equal(t, []string{"b", "c", strings.Repeat("y", 500)}, f.HealthLog)
-}
-
-func Test_AStatusIsStaleAfterAMinute(t *testing.T) {
-	now := time.Now()
-	s := entities.RuntimeStatus{ObservedAt: now.Add(-61 * time.Second)}
-
-	require.True(t, s.Stale(now))
-	require.False(t, entities.RuntimeStatus{ObservedAt: now.Add(-30 * time.Second)}.Stale(now))
 }

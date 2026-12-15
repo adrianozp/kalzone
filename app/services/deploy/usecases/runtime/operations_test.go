@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/adrianozp/kalzone/app/iam/authz"
+	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/app/services/deploy/entities"
 	"github.com/adrianozp/kalzone/app/services/deploy/usecases/fakestore"
 	"github.com/adrianozp/kalzone/app/services/deploy/usecases/runtime"
@@ -113,7 +114,7 @@ func Test_Resize_RefusesMoreThanDouble(t *testing.T) {
 
 	require.ErrorIs(t, tooMuch, apperror.Invalid(""))
 	require.NoError(t, exactlyDouble)
-	require.Equal(t, entities.OperationPending, op.Status)
+	require.Equal(t, workloads.OperationPending, op.Status)
 	require.ErrorIs(t, memoryTooMuch, apperror.Invalid(""))
 }
 
@@ -231,14 +232,14 @@ func Test_Resize_PublishesTheResizeAudit(t *testing.T) {
 	require.Equal(t, []string{"runtime.resize"}, w.pub.actions())
 }
 
-func pendingResize(t *testing.T, w world) entities.Operation {
+func pendingResize(t *testing.T, w world) workloads.Operation {
 	t.Helper()
 	op, err := w.usecase(config.Workload{}, "").Resize(ctx, ana, "api", "dev", runtime.ResizeRequest{CPUMillis: intp(900), MemoryMB: intp(300)})
 	require.NoError(t, err)
 	return op
 }
 
-func claim(t *testing.T, w world, agent string) entities.Operation {
+func claim(t *testing.T, w world, agent string) workloads.Operation {
 	t.Helper()
 	op, claimed, err := w.usecase(config.Workload{}, "").ClaimOperation(ctx, agent)
 	require.NoError(t, err)
@@ -246,7 +247,7 @@ func claim(t *testing.T, w world, agent string) entities.Operation {
 	return op
 }
 
-func claimedResize(t *testing.T, w world) entities.Operation {
+func claimedResize(t *testing.T, w world) workloads.Operation {
 	t.Helper()
 	pendingResize(t, w)
 	return claim(t, w, "host-1")
@@ -261,7 +262,7 @@ func Test_ClaimOperation_HandsOutTheOldestPendingOnceToOneAgent(t *testing.T) {
 
 	require.NoError(t, err)
 	require.False(t, again)
-	require.Equal(t, entities.OperationInProgress, w.store.Operations[first.ID].Status)
+	require.Equal(t, workloads.OperationInProgress, w.store.Operations[first.ID].Status)
 	require.Equal(t, "host-1", w.store.Operations[first.ID].Agent)
 }
 
@@ -280,7 +281,7 @@ func Test_FinishOperation_NotClaimedYet_Conflict(t *testing.T) {
 
 	require.ErrorIs(t, err, apperror.Conflict(""))
 	require.Empty(t, w.specs.revised)
-	require.Equal(t, entities.OperationPending, w.store.Operations[op.ID].Status)
+	require.Equal(t, workloads.OperationPending, w.store.Operations[op.ID].Status)
 }
 
 func Test_FinishOperation_ClaimedByAnotherAgent_Forbidden(t *testing.T) {
@@ -291,7 +292,7 @@ func Test_FinishOperation_ClaimedByAnotherAgent_Forbidden(t *testing.T) {
 
 	require.ErrorIs(t, err, apperror.Forbidden(""))
 	require.Empty(t, w.specs.revised)
-	require.Equal(t, entities.OperationInProgress, w.store.Operations[op.ID].Status)
+	require.Equal(t, workloads.OperationInProgress, w.store.Operations[op.ID].Status)
 }
 
 func Test_FinishOperation_ResizeSuccess_WritesRevision(t *testing.T) {
@@ -309,7 +310,7 @@ func Test_FinishOperation_ResizeSuccess_WritesRevision(t *testing.T) {
 	require.Equal(t, 900, *got.cpu)
 	require.Equal(t, 300, *got.memory)
 	require.Len(t, w.store.ByID, deployments)
-	require.Equal(t, entities.OperationSucceeded, w.store.Operations[op.ID].Status)
+	require.Equal(t, workloads.OperationSucceeded, w.store.Operations[op.ID].Status)
 	require.Equal(t, "host-1", w.store.Operations[op.ID].Agent)
 }
 
@@ -321,7 +322,7 @@ func Test_FinishOperation_ResizeFailure_WritesNoRevision(t *testing.T) {
 
 	require.NoError(t, err)
 	require.Empty(t, w.specs.revised)
-	require.Equal(t, entities.OperationFailed, w.store.Operations[op.ID].Status)
+	require.Equal(t, workloads.OperationFailed, w.store.Operations[op.ID].Status)
 	require.Equal(t, "docker update failed", w.store.Operations[op.ID].Error)
 }
 
@@ -373,7 +374,7 @@ func Test_ExpireOperations_FailsAfter5Minutes(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, 0, early)
 	require.Equal(t, 1, late)
-	require.Equal(t, entities.OperationFailed, w.store.Operations[op.ID].Status)
+	require.Equal(t, workloads.OperationFailed, w.store.Operations[op.ID].Status)
 	require.NotNil(t, w.store.Operations[op.ID].FinishedAt)
 }
 
@@ -392,7 +393,7 @@ func Test_ExpireOperations_FailsSilentInProgressAfter10Minutes(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, 0, early)
 	require.Equal(t, 1, late)
-	require.Equal(t, entities.OperationFailed, w.store.Operations[op.ID].Status)
+	require.Equal(t, workloads.OperationFailed, w.store.Operations[op.ID].Status)
 	require.Equal(t, "the agent did not report back", w.store.Operations[op.ID].Error)
 	require.NotNil(t, w.store.Operations[op.ID].FinishedAt)
 }
@@ -405,10 +406,10 @@ func Test_FinishOperation_ReviseFails_OperationStaysRetryable(t *testing.T) {
 	err := w.usecase(config.Workload{}, "").FinishOperation(ctx, "host-1", op.ID, "")
 
 	require.ErrorIs(t, err, apperror.Conflict(""))
-	require.Equal(t, entities.OperationInProgress, w.store.Operations[op.ID].Status)
+	require.Equal(t, workloads.OperationInProgress, w.store.Operations[op.ID].Status)
 	w.specs.failure = nil
 	require.NoError(t, w.usecase(config.Workload{}, "").FinishOperation(ctx, "host-1", op.ID, ""))
-	require.Equal(t, entities.OperationSucceeded, w.store.Operations[op.ID].Status)
+	require.Equal(t, workloads.OperationSucceeded, w.store.Operations[op.ID].Status)
 }
 
 func Test_Resize_CountsPendingResizesAgainstTheBudget(t *testing.T) {

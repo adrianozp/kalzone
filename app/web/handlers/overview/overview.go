@@ -7,6 +7,7 @@ import (
 
 	approvals "github.com/adrianozp/kalzone/app/governance/approvals/entities"
 	audit "github.com/adrianozp/kalzone/app/governance/audit/entities"
+	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	catalog "github.com/adrianozp/kalzone/app/services/catalog/entities"
 	deploy "github.com/adrianozp/kalzone/app/services/deploy/entities"
 	"github.com/adrianozp/kalzone/app/web"
@@ -42,7 +43,7 @@ type Deployments interface {
 }
 
 type Agents interface {
-	Agents(ctx context.Context) ([]deploy.Agent, error)
+	Agents(ctx context.Context) ([]workloads.Agent, error)
 }
 
 type Deps struct {
@@ -54,7 +55,7 @@ type Deps struct {
 }
 
 type AgentState struct {
-	Agent   deploy.Agent
+	Agent   workloads.Agent
 	Healthy bool
 }
 

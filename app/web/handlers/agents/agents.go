@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"time"
 
-	deploy "github.com/adrianozp/kalzone/app/services/deploy/entities"
+	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/app/web"
 	"github.com/adrianozp/kalzone/internal/httpserver"
 	"github.com/adrianozp/kalzone/internal/requestctx"
@@ -16,11 +16,11 @@ import (
 const healthyWithin = time.Minute
 
 type Agents interface {
-	Agents(ctx context.Context) ([]deploy.Agent, error)
+	Agents(ctx context.Context) ([]workloads.Agent, error)
 }
 
 type Row struct {
-	Agent   deploy.Agent
+	Agent   workloads.Agent
 	Healthy bool
 }
 

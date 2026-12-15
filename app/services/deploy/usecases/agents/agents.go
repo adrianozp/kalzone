@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/app/services/deploy/entities"
 	"github.com/adrianozp/kalzone/pkg/actor"
 	"github.com/adrianozp/kalzone/pkg/config"
@@ -27,10 +28,10 @@ type Store interface {
 	OldestPending(ctx context.Context) (entities.Deployment, bool, error)
 	StaleInProgress(ctx context.Context, startedBefore time.Time) ([]entities.Deployment, error)
 	AppendEvents(ctx context.Context, deploymentID string, at time.Time, lines []string) error
-	TouchAgent(ctx context.Context, a entities.Agent) error
-	SaveRuntime(ctx context.Context, statuses []entities.RuntimeStatus) error
-	SavePlatform(ctx context.Context, c entities.PlatformComponent) error
-	Agents(ctx context.Context) ([]entities.Agent, error)
+	TouchAgent(ctx context.Context, a workloads.Agent) error
+	SaveRuntime(ctx context.Context, statuses []workloads.RuntimeStatus) error
+	SavePlatform(ctx context.Context, c workloads.PlatformComponent) error
+	Agents(ctx context.Context) ([]workloads.Agent, error)
 }
 
 type ServiceLookup interface {
@@ -70,7 +71,7 @@ func NewAgentsUsecase(cfg config.Config, store Store, services ServiceLookup, co
 	}
 }
 
-func (u AgentsUsecase) Agents(ctx context.Context) ([]entities.Agent, error) {
+func (u AgentsUsecase) Agents(ctx context.Context) ([]workloads.Agent, error) {
 	return u.store.Agents(ctx)
 }
 

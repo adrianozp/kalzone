@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/adrianozp/kalzone/app/services/deploy/entities"
+	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/app/services/deploy/usecases/fakestore"
 	"github.com/adrianozp/kalzone/app/services/deploy/usecases/runtime"
 	"github.com/adrianozp/kalzone/pkg/actor"
@@ -33,7 +33,7 @@ func (m *meter) Usage(_ context.Context, container string) (int, int, bool) {
 
 func setup(m *meter, observed time.Time) runtime.RuntimeUsecase {
 	store := fakestore.New()
-	store.Runtimes["s1/dev"] = entities.RuntimeStatus{
+	store.Runtimes["s1/dev"] = workloads.RuntimeStatus{
 		ServiceID: "s1", Environment: "dev", Container: "api-dev-blue", Found: true, State: "running",
 		MemoryLimitMB: 128, CPULimitMillis: 250, ObservedAt: observed,
 	}
@@ -47,7 +47,7 @@ func Test_StatusFor_MergesUsageWithTheLimits(t *testing.T) {
 
 	require.NoError(t, err)
 	require.Equal(t, "api-dev-blue", m.asked)
-	require.Equal(t, &entities.Usage{CPUMillis: 3, CPULimitMillis: 250, MemoryMB: 12, MemoryLimitMB: 128}, view.Usage)
+	require.Equal(t, &workloads.Usage{CPUMillis: 3, CPULimitMillis: 250, MemoryMB: 12, MemoryLimitMB: 128}, view.Usage)
 	require.False(t, view.Stale)
 	require.Equal(t, "running", view.Status.State)
 }

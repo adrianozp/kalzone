@@ -3,7 +3,7 @@ package agentapi
 import (
 	"net/http"
 
-	"github.com/adrianozp/kalzone/app/services/deploy/entities"
+	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/internal/httperror"
 	"github.com/adrianozp/kalzone/pkg/agentapi"
 	"github.com/adrianozp/kalzone/pkg/clock"
@@ -22,18 +22,18 @@ func (h AgentAPIHandler) Platform(c *gin.Context) {
 	c.Status(http.StatusNoContent)
 }
 
-func componentOf(name string, report agentapi.PlatformReport) entities.PlatformComponent {
-	history := make([]entities.PlatformDeploy, 0, len(report.History))
+func componentOf(name string, report agentapi.PlatformReport) workloads.PlatformComponent {
+	history := make([]workloads.PlatformDeploy, 0, len(report.History))
 	for _, d := range report.History {
-		history = append(history, entities.PlatformDeploy(d))
+		history = append(history, workloads.PlatformDeploy(d))
 	}
-	return entities.PlatformComponent{
-		Name: name, Live: entities.PlatformRelease(report.Live), Container: platformContainerOf(report.Container), History: history,
+	return workloads.PlatformComponent{
+		Name: name, Live: workloads.PlatformRelease(report.Live), Container: platformContainerOf(report.Container), History: history,
 	}
 }
 
-func platformContainerOf(c agentapi.Container) entities.PlatformContainer {
-	return entities.PlatformContainer{
+func platformContainerOf(c agentapi.Container) workloads.PlatformContainer {
+	return workloads.PlatformContainer{
 		Found: c.Found, Name: c.Name, State: c.State, Health: c.Health, Restarts: c.Restarts,
 		StartedAt: c.StartedAt.UTC(), MemoryLimitMB: c.MemoryLimitMB,
 	}

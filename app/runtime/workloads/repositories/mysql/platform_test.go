@@ -4,20 +4,20 @@ import (
 	"testing"
 	"time"
 
-	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
+	"github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/app/runtime/workloads/repositories/mysql"
 	"github.com/adrianozp/kalzone/internal/testdb"
 	"github.com/stretchr/testify/require"
 )
 
-func controlplane(version string, at time.Time) workloads.PlatformComponent {
-	return workloads.PlatformComponent{
+func controlplane(version string, at time.Time) entities.PlatformComponent {
+	return entities.PlatformComponent{
 		Name: "controlplane", Agent: "vps-1", ObservedAt: at,
-		Live:      workloads.PlatformRelease{Version: version, Image: "img:" + version, Colour: "green", UpdatedAt: at.Add(-time.Hour)},
-		Container: workloads.PlatformContainer{Found: true, Name: "controlplane-green", State: "running", Health: "healthy"},
-		History: []workloads.PlatformDeploy{
-			{At: at.Add(-time.Hour), Version: version, Outcome: workloads.OutcomeDeployed, Strategy: "bluegreen", Colour: "green"},
-			{At: at.Add(-2 * time.Hour), Version: version, Outcome: workloads.OutcomeRolledBack, Step: "gate", Reason: "p95 too high"},
+		Live:      entities.PlatformRelease{Version: version, Image: "img:" + version, Colour: "green", UpdatedAt: at.Add(-time.Hour)},
+		Container: entities.PlatformContainer{Found: true, Name: "controlplane-green", State: "running", Health: "healthy"},
+		History: []entities.PlatformDeploy{
+			{At: at.Add(-time.Hour), Version: version, Outcome: entities.OutcomeDeployed, Strategy: "bluegreen", Colour: "green"},
+			{At: at.Add(-2 * time.Hour), Version: version, Outcome: entities.OutcomeRolledBack, Step: "gate", Reason: "p95 too high"},
 		},
 	}
 }

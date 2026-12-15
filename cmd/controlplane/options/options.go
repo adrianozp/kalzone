@@ -15,8 +15,11 @@ import (
 )
 
 func Options() fx.Option {
+	return fx.Options(Infrastructure(), appModules())
+}
+
+func appModules() fx.Option {
 	return fx.Options(
-		Infrastructure(),
 		modules.Authz(),
 		modules.Identity(),
 		modules.Access(),
@@ -30,6 +33,7 @@ func Options() fx.Option {
 		modules.Incident(),
 		modules.Resources(),
 		modules.Deploy(),
+		modules.Workloads(),
 		modules.Approvals(),
 		modules.Observe(),
 		modules.Onboarding(),

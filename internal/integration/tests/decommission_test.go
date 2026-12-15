@@ -129,3 +129,25 @@ func Test_TheServicePageStartsAndResumesADeletion(t *testing.T) {
 	require.Contains(t, page.Body, "being deleted")
 	require.Contains(t, page.Body, "Resume deletion")
 }
+
+func Test_TheFinishedDeletionForgetsTheRuntimeStatuses(t *testing.T) {
+	s, p := setupPlaces(t)
+	liveOnDev(t, s, p)
+	report := agentapi.StatusReport{Workloads: []agentapi.Snapshot{
+		{Service: "places-api", Environment: "dev", Container: agentapi.Container{Found: true, Name: "places-api-dev-blue", State: "running"}},
+	}}
+	require.Equal(t, http.StatusNoContent, s.Agent(t, http.MethodPost, agentapi.StatusPath, report).Status)
+	require.Equal(t, int64(1), runtimeStatuses(t, s))
+
+	startDeleting(t, p.mia, "places-api")
+	runToSuccess(t, s)
+
+	require.Equal(t, int64(0), runtimeStatuses(t, s))
+}
+
+func runtimeStatuses(t *testing.T, s *integration.Suite) int64 {
+	t.Helper()
+	var count int64
+	require.NoError(t, s.DB().Table("runtime_statuses").Count(&count).Error)
+	return count
+}

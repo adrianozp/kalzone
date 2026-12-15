@@ -3,14 +3,15 @@ package agentapi
 import (
 	"net/http"
 
-	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
+	"github.com/adrianozp/kalzone/app/runtime/workloads/entities"
+	"github.com/adrianozp/kalzone/internal/agentauth"
 	"github.com/adrianozp/kalzone/internal/httperror"
 	"github.com/adrianozp/kalzone/pkg/agentapi"
 	"github.com/gin-gonic/gin"
 )
 
 func (h AgentAPIHandler) ClaimOperation(c *gin.Context) {
-	op, claimed, err := h.operations.ClaimOperation(c.Request.Context(), agentName(c))
+	op, claimed, err := h.operations.ClaimOperation(c.Request.Context(), agentauth.Name(c))
 	if err != nil {
 		httperror.Abort(c, err)
 		return
@@ -27,14 +28,14 @@ func (h AgentAPIHandler) FinishOperation(c *gin.Context) {
 	if !httperror.BindJSON(c, &body) {
 		return
 	}
-	if err := h.operations.FinishOperation(c.Request.Context(), agentName(c), c.Param("id"), body.Error); err != nil {
+	if err := h.operations.FinishOperation(c.Request.Context(), agentauth.Name(c), c.Param("id"), body.Error); err != nil {
 		httperror.Abort(c, err)
 		return
 	}
 	c.Status(http.StatusNoContent)
 }
 
-func operationToWire(op workloads.Operation) agentapi.Operation {
+func operationToWire(op entities.Operation) agentapi.Operation {
 	return agentapi.Operation{
 		ID: op.ID, Workload: op.Workload, Kind: string(op.Kind), CPUMillis: op.CPUMillis, MemoryMB: op.MemoryMB,
 	}

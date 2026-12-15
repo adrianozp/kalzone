@@ -37,7 +37,7 @@ app/iam                           identity, access, authz (the permission matrix
 app/services                      catalog, envconfig, release, deploy, onboarding
 app/resources                     queue, database, cron, overview
 app/governance                    approvals, audit
-app/runtime                       incident, observe
+app/runtime                       incident, observe, workloads
 app/web                           htmx pages, templates and static assets
 internal                          HTTP server, sessions, secret box, event bus, tests
 migrations                        schema, applied on start

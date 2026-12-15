@@ -1,0 +1,44 @@
+package agentapi
+
+import (
+	"net/http"
+
+	"github.com/adrianozp/kalzone/app/runtime/workloads/entities"
+	"github.com/adrianozp/kalzone/internal/agentauth"
+	"github.com/adrianozp/kalzone/internal/httperror"
+	"github.com/adrianozp/kalzone/pkg/agentapi"
+	"github.com/adrianozp/kalzone/pkg/clock"
+	"github.com/gin-gonic/gin"
+)
+
+func (h AgentAPIHandler) Status(c *gin.Context) {
+	var body agentapi.StatusReport
+	if !httperror.BindJSON(c, &body) {
+		return
+	}
+	if err := h.agents.ReportStatus(c.Request.Context(), agentauth.Name(c), clock.Now().UTC(), snapshotsOf(body)); err != nil {
+		httperror.Abort(c, err)
+		return
+	}
+	c.Status(http.StatusNoContent)
+}
+
+func snapshotsOf(report agentapi.StatusReport) []entities.Snapshot {
+	snapshots := make([]entities.Snapshot, 0, len(report.Workloads))
+	for _, w := range report.Workloads {
+		snapshots = append(snapshots, entities.Snapshot{Service: w.Service, Environment: w.Environment, Status: statusOf(w.Container)})
+	}
+	return snapshots
+}
+
+func statusOf(c agentapi.Container) entities.RuntimeStatus {
+	status := entities.RuntimeStatus{
+		Container: c.Name, Found: c.Found, State: c.State, Health: c.Health, HealthLog: c.HealthLog, ExitCode: c.ExitCode,
+		OOMKilled: c.OOMKilled, Restarts: c.Restarts, Image: c.Image, MemoryLimitMB: c.MemoryLimitMB, CPULimitMillis: c.CPULimitMillis,
+	}
+	if !c.StartedAt.IsZero() {
+		started := c.StartedAt.UTC()
+		status.StartedAt = &started
+	}
+	return status
+}

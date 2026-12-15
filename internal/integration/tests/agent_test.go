@@ -106,3 +106,25 @@ func Test_TheAgentAPIRefusesToFinishAnUnclaimedOperation(t *testing.T) {
 
 	require.Equal(t, http.StatusConflict, resp.Status, resp.Body)
 }
+
+func Test_AStatusReportAloneMarksTheAgentSeen(t *testing.T) {
+	s, _ := setupPlaces(t)
+
+	resp := s.Agent(t, http.MethodPost, agentapi.StatusPath, agentapi.StatusReport{})
+	agents, err := mysql.NewWorkloadRepository(s.DB()).Agents(context.Background())
+
+	require.Equal(t, http.StatusNoContent, resp.Status, resp.Body)
+	require.NoError(t, err)
+	require.Len(t, agents, 1)
+	require.Equal(t, "vps-1", agents[0].Name)
+}
+
+func Test_TheRuntimeAgentRoutesRefuseAWrongToken(t *testing.T) {
+	s, _ := setupPlaces(t)
+	headers := map[string]string{"Authorization": "Bearer wrong", "X-Agent-Name": "vps-1", "Content-Type": "application/json"}
+
+	for _, path := range []string{agentapi.StatusPath, agentapi.OperationsClaimPath, agentapi.ClaimPath} {
+		resp := s.Raw(t, http.MethodPost, path, []byte(`{}`), headers)
+		require.Equal(t, http.StatusUnauthorized, resp.Status, path)
+	}
+}

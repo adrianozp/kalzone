@@ -6,7 +6,7 @@ import (
 	"errors"
 	"time"
 
-	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
+	"github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
@@ -21,12 +21,12 @@ type platformComponent struct {
 func (platformComponent) TableName() string { return "platform_components" }
 
 type platformPayload struct {
-	Live      workloads.PlatformRelease   `json:"live"`
-	Container workloads.PlatformContainer `json:"container"`
-	History   []workloads.PlatformDeploy  `json:"history"`
+	Live      entities.PlatformRelease   `json:"live"`
+	Container entities.PlatformContainer `json:"container"`
+	History   []entities.PlatformDeploy  `json:"history"`
 }
 
-func (r WorkloadRepository) SavePlatform(ctx context.Context, c workloads.PlatformComponent) error {
+func (r WorkloadRepository) SavePlatform(ctx context.Context, c entities.PlatformComponent) error {
 	payload, err := json.Marshal(platformPayload{Live: c.Live, Container: c.Container, History: c.History})
 	if err != nil {
 		return err
@@ -35,18 +35,18 @@ func (r WorkloadRepository) SavePlatform(ctx context.Context, c workloads.Platfo
 	return r.db.WithContext(ctx).Clauses(clause.OnConflict{UpdateAll: true}).Create(&model).Error
 }
 
-func (r WorkloadRepository) Platform(ctx context.Context, name string) (workloads.PlatformComponent, bool, error) {
+func (r WorkloadRepository) Platform(ctx context.Context, name string) (entities.PlatformComponent, bool, error) {
 	var model platformComponent
 	err := r.db.WithContext(ctx).Where("name = ?", name).Take(&model).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return workloads.PlatformComponent{}, false, nil
+		return entities.PlatformComponent{}, false, nil
 	}
 	if err != nil {
-		return workloads.PlatformComponent{}, false, err
+		return entities.PlatformComponent{}, false, err
 	}
 	var payload platformPayload
 	err = json.Unmarshal(model.Payload, &payload)
-	return workloads.PlatformComponent{
+	return entities.PlatformComponent{
 		Name: model.Name, Live: payload.Live, Container: payload.Container, History: payload.History,
 		Agent: model.Agent, ObservedAt: model.ObservedAt,
 	}, err == nil, err

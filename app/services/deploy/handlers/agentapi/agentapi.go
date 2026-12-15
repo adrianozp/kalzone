@@ -2,30 +2,14 @@ package agentapi
 
 import (
 	"context"
-	"crypto/subtle"
 	"net/http"
-	"regexp"
-	"strings"
-	"time"
 
-	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/app/services/deploy/entities"
+	"github.com/adrianozp/kalzone/internal/agentauth"
 	"github.com/adrianozp/kalzone/internal/httperror"
 	"github.com/adrianozp/kalzone/internal/httpserver"
 	"github.com/adrianozp/kalzone/pkg/agentapi"
-	"github.com/adrianozp/kalzone/pkg/apperror"
-	"github.com/adrianozp/kalzone/pkg/config"
 	"github.com/gin-gonic/gin"
-)
-
-const agentKey = "platform.agent"
-
-var namePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9.-]{0,62}$`)
-
-var (
-	errNoAgents   = apperror.New(apperror.CodeNotConfigured, "agents are not configured on this control plane")
-	errAgentToken = apperror.New(apperror.CodeUnauthenticated, "invalid agent token")
-	errAgentName  = apperror.Invalid("X-Agent-Name must be a lowercase host name")
 )
 
 type Execution interface {
@@ -36,60 +20,16 @@ type Execution interface {
 	Drift(ctx context.Context, agent string, drift entities.Drift) (entities.Deployment, bool, error)
 }
 
-type Registry interface {
-	Heartbeat(ctx context.Context, name, version string) error
-	ReportStatus(ctx context.Context, agent string, at time.Time, snapshots []workloads.Snapshot) error
-}
-
-type Platform interface {
-	ReportPlatform(ctx context.Context, agent string, at time.Time, c workloads.PlatformComponent) error
-}
-
-type Operations interface {
-	ClaimOperation(ctx context.Context, agent string) (workloads.Operation, bool, error)
-	FinishOperation(ctx context.Context, agent, id, failure string) error
-}
-
 type AgentAPIHandler struct {
-	token      []byte
-	execution  Execution
-	registry   Registry
-	platform   Platform
-	operations Operations
+	execution Execution
 }
 
-func NewAgentAPIHandler(cfg config.Config, execution Execution, registry Registry, platform Platform, operations Operations) AgentAPIHandler {
-	return AgentAPIHandler{token: []byte(cfg.Agent.Token), execution: execution, registry: registry, platform: platform, operations: operations}
-}
-
-func (h AgentAPIHandler) authenticate(c *gin.Context) {
-	if len(h.token) == 0 {
-		httperror.Abort(c, errNoAgents)
-		return
-	}
-	sent, _ := strings.CutPrefix(c.GetHeader("Authorization"), "Bearer ")
-	if subtle.ConstantTimeCompare([]byte(sent), h.token) != 1 {
-		httperror.Abort(c, errAgentToken)
-		return
-	}
-	name := c.GetHeader(agentapi.NameHeader)
-	if !namePattern.MatchString(name) {
-		httperror.Abort(c, errAgentName)
-		return
-	}
-	if err := h.registry.Heartbeat(c.Request.Context(), name, c.GetHeader(agentapi.VersionHeader)); err != nil {
-		httperror.Abort(c, err)
-		return
-	}
-	c.Set(agentKey, name)
-}
-
-func agentName(c *gin.Context) string {
-	return c.GetString(agentKey)
+func NewAgentAPIHandler(execution Execution) AgentAPIHandler {
+	return AgentAPIHandler{execution: execution}
 }
 
 func (h AgentAPIHandler) Claim(c *gin.Context) {
-	w, claimed, err := h.execution.Claim(c.Request.Context(), agentName(c))
+	w, claimed, err := h.execution.Claim(c.Request.Context(), agentauth.Name(c))
 	if err != nil {
 		httperror.Abort(c, err)
 		return
@@ -106,7 +46,7 @@ func (h AgentAPIHandler) Events(c *gin.Context) {
 	if !httperror.BindJSON(c, &body) {
 		return
 	}
-	if err := h.execution.Report(c.Request.Context(), agentName(c), c.Param("id"), body.Lines); err != nil {
+	if err := h.execution.Report(c.Request.Context(), agentauth.Name(c), c.Param("id"), body.Lines); err != nil {
 		httperror.Abort(c, err)
 		return
 	}
@@ -118,7 +58,7 @@ func (h AgentAPIHandler) Finish(c *gin.Context) {
 	if !httperror.BindJSON(c, &body) {
 		return
 	}
-	if _, err := h.execution.Finish(c.Request.Context(), agentName(c), c.Param("id"), body.Succeeded, body.Message, failureOf(body.Failure)); err != nil {
+	if _, err := h.execution.Finish(c.Request.Context(), agentauth.Name(c), c.Param("id"), body.Succeeded, body.Message, failureOf(body.Failure)); err != nil {
 		httperror.Abort(c, err)
 		return
 	}
@@ -143,7 +83,7 @@ func (h AgentAPIHandler) Drift(c *gin.Context) {
 	if !httperror.BindJSON(c, &body) {
 		return
 	}
-	_, created, err := h.execution.Drift(c.Request.Context(), agentName(c), entities.Drift(body))
+	_, created, err := h.execution.Drift(c.Request.Context(), agentauth.Name(c), entities.Drift(body))
 	if err != nil {
 		httperror.Abort(c, err)
 		return
@@ -160,15 +100,11 @@ func toWire(w entities.Workload) agentapi.Workload {
 	}
 }
 
-func RegisterAgentAPIRoutes(public httpserver.Public, h AgentAPIHandler) {
-	group := public.Group("/agent/v1", h.authenticate)
+func RegisterAgentAPIRoutes(guard agentauth.Guard, public httpserver.Public, h AgentAPIHandler) {
+	group := guard.Group(public)
 	group.POST("/claim", h.Claim)
-	group.POST("/operations/claim", h.ClaimOperation)
-	group.POST("/operations/:id/finish", h.FinishOperation)
 	group.POST("/deployments/:id/events", h.Events)
 	group.POST("/deployments/:id/finish", h.Finish)
 	group.GET("/desired", h.Desired)
 	group.POST("/drift", h.Drift)
-	group.POST("/status", h.Status)
-	group.PUT("/platform/:name", h.Platform)
 }

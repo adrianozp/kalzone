@@ -168,7 +168,8 @@ func Test_TakeOut_RemovesTheLiveWorkloadAndKeepsTheService(t *testing.T) {
 func Test_TakeOut_NeedsSomethingRunning(t *testing.T) {
 	g := newGated()
 	removal := apiLive(g.store, "d1", "dev")
-	removal.ID, removal.Strategy = "d2", entities.StrategyRemove
+	removal.ID, removal.Strategy, removal.Number = "d2", entities.StrategyRemove, removal.Number+1
+	removal.CreatedAt = removal.CreatedAt.Add(time.Second)
 	g.store.ByID["d2"] = removal
 
 	_, never := g.as(authz.Open).TakeOut(ctx, ana, "api", "prod")

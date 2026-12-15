@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/adrianozp/kalzone/app/services/deploy/entities"
+	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/app/services/deploy/usecases/fakestore"
 	"github.com/adrianozp/kalzone/app/services/deploy/usecases/platform"
 	"github.com/adrianozp/kalzone/pkg/apperror"
@@ -15,7 +15,7 @@ var ctx = context.Background()
 
 func Test_Component_ReturnsTheLatestReport(t *testing.T) {
 	store := fakestore.New()
-	store.Platforms["controlplane"] = entities.PlatformComponent{Name: "controlplane", Live: entities.PlatformRelease{Version: "abc"}}
+	store.Platforms["controlplane"] = workloads.PlatformComponent{Name: "controlplane", Live: workloads.PlatformRelease{Version: "abc"}}
 
 	got, err := platform.NewPlatformUsecase(store).Component(ctx, "controlplane")
 

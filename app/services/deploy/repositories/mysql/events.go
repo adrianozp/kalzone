@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"github.com/adrianozp/kalzone/app/services/deploy/entities"
-	"gorm.io/gorm/clause"
 )
 
 func (r DeploymentRepository) AppendEvents(ctx context.Context, deploymentID string, at time.Time, lines []string) error {
@@ -46,21 +45,4 @@ func (r DeploymentRepository) CountEvents(ctx context.Context, deploymentID stri
 	var count int64
 	err := r.db.WithContext(ctx).Model(&deploymentEvent{}).Where("deployment_id = ?", deploymentID).Count(&count).Error
 	return int(count), err
-}
-
-func (r DeploymentRepository) TouchAgent(ctx context.Context, a entities.Agent) error {
-	model := agent{Name: a.Name, Version: a.Version, LastSeenAt: a.LastSeenAt}
-	return r.db.WithContext(ctx).Clauses(clause.OnConflict{UpdateAll: true}).Create(&model).Error
-}
-
-func (r DeploymentRepository) Agents(ctx context.Context) ([]entities.Agent, error) {
-	var models []agent
-	if err := r.db.WithContext(ctx).Order("name").Find(&models).Error; err != nil {
-		return nil, err
-	}
-	result := make([]entities.Agent, 0, len(models))
-	for _, m := range models {
-		result = append(result, entities.Agent{Name: m.Name, Version: m.Version, LastSeenAt: m.LastSeenAt})
-	}
-	return result, nil
 }

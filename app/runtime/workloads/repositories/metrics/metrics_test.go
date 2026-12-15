@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/adrianozp/kalzone/app/services/deploy/repositories/metrics"
+	"github.com/adrianozp/kalzone/app/runtime/workloads/repositories/metrics"
 	"github.com/stretchr/testify/require"
 )
 

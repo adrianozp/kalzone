@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/app/services/deploy/entities"
 	"github.com/adrianozp/kalzone/internal/httperror"
 	"github.com/adrianozp/kalzone/internal/httpserver"
@@ -34,12 +35,12 @@ type Agents interface {
 	Finish(ctx context.Context, agent, deploymentID string, succeeded bool, message string, failure *entities.Failure) (entities.Deployment, error)
 	Desired(ctx context.Context) ([]entities.Desired, error)
 	Drift(ctx context.Context, agent string, drift entities.Drift) (entities.Deployment, bool, error)
-	ReportStatus(ctx context.Context, agent string, at time.Time, snapshots []entities.Snapshot) error
-	ReportPlatform(ctx context.Context, agent string, at time.Time, c entities.PlatformComponent) error
+	ReportStatus(ctx context.Context, agent string, at time.Time, snapshots []workloads.Snapshot) error
+	ReportPlatform(ctx context.Context, agent string, at time.Time, c workloads.PlatformComponent) error
 }
 
 type Operations interface {
-	ClaimOperation(ctx context.Context, agent string) (entities.Operation, bool, error)
+	ClaimOperation(ctx context.Context, agent string) (workloads.Operation, bool, error)
 	FinishOperation(ctx context.Context, agent, id, failure string) error
 }
 

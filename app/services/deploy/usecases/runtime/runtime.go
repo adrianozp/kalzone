@@ -3,6 +3,7 @@ package runtime
 import (
 	"context"
 
+	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/app/services/deploy/entities"
 	"github.com/adrianozp/kalzone/pkg/actor"
 	"github.com/adrianozp/kalzone/pkg/apperror"
@@ -18,7 +19,7 @@ var (
 )
 
 type Store interface {
-	Runtime(ctx context.Context, serviceID, environment string) (entities.RuntimeStatus, bool, error)
+	Runtime(ctx context.Context, serviceID, environment string) (workloads.RuntimeStatus, bool, error)
 }
 
 type ServiceLookup interface {
@@ -51,16 +52,16 @@ func NewRuntimeUsecase(cfg config.Config, store Store, services ServiceLookup, m
 	}
 }
 
-func (u RuntimeUsecase) StatusFor(ctx context.Context, a actor.Actor, serviceSlug, environment string) (entities.RuntimeView, error) {
+func (u RuntimeUsecase) StatusFor(ctx context.Context, a actor.Actor, serviceSlug, environment string) (workloads.RuntimeView, error) {
 	service, err := u.visibleService(ctx, a, serviceSlug, environment)
 	if err != nil {
-		return entities.RuntimeView{}, err
+		return workloads.RuntimeView{}, err
 	}
 	status, found, err := u.store.Runtime(ctx, service.ID, environment)
 	if err != nil || !found {
-		return entities.RuntimeView{}, firstOr(err, errNotReported)
+		return workloads.RuntimeView{}, firstOr(err, errNotReported)
 	}
-	view := entities.RuntimeView{Service: service.Slug, Environment: environment, Status: status, Stale: status.Stale(clock.Now())}
+	view := workloads.RuntimeView{Service: service.Slug, Environment: environment, Status: status, Stale: status.Stale(clock.Now())}
 	view.Usage = u.usage(ctx, status)
 	return view, nil
 }
@@ -79,7 +80,7 @@ func (u RuntimeUsecase) visibleService(ctx context.Context, a actor.Actor, servi
 	return service, err
 }
 
-func (u RuntimeUsecase) usage(ctx context.Context, status entities.RuntimeStatus) *entities.Usage {
+func (u RuntimeUsecase) usage(ctx context.Context, status workloads.RuntimeStatus) *workloads.Usage {
 	if !status.Found || status.Container == "" {
 		return nil
 	}
@@ -87,7 +88,7 @@ func (u RuntimeUsecase) usage(ctx context.Context, status entities.RuntimeStatus
 	if !ok {
 		return nil
 	}
-	return &entities.Usage{CPUMillis: cpu, CPULimitMillis: status.CPULimitMillis, MemoryMB: memory, MemoryLimitMB: status.MemoryLimitMB}
+	return &workloads.Usage{CPUMillis: cpu, CPULimitMillis: status.CPULimitMillis, MemoryMB: memory, MemoryLimitMB: status.MemoryLimitMB}
 }
 
 func firstOr(err, fallback error) error {

@@ -4,8 +4,8 @@ import (
 	"context"
 	"net/http"
 
+	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	catalog "github.com/adrianozp/kalzone/app/services/catalog/entities"
-	deploy "github.com/adrianozp/kalzone/app/services/deploy/entities"
 	"github.com/adrianozp/kalzone/app/web"
 	"github.com/adrianozp/kalzone/internal/httpserver"
 	"github.com/adrianozp/kalzone/internal/requestctx"
@@ -21,14 +21,14 @@ type Services interface {
 }
 
 type Platform interface {
-	Component(ctx context.Context, name string) (deploy.PlatformComponent, error)
+	Component(ctx context.Context, name string) (workloads.PlatformComponent, error)
 }
 
 type listData struct {
 	Rows      []Row
 	Sorts     []SortOption
 	View      View
-	Platform  *deploy.PlatformComponent
+	Platform  *workloads.PlatformComponent
 	Prod      catalog.Environment
 	Catalog   int
 	Total     int
@@ -124,11 +124,11 @@ func counts(rows []Row) (int, int) {
 	return broken, deploying
 }
 
-func (h ServicesHandler) controlPlane(ctx context.Context, a actor.Actor) (*deploy.PlatformComponent, error) {
+func (h ServicesHandler) controlPlane(ctx context.Context, a actor.Actor) (*workloads.PlatformComponent, error) {
 	if !a.Admin {
 		return nil, nil
 	}
-	c, err := h.platform.Component(ctx, deploy.PlatformControlPlane)
+	c, err := h.platform.Component(ctx, workloads.PlatformControlPlane)
 	if apperror.CodeOf(err) == apperror.CodeNotFound {
 		return nil, nil
 	}

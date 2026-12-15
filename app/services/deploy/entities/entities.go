@@ -63,9 +63,3 @@ type Event struct {
 	At           time.Time
 	Message      string
 }
-
-type Agent struct {
-	Name       string
-	Version    string
-	LastSeenAt time.Time
-}

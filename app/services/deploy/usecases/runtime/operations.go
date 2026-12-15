@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/adrianozp/kalzone/app/iam/authz"
+	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/app/services/deploy/entities"
 	"github.com/adrianozp/kalzone/pkg/actor"
 	"github.com/adrianozp/kalzone/pkg/apperror"
@@ -45,39 +46,39 @@ func (t target) resource() authz.Resource {
 	return authz.Resource{ServiceID: t.service.ID, Environment: t.env}
 }
 
-func (u RuntimeUsecase) Restart(ctx context.Context, a actor.Actor, serviceSlug, environment string) (entities.Operation, error) {
+func (u RuntimeUsecase) Restart(ctx context.Context, a actor.Actor, serviceSlug, environment string) (workloads.Operation, error) {
 	t, err := u.admit(ctx, a, authz.RestartWorkload, serviceSlug, environment)
 	if err != nil {
-		return entities.Operation{}, err
+		return workloads.Operation{}, err
 	}
-	return u.submit(ctx, t, newOperation(t, entities.OperationRestart, ResizeRequest{}))
+	return u.submit(ctx, t, newOperation(t, workloads.OperationRestart, ResizeRequest{}))
 }
 
-func (u RuntimeUsecase) Resize(ctx context.Context, a actor.Actor, serviceSlug, environment string, r ResizeRequest) (entities.Operation, error) {
+func (u RuntimeUsecase) Resize(ctx context.Context, a actor.Actor, serviceSlug, environment string, r ResizeRequest) (workloads.Operation, error) {
 	if r.CPUMillis == nil && r.MemoryMB == nil {
-		return entities.Operation{}, errNothingToResize
+		return workloads.Operation{}, errNothingToResize
 	}
 	t, err := u.admit(ctx, a, authz.ResizeWorkload, serviceSlug, environment)
 	if err != nil {
-		return entities.Operation{}, err
+		return workloads.Operation{}, err
 	}
 	if err := u.withinCeiling(ctx, t, r); err != nil {
-		return entities.Operation{}, err
+		return workloads.Operation{}, err
 	}
-	return u.submit(ctx, t, newOperation(t, entities.OperationResize, r))
+	return u.submit(ctx, t, newOperation(t, workloads.OperationResize, r))
 }
 
-func (u RuntimeUsecase) Operation(ctx context.Context, a actor.Actor, id string) (entities.Operation, error) {
+func (u RuntimeUsecase) Operation(ctx context.Context, a actor.Actor, id string) (workloads.Operation, error) {
 	op, err := u.operations.GetOperation(ctx, id)
 	if err != nil {
-		return entities.Operation{}, err
+		return workloads.Operation{}, err
 	}
 	service, err := u.services.FindServiceByID(ctx, op.ServiceID)
 	if err != nil {
-		return entities.Operation{}, err
+		return workloads.Operation{}, err
 	}
 	if !a.Sees(service.ID) {
-		return entities.Operation{}, apperror.NotFound("operation not found")
+		return workloads.Operation{}, apperror.NotFound("operation not found")
 	}
 	op.Service = service.Slug
 	return op, nil
@@ -139,24 +140,24 @@ func resized(current entities.RuntimeSpec, r ResizeRequest) entities.RuntimeSpec
 	return current
 }
 
-func newOperation(t target, kind entities.OperationKind, r ResizeRequest) entities.Operation {
-	return entities.Operation{
+func newOperation(t target, kind workloads.OperationKind, r ResizeRequest) workloads.Operation {
+	return workloads.Operation{
 		ID: uuid.NewUUID(), ServiceID: t.service.ID, Service: t.service.Slug, Environment: t.env, Workload: entities.WorkloadName(t.service.Slug, t.env),
-		Kind: kind, CPUMillis: r.CPUMillis, MemoryMB: r.MemoryMB, Status: entities.OperationPending,
+		Kind: kind, CPUMillis: r.CPUMillis, MemoryMB: r.MemoryMB, Status: workloads.OperationPending,
 		ActorID: t.actor.UserID, TokenID: t.actor.Token.ID, CreatedAt: clock.Now().UTC(),
 	}
 }
 
-func (u RuntimeUsecase) submit(ctx context.Context, t target, op entities.Operation) (entities.Operation, error) {
+func (u RuntimeUsecase) submit(ctx context.Context, t target, op workloads.Operation) (workloads.Operation, error) {
 	if err := u.operations.CreateOperation(ctx, op); err != nil {
-		return entities.Operation{}, err
+		return workloads.Operation{}, err
 	}
 	u.publisher.Publish(ctx, operationEvent(t, op))
 	authz.PublishBypass(ctx, u.publisher, t.gate, t.actor, t.action, t.resource())
 	return op, nil
 }
 
-func operationEvent(t target, op entities.Operation) events.Event {
+func operationEvent(t target, op workloads.Operation) events.Event {
 	a := t.actor
 	return events.Event{
 		ActorID: a.UserID, ActorLogin: a.Login, TokenID: a.Token.ID, TokenName: a.Token.Name, Action: string(t.action),

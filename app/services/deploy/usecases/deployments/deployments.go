@@ -23,7 +23,7 @@ type Store interface {
 	CountEvents(ctx context.Context, deploymentID string) (int, error)
 	ScheduleAll(ctx context.Context, ds []entities.Deployment) ([]entities.Deployment, error)
 	Environments(ctx context.Context, serviceID string) ([]string, error)
-	DeleteRuntime(ctx context.Context, serviceID string) error
+	DeleteStatuses(ctx context.Context, serviceID string) error
 	FinishedSince(ctx context.Context, environment string, since time.Time) ([]entities.Deployment, error)
 }
 

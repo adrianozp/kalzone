@@ -1,7 +1,5 @@
 package entities
 
-import "time"
-
 const (
 	FailureTimeout   = "timeout"
 	FailureOOM       = "oom_killed"
@@ -12,7 +10,6 @@ const (
 	FailureGate      = "gate_failed"
 	FailurePlatform  = "platform_error"
 
-	StaleAfter     = 60 * time.Second
 	maxFailureLogs = 50
 	maxLogBytes    = 2000
 	maxHealthLog   = 3
@@ -63,48 +60,4 @@ func clip(lines []string, count, size int) []string {
 		out = append(out, line[:min(len(line), size)])
 	}
 	return out
-}
-
-type RuntimeStatus struct {
-	ServiceID      string
-	Environment    string
-	Container      string
-	Found          bool
-	State          string
-	Health         string
-	HealthLog      []string
-	ExitCode       int
-	OOMKilled      bool
-	Restarts       int
-	Image          string
-	MemoryLimitMB  int
-	CPULimitMillis int
-	StartedAt      *time.Time
-	ObservedAt     time.Time
-	Agent          string
-}
-
-func (s RuntimeStatus) Stale(now time.Time) bool {
-	return now.Sub(s.ObservedAt) > StaleAfter
-}
-
-type Snapshot struct {
-	Service     string
-	Environment string
-	Status      RuntimeStatus
-}
-
-type RuntimeView struct {
-	Service     string
-	Environment string
-	Status      RuntimeStatus
-	Stale       bool
-	Usage       *Usage
-}
-
-type Usage struct {
-	CPUMillis      int
-	CPULimitMillis int
-	MemoryMB       int
-	MemoryLimitMB  int
 }

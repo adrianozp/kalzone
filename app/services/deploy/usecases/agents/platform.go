@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/adrianozp/kalzone/app/services/deploy/entities"
+	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/pkg/apperror"
 )
 
@@ -15,8 +15,8 @@ const (
 
 var errUnknownComponent = apperror.NotFound("unknown platform component")
 
-func (u AgentsUsecase) ReportPlatform(ctx context.Context, agent string, at time.Time, c entities.PlatformComponent) error {
-	if !entities.IsPlatformComponent(c.Name) {
+func (u AgentsUsecase) ReportPlatform(ctx context.Context, agent string, at time.Time, c workloads.PlatformComponent) error {
+	if !workloads.IsPlatformComponent(c.Name) {
 		return errUnknownComponent
 	}
 	c.Agent, c.ObservedAt = agent, at
@@ -24,8 +24,8 @@ func (u AgentsUsecase) ReportPlatform(ctx context.Context, agent string, at time
 	return u.store.SavePlatform(ctx, c)
 }
 
-func clippedHistory(history []entities.PlatformDeploy) []entities.PlatformDeploy {
-	kept := make([]entities.PlatformDeploy, 0, min(len(history), platformHistory))
+func clippedHistory(history []workloads.PlatformDeploy) []workloads.PlatformDeploy {
+	kept := make([]workloads.PlatformDeploy, 0, min(len(history), platformHistory))
 	for _, d := range history[:min(len(history), platformHistory)] {
 		d.Reason = clipRunes(d.Reason, reasonLength)
 		kept = append(kept, d)

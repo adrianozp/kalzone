@@ -7,7 +7,7 @@ import (
 	"net/url"
 
 	observe "github.com/adrianozp/kalzone/app/runtime/observe/entities"
-	deploy "github.com/adrianozp/kalzone/app/services/deploy/entities"
+	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/app/web"
 	"github.com/adrianozp/kalzone/internal/httpserver"
 	"github.com/adrianozp/kalzone/internal/requestctx"
@@ -31,16 +31,16 @@ type Grafana interface {
 }
 
 type Platform interface {
-	Component(ctx context.Context, name string) (deploy.PlatformComponent, error)
+	Component(ctx context.Context, name string) (workloads.PlatformComponent, error)
 }
 
 type Row struct {
-	Deploy   deploy.PlatformDeploy
+	Deploy   workloads.PlatformDeploy
 	GraphURL string
 }
 
 type pageData struct {
-	Component    deploy.PlatformComponent
+	Component    workloads.PlatformComponent
 	Stale        bool
 	Rows         []Row
 	DashboardURL string
@@ -75,7 +75,7 @@ func (h PlatformHandler) Show(c *gin.Context) {
 	h.renderer.Render(c, http.StatusOK, "platform", web.Page{Title: "Kalzone " + component.Name, Nav: "services", Data: h.page(component)})
 }
 
-func (h PlatformHandler) page(c deploy.PlatformComponent) pageData {
+func (h PlatformHandler) page(c workloads.PlatformComponent) pageData {
 	return pageData{
 		Component: c, Stale: c.Stale(clock.Now()), Rows: rows(c),
 		DashboardURL: DashboardURL(c.Name), DashboardUID: observe.PlatformDashboardUID(c.Name),
@@ -84,7 +84,7 @@ func (h PlatformHandler) page(c deploy.PlatformComponent) pageData {
 	}
 }
 
-func rows(c deploy.PlatformComponent) []Row {
+func rows(c workloads.PlatformComponent) []Row {
 	out := make([]Row, 0, len(c.History))
 	for _, d := range c.History {
 		out = append(out, Row{Deploy: d, GraphURL: GraphURL(c.Name, d)})
@@ -96,7 +96,7 @@ func DashboardURL(name string) string {
 	return "/grafana/d/" + url.PathEscape(observe.PlatformDashboardUID(name))
 }
 
-func GraphURL(name string, d deploy.PlatformDeploy) string {
+func GraphURL(name string, d workloads.PlatformDeploy) string {
 	return fmt.Sprintf("%s?time=%d&time.window=%d", DashboardURL(name), d.At.UnixMilli(), graphWindowMs)
 }
 

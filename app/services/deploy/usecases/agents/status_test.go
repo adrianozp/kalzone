@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/app/services/deploy/entities"
 	"github.com/stretchr/testify/require"
 )
@@ -43,9 +44,9 @@ func Test_Finish_DropsAFailureOnSuccess(t *testing.T) {
 func Test_ReportStatus_StoresKnownWorkloadsAndSkipsUnknownOnes(t *testing.T) {
 	store, _, usecase := setup(false)
 	at := time.Now().UTC()
-	snapshots := []entities.Snapshot{
-		{Service: "api", Environment: "dev", Status: entities.RuntimeStatus{Container: "api-dev-blue", Found: true, State: "running"}},
-		{Service: "gone", Environment: "dev", Status: entities.RuntimeStatus{Found: false}},
+	snapshots := []workloads.Snapshot{
+		{Service: "api", Environment: "dev", Status: workloads.RuntimeStatus{Container: "api-dev-blue", Found: true, State: "running"}},
+		{Service: "gone", Environment: "dev", Status: workloads.RuntimeStatus{Found: false}},
 	}
 
 	require.NoError(t, usecase.ReportStatus(ctx, "vps-1", at, snapshots))

@@ -79,11 +79,3 @@ func (deploymentEvent) TableName() string { return "deployment_events" }
 func (m deploymentEvent) toEntity() entities.Event {
 	return entities.Event{ID: m.ID, DeploymentID: m.DeploymentID, At: m.At, Message: m.Message}
 }
-
-type agent struct {
-	Name       string `gorm:"primaryKey"`
-	Version    string
-	LastSeenAt time.Time
-}
-
-func (agent) TableName() string { return "agents" }

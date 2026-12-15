@@ -1,10 +1,9 @@
-package agents
+package execution
 
 import (
 	"context"
 	"time"
 
-	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/app/services/deploy/entities"
 	"github.com/adrianozp/kalzone/pkg/actor"
 	"github.com/adrianozp/kalzone/pkg/config"
@@ -28,10 +27,6 @@ type Store interface {
 	OldestPending(ctx context.Context) (entities.Deployment, bool, error)
 	StaleInProgress(ctx context.Context, startedBefore time.Time) ([]entities.Deployment, error)
 	AppendEvents(ctx context.Context, deploymentID string, at time.Time, lines []string) error
-	TouchAgent(ctx context.Context, a workloads.Agent) error
-	SaveRuntime(ctx context.Context, statuses []workloads.RuntimeStatus) error
-	SavePlatform(ctx context.Context, c workloads.PlatformComponent) error
-	Agents(ctx context.Context) ([]workloads.Agent, error)
 }
 
 type ServiceLookup interface {
@@ -55,7 +50,7 @@ type Publisher interface {
 	Publish(ctx context.Context, event events.Event)
 }
 
-type AgentsUsecase struct {
+type ExecutionUsecase struct {
 	store     Store
 	services  ServiceLookup
 	configs   ConfigResolver
@@ -65,21 +60,17 @@ type AgentsUsecase struct {
 	timeout   time.Duration
 }
 
-func NewAgentsUsecase(cfg config.Config, store Store, services ServiceLookup, configs ConfigResolver, queues QueueAccess, databases DatabaseAccess, publisher Publisher) AgentsUsecase {
-	return AgentsUsecase{
+func NewExecutionUsecase(cfg config.Config, store Store, services ServiceLookup, configs ConfigResolver, queues QueueAccess, databases DatabaseAccess, publisher Publisher) ExecutionUsecase {
+	return ExecutionUsecase{
 		store: store, services: services, configs: configs, queues: queues, databases: databases, publisher: publisher, timeout: cfg.Deploy.Timeout,
 	}
-}
-
-func (u AgentsUsecase) Agents(ctx context.Context) ([]workloads.Agent, error) {
-	return u.store.Agents(ctx)
 }
 
 func agentActor(name string) actor.Actor {
 	return actor.Actor{Login: "agent:" + name}
 }
 
-func (u AgentsUsecase) publish(ctx context.Context, a actor.Actor, action string, d entities.Deployment, detail string) {
+func (u ExecutionUsecase) publish(ctx context.Context, a actor.Actor, action string, d entities.Deployment, detail string) {
 	service, err := u.services.FindServiceByID(ctx, d.ServiceID)
 	if err != nil {
 		return

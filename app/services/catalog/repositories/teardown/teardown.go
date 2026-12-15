@@ -15,15 +15,23 @@ type Deployments interface {
 	Freeze(ctx context.Context, serviceID string) error
 	Teardown(ctx context.Context, serviceID string) (map[string]bool, error)
 	Removing(ctx context.Context, serviceID, environment string) (bool, error)
-	ForgetRuntime(ctx context.Context, serviceID string) error
+}
+
+type Workloads interface {
+	Forget(ctx context.Context, serviceID string) error
 }
 
 type Host struct {
 	Deployments
+	workloads Workloads
 }
 
-func NewHost(d Deployments) Host {
-	return Host{Deployments: d}
+func NewHost(d Deployments, w Workloads) Host {
+	return Host{Deployments: d, workloads: w}
+}
+
+func (h Host) ForgetRuntime(ctx context.Context, serviceID string) error {
+	return h.workloads.Forget(ctx, serviceID)
 }
 
 func (h Host) Remove(ctx context.Context, a actor.Actor, serviceSlug, environment string) (catalog.TeardownStep, error) {

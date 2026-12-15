@@ -8,6 +8,7 @@ import (
 	"github.com/adrianozp/kalzone/app/resources/database/usecases/databases"
 	queues "github.com/adrianozp/kalzone/app/resources/queue/usecases/queues"
 	"github.com/adrianozp/kalzone/app/runtime/observe/usecases/dashboards"
+	"github.com/adrianozp/kalzone/app/runtime/workloads/usecases/agents"
 	environmentsHandler "github.com/adrianozp/kalzone/app/services/catalog/handlers/environments"
 	servicesHandler "github.com/adrianozp/kalzone/app/services/catalog/handlers/services"
 	catalogAccess "github.com/adrianozp/kalzone/app/services/catalog/repositories/access"
@@ -41,6 +42,7 @@ func decommissionInjections() fx.Option {
 		func(u services.ServicesUsecase) decommission.Services { return u },
 		func(h teardown.Host) decommission.Host { return h },
 		func(u deployments.DeploymentsUsecase) teardown.Deployments { return u },
+		func(u agents.AgentsUsecase) teardown.Workloads { return u },
 		func(u releases.ReleasesUsecase) decommission.Releases { return u },
 		func(u requests.RequestsUsecase) decommission.Requests { return u },
 		func(u queues.QueuesUsecase) decommission.Queues { return u },

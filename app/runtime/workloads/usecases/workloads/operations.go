@@ -1,12 +1,11 @@
-package runtime
+package workloads
 
 import (
 	"context"
 	"time"
 
 	"github.com/adrianozp/kalzone/app/iam/authz"
-	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
-	"github.com/adrianozp/kalzone/app/services/deploy/entities"
+	"github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/pkg/actor"
 	"github.com/adrianozp/kalzone/pkg/apperror"
 	"github.com/adrianozp/kalzone/pkg/clock"
@@ -46,45 +45,45 @@ func (t target) resource() authz.Resource {
 	return authz.Resource{ServiceID: t.service.ID, Environment: t.env}
 }
 
-func (u RuntimeUsecase) Restart(ctx context.Context, a actor.Actor, serviceSlug, environment string) (workloads.Operation, error) {
+func (u WorkloadsUsecase) Restart(ctx context.Context, a actor.Actor, serviceSlug, environment string) (entities.Operation, error) {
 	t, err := u.admit(ctx, a, authz.RestartWorkload, serviceSlug, environment)
 	if err != nil {
-		return workloads.Operation{}, err
+		return entities.Operation{}, err
 	}
-	return u.submit(ctx, t, newOperation(t, workloads.OperationRestart, ResizeRequest{}))
+	return u.submit(ctx, t, newOperation(t, entities.OperationRestart, ResizeRequest{}))
 }
 
-func (u RuntimeUsecase) Resize(ctx context.Context, a actor.Actor, serviceSlug, environment string, r ResizeRequest) (workloads.Operation, error) {
+func (u WorkloadsUsecase) Resize(ctx context.Context, a actor.Actor, serviceSlug, environment string, r ResizeRequest) (entities.Operation, error) {
 	if r.CPUMillis == nil && r.MemoryMB == nil {
-		return workloads.Operation{}, errNothingToResize
+		return entities.Operation{}, errNothingToResize
 	}
 	t, err := u.admit(ctx, a, authz.ResizeWorkload, serviceSlug, environment)
 	if err != nil {
-		return workloads.Operation{}, err
+		return entities.Operation{}, err
 	}
 	if err := u.withinCeiling(ctx, t, r); err != nil {
-		return workloads.Operation{}, err
+		return entities.Operation{}, err
 	}
-	return u.submit(ctx, t, newOperation(t, workloads.OperationResize, r))
+	return u.submit(ctx, t, newOperation(t, entities.OperationResize, r))
 }
 
-func (u RuntimeUsecase) Operation(ctx context.Context, a actor.Actor, id string) (workloads.Operation, error) {
+func (u WorkloadsUsecase) Operation(ctx context.Context, a actor.Actor, id string) (entities.Operation, error) {
 	op, err := u.operations.GetOperation(ctx, id)
 	if err != nil {
-		return workloads.Operation{}, err
+		return entities.Operation{}, err
 	}
 	service, err := u.services.FindServiceByID(ctx, op.ServiceID)
 	if err != nil {
-		return workloads.Operation{}, err
+		return entities.Operation{}, err
 	}
 	if !a.Sees(service.ID) {
-		return workloads.Operation{}, apperror.NotFound("operation not found")
+		return entities.Operation{}, apperror.NotFound("operation not found")
 	}
 	op.Service = service.Slug
 	return op, nil
 }
 
-func (u RuntimeUsecase) admit(ctx context.Context, a actor.Actor, action authz.Action, serviceSlug, environment string) (target, error) {
+func (u WorkloadsUsecase) admit(ctx context.Context, a actor.Actor, action authz.Action, serviceSlug, environment string) (target, error) {
 	service, err := u.services.FindService(ctx, serviceSlug)
 	if err != nil {
 		return target{}, err
@@ -106,19 +105,19 @@ func refuseUnrunnable(service entities.ServiceRef) error {
 	return nil
 }
 
-func (u RuntimeUsecase) requireIdleLive(ctx context.Context, serviceID, environment string) error {
-	live, found, err := u.deployments.LatestSucceeded(ctx, serviceID, environment)
-	if err != nil || !found || live.Strategy == entities.StrategyRemove {
+func (u WorkloadsUsecase) requireIdleLive(ctx context.Context, serviceID, environment string) error {
+	live, found, err := u.deployments.Live(ctx, serviceID, environment)
+	if err != nil || !found || live.Removal {
 		return firstOr(err, errNotLive)
 	}
-	active, err := u.deployments.Active(ctx, serviceID, environment)
-	if err != nil || len(active) > 0 {
+	deploying, err := u.deployments.Deploying(ctx, serviceID, environment)
+	if err != nil || deploying {
 		return firstOr(err, errDeploying)
 	}
 	return nil
 }
 
-func (u RuntimeUsecase) withinCeiling(ctx context.Context, t target, r ResizeRequest) error {
+func (u WorkloadsUsecase) withinCeiling(ctx context.Context, t target, r ResizeRequest) error {
 	current, err := u.specs.CurrentSpec(ctx, t.service.Slug, t.env)
 	if err != nil {
 		return err
@@ -130,7 +129,7 @@ func (u RuntimeUsecase) withinCeiling(ctx context.Context, t target, r ResizeReq
 	return checkCeiling(current, resized(current, r), used, u.limits)
 }
 
-func resized(current entities.RuntimeSpec, r ResizeRequest) entities.RuntimeSpec {
+func resized(current entities.Spec, r ResizeRequest) entities.Spec {
 	if r.CPUMillis != nil {
 		current.CPUMillis = *r.CPUMillis
 	}
@@ -140,24 +139,24 @@ func resized(current entities.RuntimeSpec, r ResizeRequest) entities.RuntimeSpec
 	return current
 }
 
-func newOperation(t target, kind workloads.OperationKind, r ResizeRequest) workloads.Operation {
-	return workloads.Operation{
+func newOperation(t target, kind entities.OperationKind, r ResizeRequest) entities.Operation {
+	return entities.Operation{
 		ID: uuid.NewUUID(), ServiceID: t.service.ID, Service: t.service.Slug, Environment: t.env, Workload: entities.WorkloadName(t.service.Slug, t.env),
-		Kind: kind, CPUMillis: r.CPUMillis, MemoryMB: r.MemoryMB, Status: workloads.OperationPending,
+		Kind: kind, CPUMillis: r.CPUMillis, MemoryMB: r.MemoryMB, Status: entities.OperationPending,
 		ActorID: t.actor.UserID, TokenID: t.actor.Token.ID, CreatedAt: clock.Now().UTC(),
 	}
 }
 
-func (u RuntimeUsecase) submit(ctx context.Context, t target, op workloads.Operation) (workloads.Operation, error) {
+func (u WorkloadsUsecase) submit(ctx context.Context, t target, op entities.Operation) (entities.Operation, error) {
 	if err := u.operations.CreateOperation(ctx, op); err != nil {
-		return workloads.Operation{}, err
+		return entities.Operation{}, err
 	}
 	u.publisher.Publish(ctx, operationEvent(t, op))
 	authz.PublishBypass(ctx, u.publisher, t.gate, t.actor, t.action, t.resource())
 	return op, nil
 }
 
-func operationEvent(t target, op workloads.Operation) events.Event {
+func operationEvent(t target, op entities.Operation) events.Event {
 	a := t.actor
 	return events.Event{
 		ActorID: a.UserID, ActorLogin: a.Login, TokenID: a.Token.ID, TokenName: a.Token.Name, Action: string(t.action),
@@ -166,7 +165,7 @@ func operationEvent(t target, op workloads.Operation) events.Event {
 	}
 }
 
-func (u RuntimeUsecase) Sweep(ctx context.Context) (int, error) {
+func (u WorkloadsUsecase) Sweep(ctx context.Context) (int, error) {
 	pending, err := u.operations.ExpirePendingOperations(ctx, clock.Now().Add(-pendingTimeout))
 	if err != nil {
 		return pending, err

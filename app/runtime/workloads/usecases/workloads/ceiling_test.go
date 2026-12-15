@@ -1,15 +1,15 @@
-package runtime
+package workloads
 
 import (
 	"testing"
 
-	"github.com/adrianozp/kalzone/app/services/deploy/entities"
+	"github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/pkg/apperror"
 	"github.com/stretchr/testify/require"
 )
 
-func spec(cpu, memory int) entities.RuntimeSpec {
-	return entities.RuntimeSpec{CPUMillis: cpu, MemoryMB: memory}
+func spec(cpu, memory int) entities.Spec {
+	return entities.Spec{CPUMillis: cpu, MemoryMB: memory}
 }
 
 func Test_checkCeiling_Table(t *testing.T) {
@@ -17,7 +17,7 @@ func Test_checkCeiling_Table(t *testing.T) {
 	used := Budget{UsedMemoryMB: 800}
 	cases := []struct {
 		name               string
-		current, requested entities.RuntimeSpec
+		current, requested entities.Spec
 		invalid            bool
 	}{
 		{"unchanged", spec(500, 256), spec(500, 256), false},

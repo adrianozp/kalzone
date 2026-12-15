@@ -1,4 +1,4 @@
-package agents
+package execution
 
 import (
 	"context"
@@ -8,7 +8,7 @@ import (
 	"github.com/adrianozp/kalzone/pkg/clock"
 )
 
-func (u AgentsUsecase) Report(ctx context.Context, agent, deploymentID string, lines []string) error {
+func (u ExecutionUsecase) Report(ctx context.Context, agent, deploymentID string, lines []string) error {
 	d, err := u.running(ctx, agent, deploymentID)
 	if err != nil {
 		return err
@@ -16,7 +16,7 @@ func (u AgentsUsecase) Report(ctx context.Context, agent, deploymentID string, l
 	return u.store.AppendEvents(ctx, d.ID, clock.Now().UTC(), clean(lines))
 }
 
-func (u AgentsUsecase) Finish(ctx context.Context, agent, deploymentID string, succeeded bool, message string, failure *entities.Failure) (entities.Deployment, error) {
+func (u ExecutionUsecase) Finish(ctx context.Context, agent, deploymentID string, succeeded bool, message string, failure *entities.Failure) (entities.Deployment, error) {
 	d, err := u.running(ctx, agent, deploymentID)
 	if err != nil {
 		return entities.Deployment{}, err
@@ -28,7 +28,7 @@ func (u AgentsUsecase) Finish(ctx context.Context, agent, deploymentID string, s
 	return u.finish(ctx, agent, d, succeeded, message)
 }
 
-func (u AgentsUsecase) finish(ctx context.Context, agent string, d entities.Deployment, succeeded bool, message string) (entities.Deployment, error) {
+func (u ExecutionUsecase) finish(ctx context.Context, agent string, d entities.Deployment, succeeded bool, message string) (entities.Deployment, error) {
 	now := clock.Now().UTC()
 	d.Status, d.Message, d.FinishedAt = entities.StatusFailed, truncate(message, 500), &now
 	action := "deploy.failed"
@@ -42,7 +42,7 @@ func (u AgentsUsecase) finish(ctx context.Context, agent string, d entities.Depl
 	return d, nil
 }
 
-func (u AgentsUsecase) running(ctx context.Context, agent, deploymentID string) (entities.Deployment, error) {
+func (u ExecutionUsecase) running(ctx context.Context, agent, deploymentID string) (entities.Deployment, error) {
 	d, err := u.store.FindByID(ctx, deploymentID)
 	if err != nil {
 		return entities.Deployment{}, err

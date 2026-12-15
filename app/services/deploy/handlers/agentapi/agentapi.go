@@ -28,14 +28,20 @@ var (
 	errAgentName  = apperror.Invalid("X-Agent-Name must be a lowercase host name")
 )
 
-type Agents interface {
-	Heartbeat(ctx context.Context, name, version string) error
+type Execution interface {
 	Claim(ctx context.Context, agent string) (entities.Workload, bool, error)
 	Report(ctx context.Context, agent, deploymentID string, lines []string) error
 	Finish(ctx context.Context, agent, deploymentID string, succeeded bool, message string, failure *entities.Failure) (entities.Deployment, error)
 	Desired(ctx context.Context) ([]entities.Desired, error)
 	Drift(ctx context.Context, agent string, drift entities.Drift) (entities.Deployment, bool, error)
+}
+
+type Registry interface {
+	Heartbeat(ctx context.Context, name, version string) error
 	ReportStatus(ctx context.Context, agent string, at time.Time, snapshots []workloads.Snapshot) error
+}
+
+type Platform interface {
 	ReportPlatform(ctx context.Context, agent string, at time.Time, c workloads.PlatformComponent) error
 }
 
@@ -46,12 +52,14 @@ type Operations interface {
 
 type AgentAPIHandler struct {
 	token      []byte
-	agents     Agents
+	execution  Execution
+	registry   Registry
+	platform   Platform
 	operations Operations
 }
 
-func NewAgentAPIHandler(cfg config.Config, agents Agents, operations Operations) AgentAPIHandler {
-	return AgentAPIHandler{token: []byte(cfg.Agent.Token), agents: agents, operations: operations}
+func NewAgentAPIHandler(cfg config.Config, execution Execution, registry Registry, platform Platform, operations Operations) AgentAPIHandler {
+	return AgentAPIHandler{token: []byte(cfg.Agent.Token), execution: execution, registry: registry, platform: platform, operations: operations}
 }
 
 func (h AgentAPIHandler) authenticate(c *gin.Context) {
@@ -69,7 +77,7 @@ func (h AgentAPIHandler) authenticate(c *gin.Context) {
 		httperror.Abort(c, errAgentName)
 		return
 	}
-	if err := h.agents.Heartbeat(c.Request.Context(), name, c.GetHeader(agentapi.VersionHeader)); err != nil {
+	if err := h.registry.Heartbeat(c.Request.Context(), name, c.GetHeader(agentapi.VersionHeader)); err != nil {
 		httperror.Abort(c, err)
 		return
 	}
@@ -81,7 +89,7 @@ func agentName(c *gin.Context) string {
 }
 
 func (h AgentAPIHandler) Claim(c *gin.Context) {
-	w, claimed, err := h.agents.Claim(c.Request.Context(), agentName(c))
+	w, claimed, err := h.execution.Claim(c.Request.Context(), agentName(c))
 	if err != nil {
 		httperror.Abort(c, err)
 		return
@@ -98,7 +106,7 @@ func (h AgentAPIHandler) Events(c *gin.Context) {
 	if !httperror.BindJSON(c, &body) {
 		return
 	}
-	if err := h.agents.Report(c.Request.Context(), agentName(c), c.Param("id"), body.Lines); err != nil {
+	if err := h.execution.Report(c.Request.Context(), agentName(c), c.Param("id"), body.Lines); err != nil {
 		httperror.Abort(c, err)
 		return
 	}
@@ -110,7 +118,7 @@ func (h AgentAPIHandler) Finish(c *gin.Context) {
 	if !httperror.BindJSON(c, &body) {
 		return
 	}
-	if _, err := h.agents.Finish(c.Request.Context(), agentName(c), c.Param("id"), body.Succeeded, body.Message, failureOf(body.Failure)); err != nil {
+	if _, err := h.execution.Finish(c.Request.Context(), agentName(c), c.Param("id"), body.Succeeded, body.Message, failureOf(body.Failure)); err != nil {
 		httperror.Abort(c, err)
 		return
 	}
@@ -118,7 +126,7 @@ func (h AgentAPIHandler) Finish(c *gin.Context) {
 }
 
 func (h AgentAPIHandler) Desired(c *gin.Context) {
-	desired, err := h.agents.Desired(c.Request.Context())
+	desired, err := h.execution.Desired(c.Request.Context())
 	if err != nil {
 		httperror.Abort(c, err)
 		return
@@ -135,7 +143,7 @@ func (h AgentAPIHandler) Drift(c *gin.Context) {
 	if !httperror.BindJSON(c, &body) {
 		return
 	}
-	_, created, err := h.agents.Drift(c.Request.Context(), agentName(c), entities.Drift(body))
+	_, created, err := h.execution.Drift(c.Request.Context(), agentName(c), entities.Drift(body))
 	if err != nil {
 		httperror.Abort(c, err)
 		return

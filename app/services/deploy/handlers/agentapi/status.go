@@ -16,7 +16,7 @@ func (h AgentAPIHandler) Status(c *gin.Context) {
 	if !httperror.BindJSON(c, &body) {
 		return
 	}
-	if err := h.agents.ReportStatus(c.Request.Context(), agentName(c), clock.Now().UTC(), snapshotsOf(body)); err != nil {
+	if err := h.registry.ReportStatus(c.Request.Context(), agentName(c), clock.Now().UTC(), snapshotsOf(body)); err != nil {
 		httperror.Abort(c, err)
 		return
 	}

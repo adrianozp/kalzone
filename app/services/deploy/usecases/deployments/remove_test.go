@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"github.com/adrianozp/kalzone/app/iam/authz"
-	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
 	"github.com/adrianozp/kalzone/app/services/deploy/entities"
 	"github.com/adrianozp/kalzone/app/services/deploy/usecases/deployments"
 	"github.com/adrianozp/kalzone/app/services/deploy/usecases/fakestore"
@@ -133,15 +132,6 @@ func Test_Freeze_RefusesWhileADeploymentRuns(t *testing.T) {
 	err := g.as(authz.Open).Freeze(ctx, fakestore.API.ID)
 
 	require.ErrorIs(t, err, apperror.Conflict(""))
-}
-
-func Test_ForgetRuntimeDropsTheServicesRows(t *testing.T) {
-	g := newGated()
-	require.NoError(t, g.store.SaveRuntime(ctx, []workloads.RuntimeStatus{{ServiceID: "s3", Environment: "dev"}}))
-
-	require.NoError(t, g.as(authz.Open).ForgetRuntime(ctx, "s3"))
-
-	require.Empty(t, g.store.Runtimes)
 }
 
 func apiLive(store *fakestore.Store, id, env string) entities.Deployment {

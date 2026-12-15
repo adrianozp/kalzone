@@ -1,4 +1,4 @@
-package runtime_test
+package workloads_test
 
 import (
 	"context"
@@ -6,10 +6,9 @@ import (
 	"time"
 
 	"github.com/adrianozp/kalzone/app/iam/authz"
-	workloads "github.com/adrianozp/kalzone/app/runtime/workloads/entities"
-	"github.com/adrianozp/kalzone/app/services/deploy/entities"
-	"github.com/adrianozp/kalzone/app/services/deploy/usecases/fakestore"
-	"github.com/adrianozp/kalzone/app/services/deploy/usecases/runtime"
+	"github.com/adrianozp/kalzone/app/runtime/workloads/entities"
+	"github.com/adrianozp/kalzone/app/runtime/workloads/usecases/fakestore"
+	"github.com/adrianozp/kalzone/app/runtime/workloads/usecases/workloads"
 	"github.com/adrianozp/kalzone/pkg/actor"
 	"github.com/adrianozp/kalzone/pkg/apperror"
 	"github.com/adrianozp/kalzone/pkg/clock"
@@ -25,12 +24,12 @@ type revision struct {
 }
 
 type specs struct {
-	byKey   map[string]entities.RuntimeSpec
+	byKey   map[string]entities.Spec
 	revised []revision
 	failure error
 }
 
-func (s *specs) CurrentSpec(_ context.Context, slug, env string) (entities.RuntimeSpec, error) {
+func (s *specs) CurrentSpec(_ context.Context, slug, env string) (entities.Spec, error) {
 	return s.byKey[slug+"/"+env], nil
 }
 
@@ -73,9 +72,9 @@ type authors struct{}
 
 func (authors) LoginOf(_ context.Context, id string) (string, error) { return "login-of-" + id, nil }
 
-func newUsecase(store *fakestore.Store, m *meter, limits config.Workload, s *specs, p policy, pub *published) runtime.RuntimeUsecase {
+func newUsecase(store *fakestore.Store, m *meter, limits config.Workload, s *specs, p policy, pub *published) workloads.WorkloadsUsecase {
 	cfg := config.Config{Workload: limits}
-	return runtime.NewRuntimeUsecase(cfg, store, fakestore.Services{}, m, store, store, s, p, pub, authors{})
+	return workloads.NewWorkloadsUsecase(cfg, store, fakestore.Services{}, m, store, store, s, p, pub, authors{})
 }
 
 type world struct {
@@ -84,19 +83,19 @@ type world struct {
 	pub   *published
 }
 
-func (w world) usecase(limits config.Workload, gate authz.Gate) runtime.RuntimeUsecase {
+func (w world) usecase(limits config.Workload, gate authz.Gate) workloads.WorkloadsUsecase {
 	return newUsecase(w.store, &meter{}, limits, w.specs, policy{gate: gate}, w.pub)
 }
 
-func live(store *fakestore.Store, id, serviceID, env string, status entities.Status) {
-	store.ByID[id] = entities.Deployment{ID: id, ServiceID: serviceID, Environment: env, Status: status, CreatedAt: time.Now()}
+func live(store *fakestore.Store, id, serviceID, env string, active bool) {
+	store.Deployments[id] = fakestore.Deployment{ServiceID: serviceID, Environment: env, Active: active}
 }
 
 func newWorld() world {
 	store := fakestore.New()
-	live(store, "d1", "s1", "dev", entities.StatusSucceeded)
-	live(store, "d2", "s2", "dev", entities.StatusSucceeded)
-	s := &specs{byKey: map[string]entities.RuntimeSpec{
+	live(store, "d1", "s1", "dev", false)
+	live(store, "d2", "s2", "dev", false)
+	s := &specs{byKey: map[string]entities.Spec{
 		"api/dev":    {MemoryMB: 256, CPUMillis: 500},
 		"worker/dev": {MemoryMB: 256, CPUMillis: 0},
 	}}
@@ -108,20 +107,20 @@ func intp(v int) *int { return &v }
 func Test_Resize_RefusesMoreThanDouble(t *testing.T) {
 	u := newWorld().usecase(config.Workload{}, "")
 
-	_, tooMuch := u.Resize(ctx, ana, "api", "dev", runtime.ResizeRequest{CPUMillis: intp(1001)})
-	op, exactlyDouble := u.Resize(ctx, ana, "api", "dev", runtime.ResizeRequest{CPUMillis: intp(1000)})
-	_, memoryTooMuch := u.Resize(ctx, ana, "api", "dev", runtime.ResizeRequest{MemoryMB: intp(513)})
+	_, tooMuch := u.Resize(ctx, ana, "api", "dev", workloads.ResizeRequest{CPUMillis: intp(1001)})
+	op, exactlyDouble := u.Resize(ctx, ana, "api", "dev", workloads.ResizeRequest{CPUMillis: intp(1000)})
+	_, memoryTooMuch := u.Resize(ctx, ana, "api", "dev", workloads.ResizeRequest{MemoryMB: intp(513)})
 
 	require.ErrorIs(t, tooMuch, apperror.Invalid(""))
 	require.NoError(t, exactlyDouble)
-	require.Equal(t, workloads.OperationPending, op.Status)
+	require.Equal(t, entities.OperationPending, op.Status)
 	require.ErrorIs(t, memoryTooMuch, apperror.Invalid(""))
 }
 
 func Test_Resize_RefusesCPUWhenUnlimited(t *testing.T) {
 	u := newWorld().usecase(config.Workload{}, "")
 
-	_, err := u.Resize(ctx, ana, "worker", "dev", runtime.ResizeRequest{CPUMillis: intp(200)})
+	_, err := u.Resize(ctx, ana, "worker", "dev", workloads.ResizeRequest{CPUMillis: intp(200)})
 
 	require.ErrorIs(t, err, apperror.Invalid(""))
 	var appErr *apperror.AppError
@@ -132,8 +131,8 @@ func Test_Resize_RefusesCPUWhenUnlimited(t *testing.T) {
 func Test_Resize_RefusesOverMemoryBudget(t *testing.T) {
 	u := newWorld().usecase(config.Workload{MemoryBudgetMB: 700}, "")
 
-	_, over := u.Resize(ctx, ana, "api", "dev", runtime.ResizeRequest{MemoryMB: intp(512)})
-	_, within := u.Resize(ctx, ana, "api", "dev", runtime.ResizeRequest{MemoryMB: intp(444)})
+	_, over := u.Resize(ctx, ana, "api", "dev", workloads.ResizeRequest{MemoryMB: intp(512)})
+	_, within := u.Resize(ctx, ana, "api", "dev", workloads.ResizeRequest{MemoryMB: intp(444)})
 
 	require.ErrorIs(t, over, apperror.Invalid(""))
 	require.NoError(t, within)
@@ -142,22 +141,22 @@ func Test_Resize_RefusesOverMemoryBudget(t *testing.T) {
 func Test_Resize_RefusesOverMaxCPU(t *testing.T) {
 	u := newWorld().usecase(config.Workload{MaxCPUMillis: 600}, "")
 
-	_, over := u.Resize(ctx, ana, "api", "dev", runtime.ResizeRequest{CPUMillis: intp(700)})
-	_, within := u.Resize(ctx, ana, "api", "dev", runtime.ResizeRequest{CPUMillis: intp(600)})
+	_, over := u.Resize(ctx, ana, "api", "dev", workloads.ResizeRequest{CPUMillis: intp(700)})
+	_, within := u.Resize(ctx, ana, "api", "dev", workloads.ResizeRequest{CPUMillis: intp(600)})
 
 	require.ErrorIs(t, over, apperror.Invalid(""))
 	require.NoError(t, within)
 }
 
 func Test_Resize_NothingRequested_Invalid(t *testing.T) {
-	_, err := newWorld().usecase(config.Workload{}, "").Resize(ctx, ana, "api", "dev", runtime.ResizeRequest{})
+	_, err := newWorld().usecase(config.Workload{}, "").Resize(ctx, ana, "api", "dev", workloads.ResizeRequest{})
 
 	require.ErrorIs(t, err, apperror.Invalid(""))
 }
 
 func Test_Restart_NoLiveDeployment_Conflict(t *testing.T) {
 	w := newWorld()
-	w.store.ByID["d1"] = entities.Deployment{ID: "d1", ServiceID: "s1", Environment: "dev", Status: entities.StatusFailed}
+	delete(w.store.Deployments, "d1")
 
 	_, err := w.usecase(config.Workload{}, "").Restart(ctx, ana, "api", "dev")
 
@@ -171,9 +170,9 @@ func Test_Restart_NoLiveDeployment_Conflict(t *testing.T) {
 
 func Test_Restart_LiveDeploymentIsARemoval_Conflict(t *testing.T) {
 	w := newWorld()
-	d := w.store.ByID["d1"]
-	d.Strategy = entities.StrategyRemove
-	w.store.ByID["d1"] = d
+	d := w.store.Deployments["d1"]
+	d.Removal = true
+	w.store.Deployments["d1"] = d
 
 	_, err := w.usecase(config.Workload{}, "").Restart(ctx, ana, "api", "dev")
 
@@ -192,9 +191,9 @@ func Test_Restart_DeniedCallerLearnsNothingAboutTheService(t *testing.T) {
 
 func Test_Resize_DeployInProgress_Conflict(t *testing.T) {
 	w := newWorld()
-	live(w.store, "d3", "s1", "dev", entities.StatusInProgress)
+	live(w.store, "d3", "s1", "dev", true)
 
-	_, err := w.usecase(config.Workload{}, "").Resize(ctx, ana, "api", "dev", runtime.ResizeRequest{MemoryMB: intp(300)})
+	_, err := w.usecase(config.Workload{}, "").Resize(ctx, ana, "api", "dev", workloads.ResizeRequest{MemoryMB: intp(300)})
 	_, restartErr := w.usecase(config.Workload{}, "").Restart(ctx, ana, "api", "dev")
 
 	require.ErrorIs(t, err, apperror.Conflict(""))
@@ -204,7 +203,7 @@ func Test_Resize_DeployInProgress_Conflict(t *testing.T) {
 func Test_Resize_NeedsApproval_WithoutBypass(t *testing.T) {
 	w := newWorld()
 
-	_, err := w.usecase(config.Workload{}, authz.NeedsApproval).Resize(ctx, ana, "api", "dev", runtime.ResizeRequest{MemoryMB: intp(300)})
+	_, err := w.usecase(config.Workload{}, authz.NeedsApproval).Resize(ctx, ana, "api", "dev", workloads.ResizeRequest{MemoryMB: intp(300)})
 
 	require.Equal(t, apperror.CodeApprovalRequired, apperror.CodeOf(err))
 	require.Empty(t, w.store.Operations)
@@ -226,20 +225,20 @@ func Test_Restart_RecordsTheOperationAndTheTokenInTheAudit(t *testing.T) {
 func Test_Resize_PublishesTheResizeAudit(t *testing.T) {
 	w := newWorld()
 
-	_, err := w.usecase(config.Workload{}, "").Resize(ctx, ana, "api", "dev", runtime.ResizeRequest{MemoryMB: intp(300)})
+	_, err := w.usecase(config.Workload{}, "").Resize(ctx, ana, "api", "dev", workloads.ResizeRequest{MemoryMB: intp(300)})
 
 	require.NoError(t, err)
 	require.Equal(t, []string{"runtime.resize"}, w.pub.actions())
 }
 
-func pendingResize(t *testing.T, w world) workloads.Operation {
+func pendingResize(t *testing.T, w world) entities.Operation {
 	t.Helper()
-	op, err := w.usecase(config.Workload{}, "").Resize(ctx, ana, "api", "dev", runtime.ResizeRequest{CPUMillis: intp(900), MemoryMB: intp(300)})
+	op, err := w.usecase(config.Workload{}, "").Resize(ctx, ana, "api", "dev", workloads.ResizeRequest{CPUMillis: intp(900), MemoryMB: intp(300)})
 	require.NoError(t, err)
 	return op
 }
 
-func claim(t *testing.T, w world, agent string) workloads.Operation {
+func claim(t *testing.T, w world, agent string) entities.Operation {
 	t.Helper()
 	op, claimed, err := w.usecase(config.Workload{}, "").ClaimOperation(ctx, agent)
 	require.NoError(t, err)
@@ -247,7 +246,7 @@ func claim(t *testing.T, w world, agent string) workloads.Operation {
 	return op
 }
 
-func claimedResize(t *testing.T, w world) workloads.Operation {
+func claimedResize(t *testing.T, w world) entities.Operation {
 	t.Helper()
 	pendingResize(t, w)
 	return claim(t, w, "host-1")
@@ -262,7 +261,7 @@ func Test_ClaimOperation_HandsOutTheOldestPendingOnceToOneAgent(t *testing.T) {
 
 	require.NoError(t, err)
 	require.False(t, again)
-	require.Equal(t, workloads.OperationInProgress, w.store.Operations[first.ID].Status)
+	require.Equal(t, entities.OperationInProgress, w.store.Operations[first.ID].Status)
 	require.Equal(t, "host-1", w.store.Operations[first.ID].Agent)
 }
 
@@ -281,7 +280,7 @@ func Test_FinishOperation_NotClaimedYet_Conflict(t *testing.T) {
 
 	require.ErrorIs(t, err, apperror.Conflict(""))
 	require.Empty(t, w.specs.revised)
-	require.Equal(t, workloads.OperationPending, w.store.Operations[op.ID].Status)
+	require.Equal(t, entities.OperationPending, w.store.Operations[op.ID].Status)
 }
 
 func Test_FinishOperation_ClaimedByAnotherAgent_Forbidden(t *testing.T) {
@@ -292,13 +291,13 @@ func Test_FinishOperation_ClaimedByAnotherAgent_Forbidden(t *testing.T) {
 
 	require.ErrorIs(t, err, apperror.Forbidden(""))
 	require.Empty(t, w.specs.revised)
-	require.Equal(t, workloads.OperationInProgress, w.store.Operations[op.ID].Status)
+	require.Equal(t, entities.OperationInProgress, w.store.Operations[op.ID].Status)
 }
 
 func Test_FinishOperation_ResizeSuccess_WritesRevision(t *testing.T) {
 	w := newWorld()
 	op := claimedResize(t, w)
-	deployments := len(w.store.ByID)
+	deployments := len(w.store.Deployments)
 
 	err := w.usecase(config.Workload{}, "").FinishOperation(ctx, "host-1", op.ID, "")
 
@@ -309,8 +308,8 @@ func Test_FinishOperation_ResizeSuccess_WritesRevision(t *testing.T) {
 	require.Equal(t, "api", got.slug)
 	require.Equal(t, 900, *got.cpu)
 	require.Equal(t, 300, *got.memory)
-	require.Len(t, w.store.ByID, deployments)
-	require.Equal(t, workloads.OperationSucceeded, w.store.Operations[op.ID].Status)
+	require.Len(t, w.store.Deployments, deployments)
+	require.Equal(t, entities.OperationSucceeded, w.store.Operations[op.ID].Status)
 	require.Equal(t, "host-1", w.store.Operations[op.ID].Agent)
 }
 
@@ -322,7 +321,7 @@ func Test_FinishOperation_ResizeFailure_WritesNoRevision(t *testing.T) {
 
 	require.NoError(t, err)
 	require.Empty(t, w.specs.revised)
-	require.Equal(t, workloads.OperationFailed, w.store.Operations[op.ID].Status)
+	require.Equal(t, entities.OperationFailed, w.store.Operations[op.ID].Status)
 	require.Equal(t, "docker update failed", w.store.Operations[op.ID].Error)
 }
 
@@ -374,7 +373,7 @@ func Test_ExpireOperations_FailsAfter5Minutes(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, 0, early)
 	require.Equal(t, 1, late)
-	require.Equal(t, workloads.OperationFailed, w.store.Operations[op.ID].Status)
+	require.Equal(t, entities.OperationFailed, w.store.Operations[op.ID].Status)
 	require.NotNil(t, w.store.Operations[op.ID].FinishedAt)
 }
 
@@ -393,7 +392,7 @@ func Test_ExpireOperations_FailsSilentInProgressAfter10Minutes(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, 0, early)
 	require.Equal(t, 1, late)
-	require.Equal(t, workloads.OperationFailed, w.store.Operations[op.ID].Status)
+	require.Equal(t, entities.OperationFailed, w.store.Operations[op.ID].Status)
 	require.Equal(t, "the agent did not report back", w.store.Operations[op.ID].Error)
 	require.NotNil(t, w.store.Operations[op.ID].FinishedAt)
 }
@@ -406,20 +405,20 @@ func Test_FinishOperation_ReviseFails_OperationStaysRetryable(t *testing.T) {
 	err := w.usecase(config.Workload{}, "").FinishOperation(ctx, "host-1", op.ID, "")
 
 	require.ErrorIs(t, err, apperror.Conflict(""))
-	require.Equal(t, workloads.OperationInProgress, w.store.Operations[op.ID].Status)
+	require.Equal(t, entities.OperationInProgress, w.store.Operations[op.ID].Status)
 	w.specs.failure = nil
 	require.NoError(t, w.usecase(config.Workload{}, "").FinishOperation(ctx, "host-1", op.ID, ""))
-	require.Equal(t, workloads.OperationSucceeded, w.store.Operations[op.ID].Status)
+	require.Equal(t, entities.OperationSucceeded, w.store.Operations[op.ID].Status)
 }
 
 func Test_Resize_CountsPendingResizesAgainstTheBudget(t *testing.T) {
 	w := newWorld()
-	w.specs.byKey["api/dev"] = entities.RuntimeSpec{MemoryMB: 1500, CPUMillis: 500}
-	w.specs.byKey["worker/dev"] = entities.RuntimeSpec{MemoryMB: 1500}
+	w.specs.byKey["api/dev"] = entities.Spec{MemoryMB: 1500, CPUMillis: 500}
+	w.specs.byKey["worker/dev"] = entities.Spec{MemoryMB: 1500}
 	u := w.usecase(config.Workload{MemoryBudgetMB: 3500}, "")
 
-	_, first := u.Resize(ctx, ana, "api", "dev", runtime.ResizeRequest{MemoryMB: intp(1900)})
-	_, second := u.Resize(ctx, ana, "worker", "dev", runtime.ResizeRequest{MemoryMB: intp(1900)})
+	_, first := u.Resize(ctx, ana, "api", "dev", workloads.ResizeRequest{MemoryMB: intp(1900)})
+	_, second := u.Resize(ctx, ana, "worker", "dev", workloads.ResizeRequest{MemoryMB: intp(1900)})
 
 	require.NoError(t, first)
 	require.ErrorIs(t, second, apperror.Invalid(""))
@@ -427,12 +426,12 @@ func Test_Resize_CountsPendingResizesAgainstTheBudget(t *testing.T) {
 
 func Test_Resize_ReplacingItsOwnPendingResizeIsNotDoubleCounted(t *testing.T) {
 	w := newWorld()
-	w.specs.byKey["api/dev"] = entities.RuntimeSpec{MemoryMB: 1500, CPUMillis: 500}
-	w.specs.byKey["worker/dev"] = entities.RuntimeSpec{MemoryMB: 1500}
+	w.specs.byKey["api/dev"] = entities.Spec{MemoryMB: 1500, CPUMillis: 500}
+	w.specs.byKey["worker/dev"] = entities.Spec{MemoryMB: 1500}
 	u := w.usecase(config.Workload{MemoryBudgetMB: 3500}, "")
-	_, first := u.Resize(ctx, ana, "api", "dev", runtime.ResizeRequest{MemoryMB: intp(1900)})
+	_, first := u.Resize(ctx, ana, "api", "dev", workloads.ResizeRequest{MemoryMB: intp(1900)})
 
-	_, again := u.Resize(ctx, ana, "api", "dev", runtime.ResizeRequest{MemoryMB: intp(2000)})
+	_, again := u.Resize(ctx, ana, "api", "dev", workloads.ResizeRequest{MemoryMB: intp(2000)})
 
 	require.NoError(t, first)
 	require.NoError(t, again)
@@ -441,11 +440,24 @@ func Test_Resize_ReplacingItsOwnPendingResizeIsNotDoubleCounted(t *testing.T) {
 func Test_Resize_ShrinkAndCPUOnlyWorkWhenAlreadyOverBudget(t *testing.T) {
 	u := newWorld().usecase(config.Workload{MemoryBudgetMB: 100}, "")
 
-	_, shrink := u.Resize(ctx, ana, "api", "dev", runtime.ResizeRequest{MemoryMB: intp(200)})
-	_, cpuOnly := u.Resize(ctx, ana, "api", "dev", runtime.ResizeRequest{CPUMillis: intp(600)})
-	_, grow := u.Resize(ctx, ana, "api", "dev", runtime.ResizeRequest{MemoryMB: intp(300)})
+	_, shrink := u.Resize(ctx, ana, "api", "dev", workloads.ResizeRequest{MemoryMB: intp(200)})
+	_, cpuOnly := u.Resize(ctx, ana, "api", "dev", workloads.ResizeRequest{CPUMillis: intp(600)})
+	_, grow := u.Resize(ctx, ana, "api", "dev", workloads.ResizeRequest{MemoryMB: intp(300)})
 
 	require.NoError(t, shrink)
 	require.NoError(t, cpuOnly)
 	require.ErrorIs(t, grow, apperror.Invalid(""))
+}
+
+func Test_Resize_LeavesOutTheMemoryOfARemovedWorkload(t *testing.T) {
+	w := newWorld()
+	w.specs.byKey["api/dev"] = entities.Spec{MemoryMB: 600, CPUMillis: 500}
+	w.specs.byKey["worker/dev"] = entities.Spec{MemoryMB: 1500}
+	removed := w.store.Deployments["d2"]
+	removed.Removal = true
+	w.store.Deployments["d2"] = removed
+
+	_, err := w.usecase(config.Workload{MemoryBudgetMB: 1024}, "").Resize(ctx, ana, "api", "dev", workloads.ResizeRequest{MemoryMB: intp(900)})
+
+	require.NoError(t, err)
 }

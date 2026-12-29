@@ -263,3 +263,32 @@ func Test_Policy_RecordIncidentFollowsTheDeployRoleRule(t *testing.T) {
 	require.NoError(t, policy.Can(context.Background(), people["dev"], authz.RecordIncident, dev))
 	requireCode(t, apperror.CodeForbidden, policy.Can(context.Background(), people["dev"], authz.RecordIncident, prod))
 }
+
+func naming(a actor.Actor, serviceIDs ...string) actor.Actor {
+	a.Token.ServiceIDs = serviceIDs
+	return a
+}
+
+var namedCases = []struct {
+	name   string
+	actor  actor.Actor
+	action authz.Action
+	on     authz.Resource
+	code   apperror.Code
+}{
+	{"a named service", naming(via("admin", scope.All, true), "api"), authz.Deploy, authz.Resource{ServiceID: "api", Environment: "prod"}, ""},
+	{"an admin's other service", naming(via("admin", scope.All, true), "web"), authz.RestartWorkload, authz.Resource{ServiceID: "api", Environment: "prod"}, apperror.CodeForbidden},
+	{"a maintainer's other service", naming(via("maintainer", scope.All, true), "web"), authz.ResizeWorkload, authz.Resource{ServiceID: "api", Environment: "dev"}, apperror.CodeForbidden},
+	{"naming never adds a role", naming(via("outsider", scope.All, true), "api"), authz.Deploy, authz.Resource{ServiceID: "api", Environment: "dev"}, apperror.CodeForbidden},
+	{"creating a service", naming(via("admin", scope.All, true), "api"), authz.CreateService, authz.Resource{}, apperror.CodeForbidden},
+	{"what belongs to no service", naming(via("admin", scope.All, true), "api"), authz.EditDatabase, authz.Resource{Environment: "dev"}, apperror.CodeForbidden},
+	{"its owner's tokens", naming(via("admin", scope.All, true), "api"), authz.ManageTokens, authz.Resource{}, ""},
+}
+
+func Test_Policy_ATokenActsOnlyOnTheServicesItNames(t *testing.T) {
+	for _, c := range namedCases {
+		t.Run(c.name, func(t *testing.T) {
+			requireCode(t, c.code, policy.Can(context.Background(), c.actor, c.action, c.on))
+		})
+	}
+}

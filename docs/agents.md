@@ -103,6 +103,8 @@ claude mcp add --transport http kalzone https://platform.kalz.one/mcp \
   result is final (up to 120s); the `wait` tool waits on a release, a deployment or a
   change request by `kind` and `id`, for up to `seconds` (120 by default). An answer
   that is not final yet says so.
+  `kind: time` needs no `id`: it only lets the seconds pass, such as before reading a
+  metric again after a change.
 - On a protected environment a change answers a change request with its
   `approve_url`; `wait` with `kind: request` follows it.
 - `purgeDeadLetters` needs `confirm` set to the queue's name.

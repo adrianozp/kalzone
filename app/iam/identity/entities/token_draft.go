@@ -20,15 +20,17 @@ var tokenName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`)
 type TokenDraft struct {
 	Name          string
 	Scopes        []string
+	Services      []string
 	Bypass        bool
 	ExpiresInDays int
 }
 
 type TokenGrant struct {
-	Name      string
-	Scopes    []scope.Scope
-	Bypass    bool
-	ExpiresAt time.Time
+	Name       string
+	Scopes     []scope.Scope
+	ServiceIDs []string
+	Bypass     bool
+	ExpiresAt  time.Time
 }
 
 type IssuedToken struct {

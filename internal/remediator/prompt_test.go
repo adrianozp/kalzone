@@ -48,3 +48,12 @@ func Test_Prompt_PointsAtTheMetricsTheHTTPAlertsUse(t *testing.T) {
 	require.Contains(t, text, "traefik_service_request_duration_seconds_bucket")
 	require.Contains(t, text, "(blue|green)@file")
 }
+
+func Test_Prompt_WaitsBeforeJudgingAnAction(t *testing.T) {
+	text, err := remediator.Prompt(group("k"))
+
+	require.NoError(t, err)
+	require.Contains(t, text, "`kind: time`")
+	require.Contains(t, text, "take the second action if you have one left")
+	require.Contains(t, text, "A resize is saved in the service's config")
+}

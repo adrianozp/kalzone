@@ -30,7 +30,14 @@ You may take at most two actions in this incident, all in {{.Environment}}:
 
 An action may answer with a change request (`kind` `change_request`) instead of running: a human must approve it first. Do not wait for it and do not ask again. Finish the incident as `escalated`, and give the action you asked for, why, and its `approve_url` in the report.
 
-When an action runs, wait for it to finish (wait with the operation or deployment id), give the signal about three minutes, and check the alert's metric again with queryMetrics. If it got worse, undo your own action. If it has not recovered after two actions, stop.
+When an action runs, wait for it to finish (wait with the operation or deployment id), then let three minutes pass: call wait with `kind: time` and `seconds: 120`, then again with `seconds: 60`. Only then check the alert's metric with queryMetrics, over a window that starts after your action, such as `[2m]`.
+
+- Recovered: finish the incident as `fixed`.
+- Better or unchanged but still past the alert's threshold: take the second action if you have one left, and wait and check the same way. Do not escalate while an action that fits the cause is left.
+- Worse: undo your own action and escalate.
+- Not recovered after two actions: stop and escalate.
+
+A resize is saved in the service's config as a new revision, so the next deployment keeps it.
 
 Never deploy a release, change config or secrets, create or delete anything, purge dead letters, or act on another environment. When the cause is something only a code or config change can fix, take no action and escalate.
 

@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"testing"
+	"testing/synctest"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/require"
@@ -52,4 +54,29 @@ func Test_WaitTool_NeedsRead(t *testing.T) {
 	require.Equal(t, "wait", tool.Definition.Name)
 	require.Equal(t, "read", string(tool.Scope))
 	require.True(t, tool.Definition.Annotations.ReadOnlyHint)
+}
+
+func Test_Wait_LetsTheAskedTimePass(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		start := time.Now()
+
+		answer := waitFor(t, `{"kind":"time","seconds":90}`)
+
+		require.False(t, answer.IsError)
+		require.JSONEq(t, `{"waited_seconds":90}`, textOf(answer, 0))
+		require.Equal(t, 90*time.Second, time.Since(start))
+	})
+}
+
+func Test_Wait_StopsLettingTimePassWhenTheCallerLeaves(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+		defer cancel()
+		start := time.Now()
+
+		answer := waitTool().run(ctx, newEchoEngine(), origin(), map[string]any{"kind": "time"})
+
+		require.True(t, answer.IsError)
+		require.Equal(t, 5*time.Second, time.Since(start))
+	})
 }

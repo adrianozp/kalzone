@@ -1,0 +1,1 @@
+ALTER TABLE access_tokens ADD COLUMN service_ids JSON NOT NULL DEFAULT (JSON_ARRAY());

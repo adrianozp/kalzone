@@ -30,6 +30,7 @@ type AccessToken struct {
 	Hash             string
 	Prefix           string
 	Scopes           []scope.Scope
+	ServiceIDs       []string
 	Bypass           bool
 	CreatedAt        time.Time
 	CreatedByTokenID string
@@ -79,6 +80,7 @@ type TokenAuthenticated struct {
 func (t TokenAuthenticated) Actor() actor.Actor {
 	return actor.Actor{UserID: t.User.ID, Login: t.User.Login, Admin: t.User.Admin, Services: t.Services, Token: actor.Token{
 		ID: t.Token.ID, Name: t.Token.Name, Prefix: t.Token.Prefix, Scopes: t.Token.Scopes,
-		Bypass: t.Token.Bypass, ExpiresAt: t.Token.ExpiresAt,
+		ServiceIDs: t.Token.ServiceIDs,
+		Bypass:     t.Token.Bypass, ExpiresAt: t.Token.ExpiresAt,
 	}}
 }

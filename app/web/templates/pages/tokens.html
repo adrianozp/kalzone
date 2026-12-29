@@ -23,6 +23,7 @@
       </div>
     </div>
     <div class="field"><label>Scopes</label><div class="row">{{range $d.Scopes}}<label class="switch"><input type="checkbox" name="scopes" value="{{.}}">{{.}}</label>{{end}}</div></div>
+    {{if $d.Services}}<div class="field"><label>Only these services</label><div class="row">{{range $d.Services}}<label class="switch"><input type="checkbox" name="services" value="{{.Slug}}">{{.Slug}}</label>{{end}}</div></div>{{end}}
     {{if $d.IsAdmin}}<div class="field"><label class="switch"><input type="checkbox" name="bypass">Bypass: changes to protected environments run without approval</label></div>{{end}}
     <div class="form-actions"><button class="btn btn-primary">{{icon "plus"}}Create token</button></div>
   </div>
@@ -48,7 +49,7 @@
 
 {{define "token-row"}}{{$r := .Row}}
 <tr>
-  <td><div><b class="mono">{{$r.Token.Name}}</b>{{if $r.Token.Bypass}} <span class="badge badge-warn">{{icon "shield"}}bypass</span>{{end}}</div><div class="sub mono">plat_{{$r.Token.Prefix}}…{{if .Owner}} · @{{$r.Owner}}{{end}}</div></td>
+  <td><div><b class="mono">{{$r.Token.Name}}</b>{{if $r.Token.Bypass}} <span class="badge badge-warn">{{icon "shield"}}bypass</span>{{end}}</div><div class="sub mono">plat_{{$r.Token.Prefix}}…{{if .Owner}} · @{{$r.Owner}}{{end}}{{range $r.Services}} · {{.}}{{end}}</div></td>
   <td><div class="row">{{range $r.Token.Scopes}}<span class="badge">{{.}}</span>{{end}}</div></td>
   <td class="muted nowrap" title="{{date $r.Token.ExpiresAt}}">{{if eq $r.Status "active"}}{{date $r.Token.ExpiresAt}}{{else}}{{$r.Status}}{{end}}</td>
   <td class="muted nowrap">{{if not $r.LastUsed.IsZero}}{{ago $r.LastUsed}} · {{$r.Token.LastUsedIP}}{{else}}never{{end}}</td>

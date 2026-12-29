@@ -10,12 +10,13 @@ import (
 type createDTO struct {
 	Name          string   `json:"name" binding:"required"`
 	Scopes        []string `json:"scopes" binding:"required"`
+	Services      []string `json:"services,omitempty" description:"slugs of the only services this token reaches; empty for all of its owner's"`
 	Bypass        bool     `json:"bypass,omitempty"`
 	ExpiresInDays int      `json:"expires_in_days,omitempty"`
 }
 
 func (d createDTO) toEntity() entities.TokenDraft {
-	return entities.TokenDraft{Name: d.Name, Scopes: d.Scopes, Bypass: d.Bypass, ExpiresInDays: d.ExpiresInDays}
+	return entities.TokenDraft{Name: d.Name, Scopes: d.Scopes, Services: d.Services, Bypass: d.Bypass, ExpiresInDays: d.ExpiresInDays}
 }
 
 type TokenDTO struct {
@@ -24,6 +25,7 @@ type TokenDTO struct {
 	Name       string        `json:"name"`
 	Prefix     string        `json:"prefix"`
 	Scopes     []scope.Scope `json:"scopes"`
+	ServiceIDs []string      `json:"service_ids,omitempty" description:"the only services this token reaches; absent for all of its owner's"`
 	Bypass     bool          `json:"bypass"`
 	CreatedAt  time.Time     `json:"created_at"`
 	ExpiresAt  time.Time     `json:"expires_at"`
@@ -39,7 +41,7 @@ type issuedDTO struct {
 
 func ToDTO(t entities.AccessToken) TokenDTO {
 	return TokenDTO{
-		ID: t.ID, OwnerID: t.OwnerID, Name: t.Name, Prefix: t.Prefix, Scopes: t.Scopes,
+		ID: t.ID, OwnerID: t.OwnerID, Name: t.Name, Prefix: t.Prefix, Scopes: t.Scopes, ServiceIDs: t.ServiceIDs,
 		Bypass: t.Bypass, CreatedAt: t.CreatedAt, ExpiresAt: t.ExpiresAt, LastUsedAt: t.LastUsedAt,
 		LastUsedIP: t.LastUsedIP, RevokedAt: t.RevokedAt,
 	}
@@ -53,11 +55,12 @@ type ownerDTO struct {
 }
 
 type tokenInfoDTO struct {
-	Name      string        `json:"name"`
-	Prefix    string        `json:"prefix"`
-	Scopes    []scope.Scope `json:"scopes"`
-	Bypass    bool          `json:"bypass"`
-	ExpiresAt time.Time     `json:"expires_at"`
+	Name       string        `json:"name"`
+	Prefix     string        `json:"prefix"`
+	Scopes     []scope.Scope `json:"scopes"`
+	ServiceIDs []string      `json:"service_ids,omitempty" description:"the only services this token reaches; absent for all of its owner's"`
+	Bypass     bool          `json:"bypass"`
+	ExpiresAt  time.Time     `json:"expires_at"`
 }
 
 type whoamiDTO struct {
@@ -71,7 +74,7 @@ func toWhoami(w entities.Whoami) whoamiDTO {
 		return result
 	}
 	result.Token = &tokenInfoDTO{
-		Name: w.Token.Name, Prefix: w.Token.Prefix, Scopes: w.Token.Scopes,
+		Name: w.Token.Name, Prefix: w.Token.Prefix, Scopes: w.Token.Scopes, ServiceIDs: w.Token.ServiceIDs,
 		Bypass: w.Token.Bypass, ExpiresAt: w.Token.ExpiresAt,
 	}
 	return result

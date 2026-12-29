@@ -141,6 +141,7 @@ func auditPageInjections() fx.Option {
 
 func tokenPageInjections() fx.Option {
 	return fx.Provide(
+		func(u services.ServicesUsecase) tokensPage.Services { return u },
 		func(u tokens.TokensUsecase) tokensPage.Tokens { return u },
 		func(u requests.RequestsUsecase) requestsPage.Requests { return u },
 	)

@@ -10,7 +10,8 @@ The alerts, as Grafana sent them:
 
 Use the Kalzone tools only. Start at {{.Service}} in {{.Environment}} and follow the evidence to the service that causes the symptom, which is often another one:
 
-- queryMetrics for request rate, errors and latency (`traces_span_metrics_*{service_name="<slug>-<environment>"}`), container CPU throttling (`container_cpu_cfs_throttled_periods_total`) and memory (`container_memory_working_set_bytes`).
+- queryMetrics for what the alert measured, first. "High 5xx ratio" and "High p95 latency" come from the proxy: `traefik_service_requests_total` and `traefik_service_request_duration_seconds_bucket`, with `service=~"<slug>-<environment>-(blue|green)@file"`. Every routed service has them, even one that sends no traces.
+- queryMetrics for the calls between services (`traces_span_metrics_*{service_name="<slug>-<environment>"}`, empty for a service without tracing), container CPU throttling (`container_cpu_cfs_throttled_periods_total`) and memory (`container_memory_working_set_bytes`).
 - searchTraces for slow or failed requests, then getTrace to see which service and which span takes the time or fails.
 - getRuntime, listLogs, listDeployments, listRevisions and listAuditEvents for what runs, what it says and what changed recently.
 

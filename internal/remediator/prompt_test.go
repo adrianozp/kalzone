@@ -39,3 +39,12 @@ func Test_Prompt_EscalatesAnActionThatNeedsApproval(t *testing.T) {
 	require.Contains(t, text, "change_request")
 	require.Contains(t, text, "approve_url")
 }
+
+func Test_Prompt_PointsAtTheMetricsTheHTTPAlertsUse(t *testing.T) {
+	text, err := remediator.Prompt(group("k"))
+
+	require.NoError(t, err)
+	require.Contains(t, text, "traefik_service_requests_total")
+	require.Contains(t, text, "traefik_service_request_duration_seconds_bucket")
+	require.Contains(t, text, "(blue|green)@file")
+}

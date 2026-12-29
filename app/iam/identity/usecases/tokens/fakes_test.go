@@ -102,6 +102,12 @@ func (services) ServiceIDsOf(_ context.Context, _ string) ([]string, error) {
 	return []string{"s1"}, nil
 }
 
+type catalog struct{}
+
+func (catalog) IDBySlug(_ context.Context, slug string) (string, error) {
+	return "id-" + slug, nil
+}
+
 type allow struct{}
 
 func (allow) Can(_ context.Context, a actor.Actor, _ authz.Action, _ authz.Resource) error {
@@ -127,7 +133,7 @@ func newFixture() fixture {
 	clock.WithTime(now)
 	s := &store{byID: map[string]entities.AccessToken{}}
 	r := &recorder{}
-	u := tokens.NewTokensUsecase(s, users{}, services{}, allow{}, r)
+	u := tokens.NewTokensUsecase(s, users{}, services{}, catalog{}, allow{}, r)
 	return fixture{usecase: u, store: s, events: r}
 }
 

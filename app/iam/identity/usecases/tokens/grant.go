@@ -14,6 +14,7 @@ import (
 
 var (
 	errBypassNeedsAdmin = apperror.Forbidden("only a platform admin in a browser session can grant bypass")
+	errServiceNotFound  = apperror.NotFound("service not found").WithHint("list services with GET /api/v1/services")
 	errEscalation       = apperror.Forbidden("a token can only create tokens with its own scopes, or fewer")
 )
 
@@ -21,11 +22,8 @@ func (u TokensUsecase) Create(ctx context.Context, a actor.Actor, d entities.Tok
 	if err := u.authz.Can(ctx, a, authz.ManageTokens, authz.Resource{}); err != nil {
 		return entities.IssuedToken{}, err
 	}
-	grant, err := grantOf(d)
+	grant, err := u.grantFor(ctx, a, d)
 	if err != nil {
-		return entities.IssuedToken{}, err
-	}
-	if grant, err = fitGrant(a, grant); err != nil {
 		return entities.IssuedToken{}, err
 	}
 	issued, err := newIssued(a, grant)
@@ -33,6 +31,36 @@ func (u TokensUsecase) Create(ctx context.Context, a actor.Actor, d entities.Tok
 		return entities.IssuedToken{}, err
 	}
 	return u.save(ctx, a, issued)
+}
+
+func (u TokensUsecase) grantFor(ctx context.Context, a actor.Actor, d entities.TokenDraft) (entities.TokenGrant, error) {
+	grant, err := grantOf(d)
+	if err != nil {
+		return entities.TokenGrant{}, err
+	}
+	if grant.ServiceIDs, err = u.named(ctx, a, d.Services); err != nil {
+		return entities.TokenGrant{}, err
+	}
+	return fitGrant(a, grant)
+}
+
+func (u TokensUsecase) named(ctx context.Context, a actor.Actor, slugs []string) ([]string, error) {
+	if len(slugs) == 0 {
+		return a.Token.ServiceIDs, nil
+	}
+	ids := make([]string, 0, len(slugs))
+	for _, slug := range slugs {
+		id, err := u.services.IDBySlug(ctx, slug)
+		if err != nil {
+			return nil, err
+		}
+		if !a.Sees(id) {
+			return nil, errServiceNotFound
+		}
+		ids = append(ids, id)
+	}
+	slices.Sort(ids)
+	return slices.Compact(ids), nil
 }
 
 func (u TokensUsecase) save(ctx context.Context, a actor.Actor, issued entities.IssuedToken) (entities.IssuedToken, error) {
@@ -84,7 +112,7 @@ func newIssued(a actor.Actor, g entities.TokenGrant) (entities.IssuedToken, erro
 	}
 	token := entities.AccessToken{
 		ID: uuid.NewUUID(), OwnerID: a.UserID, Name: g.Name, Hash: secret.Hash, Prefix: secret.Prefix,
-		Scopes: g.Scopes, Bypass: g.Bypass, CreatedAt: clock.Now().UTC(),
+		Scopes: g.Scopes, ServiceIDs: g.ServiceIDs, Bypass: g.Bypass, CreatedAt: clock.Now().UTC(),
 		CreatedByTokenID: a.Token.ID, ExpiresAt: g.ExpiresAt,
 	}
 	return entities.IssuedToken{Token: token, Secret: secret.Raw}, nil

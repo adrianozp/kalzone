@@ -30,6 +30,10 @@ type ServiceScope interface {
 	ServiceIDsOf(ctx context.Context, userID string) ([]string, error)
 }
 
+type ServiceFinder interface {
+	IDBySlug(ctx context.Context, slug string) (string, error)
+}
+
 type Authorizer interface {
 	Can(ctx context.Context, a actor.Actor, action authz.Action, r authz.Resource) error
 }
@@ -47,12 +51,13 @@ type TokensUsecase struct {
 	store     TokenStore
 	users     UserReader
 	scope     ServiceScope
+	services  ServiceFinder
 	authz     Authorizer
 	publisher Publisher
 }
 
-func NewTokensUsecase(store TokenStore, users UserReader, scope ServiceScope, authz Authorizer, publisher Publisher) TokensUsecase {
-	return TokensUsecase{store: store, users: users, scope: scope, authz: authz, publisher: publisher}
+func NewTokensUsecase(store TokenStore, users UserReader, scope ServiceScope, services ServiceFinder, authz Authorizer, publisher Publisher) TokensUsecase {
+	return TokensUsecase{store: store, users: users, scope: scope, services: services, authz: authz, publisher: publisher}
 }
 
 func (u TokensUsecase) List(ctx context.Context, a actor.Actor) ([]entities.AccessToken, error) {
@@ -102,6 +107,6 @@ func (u TokensUsecase) publish(ctx context.Context, a actor.Actor, action string
 	u.publisher.Publish(ctx, events.Event{
 		ActorID: a.UserID, ActorLogin: a.Login, TokenID: a.Token.ID, TokenName: a.Token.Name, Action: action,
 		TargetKind: events.TargetToken, TargetID: t.ID, TargetName: t.Name,
-		Details: map[string]any{"owner_id": t.OwnerID, "scopes": t.Scopes, "bypass": t.Bypass},
+		Details: map[string]any{"owner_id": t.OwnerID, "scopes": t.Scopes, "service_ids": append([]string{}, t.ServiceIDs...), "bypass": t.Bypass},
 	})
 }

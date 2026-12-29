@@ -5,9 +5,13 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 )
 
-const mcpConfigFile = "mcp.json"
+const (
+	mcpConfigFile = "mcp.json"
+	toolTimeout   = 150 * time.Second
+)
 
 var readTools = []string{
 	"getWhoami", "listServices", "getService", "listEnvironments", "getConfig", "listRevisions", "searchConfig",
@@ -31,6 +35,7 @@ type mcpServer struct {
 	Type    string            `json:"type"`
 	URL     string            `json:"url"`
 	Headers map[string]string `json:"headers"`
+	Timeout int64             `json:"timeout"`
 }
 
 func AllowedTools() []string {
@@ -45,6 +50,7 @@ func writeMCPConfig(dir, kalzoneURL, token string) (string, error) {
 	server := mcpServer{
 		Type: "http", URL: strings.TrimRight(kalzoneURL, "/") + "/mcp",
 		Headers: map[string]string{"Authorization": "Bearer " + token},
+		Timeout: toolTimeout.Milliseconds(),
 	}
 	body, err := json.Marshal(mcpConfig{Servers: map[string]mcpServer{"kalzone": server}})
 	if err != nil {

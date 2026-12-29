@@ -135,3 +135,15 @@ func Test_Run_StopsTheAgentAtTheTimeout(t *testing.T) {
 	require.Equal(t, remediator.Outcome{Status: remediator.Failed, Text: "the run timed out"}, outcome)
 	require.Less(t, time.Since(started), 3*time.Second)
 }
+
+func Test_Run_LetsAToolCallOutlastTheLongestWait(t *testing.T) {
+	_, fake := run(t, `echo '{"subtype":"success","result":"ok"}'`)
+	var cfg struct {
+		Servers map[string]struct {
+			Timeout int64 `json:"timeout"`
+		} `json:"mcpServers"`
+	}
+
+	require.NoError(t, json.Unmarshal([]byte(fake.read(t, "mcp.json")), &cfg))
+	require.Greater(t, time.Duration(cfg.Servers["kalzone"].Timeout)*time.Millisecond, 120*time.Second)
+}

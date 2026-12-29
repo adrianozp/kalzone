@@ -18,6 +18,11 @@ resume a queue, restart, resize, record incidents; see [Remediation](remediation
 outlives it. Tokens expire after 1 to 365 days (90 by default) and are shown
 once; only a hash is stored.
 
+A token can name the only services it reaches (`services`, slugs). It then reads and
+changes nothing else, even when its owner is a platform admin: other services answer
+404, and it cannot create services or databases. Naming a service never adds a role.
+A token made by such a token names the same services or fewer.
+
 On a protected environment (`prod`) a token needs `protected`, and then its change
 waits for approval (see [Approvals](#approvals)) unless a platform admin gave it bypass from the website.
 Tokens are refused on website pages and need no CSRF header. Every change made
@@ -27,7 +32,7 @@ with a token shows in the audit log as "person via token".
 |---|---|
 | `GET /api/v1/whoami` | owner, and for a token its scopes, bypass and expiry (a browser session gets the owner only) |
 | `GET /api/v1/tokens` | your tokens (`?all=true` for admins in the browser) |
-| `POST /api/v1/tokens` | `{"name","scopes","expires_in_days","bypass"}` → the token, once |
+| `POST /api/v1/tokens` | `{"name","scopes","services","expires_in_days","bypass"}` → the token, once |
 | `DELETE /api/v1/tokens/:id` | revoke |
 
 ## API for agents

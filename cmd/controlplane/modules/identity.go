@@ -94,6 +94,7 @@ func tokenInjections() fx.Option {
 		func(r mysql.UserRepository) tokens.UserReader { return r },
 		func(s source.RoleSource) tokens.ServiceScope { return s },
 		func(s source.RoleSource) sessions.ServiceScope { return s },
+		func(s identityCatalog.Services) tokens.ServiceFinder { return s },
 		func(p authz.Policy) tokens.Authorizer { return p },
 		func(b *eventbus.Bus) tokens.Publisher { return b },
 		func(u tokens.TokensUsecase) guard.TokenAuthenticator { return u },

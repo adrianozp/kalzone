@@ -120,3 +120,34 @@ func Test_Whoami_NamesTheOwnerAndToken(t *testing.T) {
 	require.Equal(t, "ana", who.User.Login)
 	require.Equal(t, "parent", who.Token.Name)
 }
+
+func naming(d entities.TokenDraft, slugs ...string) entities.TokenDraft {
+	d.Services = slugs
+	return d
+}
+
+func Test_Create_NamesOnlyServicesTheCreatorSees(t *testing.T) {
+	f := newFixture()
+	member := ana
+	member.Services = []string{"id-api"}
+
+	issued, err := f.usecase.Create(ctx, ops, naming(draftOf("read"), "web", "api", "web"))
+	_, unseen := f.usecase.Create(ctx, member, naming(draftOf("read"), "api", "web"))
+
+	require.NoError(t, err)
+	require.Equal(t, []string{"id-api", "id-web"}, f.store.byID[issued.Token.ID].ServiceIDs)
+	require.ErrorIs(t, unseen, apperror.NotFound(""))
+}
+
+func Test_Create_FromATokenThatNamesServicesNeverReachesMore(t *testing.T) {
+	f := newFixture()
+	parent := agentOf(ops, scope.All, 30)
+	parent.Token.ServiceIDs = []string{"id-api"}
+
+	inherited, err := f.usecase.Create(ctx, parent, draftOf("read"))
+	_, wider := f.usecase.Create(ctx, parent, naming(draftOf("read"), "web"))
+
+	require.NoError(t, err)
+	require.Equal(t, []string{"id-api"}, f.store.byID[inherited.Token.ID].ServiceIDs)
+	require.ErrorIs(t, wider, apperror.NotFound(""))
+}

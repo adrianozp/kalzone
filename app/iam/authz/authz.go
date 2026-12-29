@@ -80,6 +80,7 @@ type ProtectionReader interface {
 var (
 	errUnauthenticated = apperror.New(apperror.CodeUnauthenticated, "sign in first")
 	errForbidden       = apperror.Forbidden("you are not allowed to do this")
+	errOutsideToken    = apperror.Forbidden("this token acts only on the services it names")
 )
 
 type Publisher interface {
@@ -103,6 +104,9 @@ func (p Policy) Can(ctx context.Context, a actor.Actor, action Action, r Resourc
 func (p Policy) Gate(ctx context.Context, a actor.Actor, action Action, r Resource) (Gate, error) {
 	if !a.SignedIn() {
 		return "", errUnauthenticated
+	}
+	if action != ManageTokens && !a.Token.Reaches(r.ServiceID) {
+		return "", errOutsideToken
 	}
 	if err := p.ownerCan(ctx, a, action, r); err != nil {
 		return "", err

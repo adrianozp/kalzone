@@ -41,3 +41,22 @@ func Test_ServiceScope_AdminSeesAllServices(t *testing.T) {
 	require.True(t, session)
 	require.True(t, token)
 }
+
+func Test_Sees_ATokenThatNamesServicesSeesOnlyThose(t *testing.T) {
+	named := actor.Token{ID: "k1", ServiceIDs: []string{"s1", "s3"}}
+	root := actor.Actor{UserID: "u1", Admin: true, Token: named}
+	ana := actor.Actor{UserID: "u2", Services: []string{"s1", "s2"}, Token: named}
+
+	rootServices, rootAll := root.ServiceScope()
+	anaServices, anaAll := ana.ServiceScope()
+
+	require.True(t, root.Sees("s3"))
+	require.False(t, root.Sees("s2"))
+	require.False(t, root.Unscoped())
+	require.Equal(t, []string{"s1", "s3"}, rootServices)
+	require.False(t, rootAll)
+	require.True(t, ana.Sees("s1"))
+	require.False(t, ana.Sees("s3"))
+	require.Equal(t, []string{"s1"}, anaServices)
+	require.False(t, anaAll)
+}
